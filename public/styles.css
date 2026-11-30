@@ -76,8 +76,11 @@ h1 span { display: block; white-space: nowrap; }
 .answer { grid-area: a; }
 .lede { font-size: clamp(1.45rem, 2.9vw, 2.2rem); line-height: 1.18; font-weight: 500; max-width: 24ch; text-wrap: balance; }
 .bio { margin-top: 1.1rem; color: var(--soft); max-width: 52ch; }
-.portrait { --cols: 91; grid-area: face; margin: 0; container-type: inline-size; overflow: hidden; }
-.portrait pre { margin: 0; font-family: var(--mono); font-size: calc(100cqi / (var(--cols) * 0.605)); line-height: 1.25; letter-spacing: 0; white-space: pre; user-select: none; }
+.portrait { grid-area: face; margin: 0; }
+/* Drawn as SVG text: every run of characters is placed by column and set to
+   its exact width, so the face keeps its proportions in whatever monospace
+   font the device has. */
+.portrait svg { display: block; width: 100%; height: auto; fill: currentColor; font-family: var(--mono); user-select: none; }
 .portrait .on-blue { display: none; }
 @media (prefers-color-scheme: dark) {
   .portrait .on-blue { display: block; }
