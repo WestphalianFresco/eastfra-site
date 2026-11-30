@@ -1,9 +1,12 @@
 name = "eastfra-site"
 compatibility_date = "2026-11-01"
+main = "src/worker.js"
 
 [assets]
 directory = "./public"
+binding = "ASSETS"
 not_found_handling = "404-page"
+run_worker_first = true
 
 [[routes]]
 pattern = "eastfra.com"
@@ -12,3 +15,8 @@ custom_domain = true
 [[routes]]
 pattern = "www.eastfra.com"
 custom_domain = true
+
+# Local preview (npx wrangler dev) presents requests as https, the way the
+# live site sees them, so the redirect Worker serves pages instead of looping.
+[dev]
+upstream_protocol = "https"
