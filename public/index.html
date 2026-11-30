@@ -10,7 +10,8 @@
 <meta name="theme-color" content="#15337e" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
+<!-- Raise v when styles.css changes: the file is cached for a year. -->
+<link rel="stylesheet" href="/styles.css?v=3">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -69,104 +70,109 @@
     <p class="bio">I study information science and math. I came up through cybersecurity and now build AI agents, LLM tooling and small forecasting studies. I am looking for software engineering internships.</p>
   </div>
   <figure class="portrait" role="img" aria-label="Portrait of William F. drawn in text characters">
-<pre class="on-paper" aria-hidden="true">                          `_____``_|y@@yy______
-                        _y@@@@@@@@@@@@@@@@@@@@@@@y___
-                     -|@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|___`
-                  __@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@y_
-               -_@@@@@@@@@@@@@@@@@@@@g@@@@@@@@@@@@@@@@@@@@@@@@@@@_
-             _@@@@@@@@@@@@@@@@@@@@@@@@@@@@g@@@@@@@@@@@@@@@@@@@@@@@@_`
-            j@@@@@@@@@@@@@@@@@@@@@@@@@@g@@@@@@@@@@@@@g@@@@@@@@@@@@g@@y_
-          _@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\`
-         |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@_
-        |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@;
-       -@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@{{@@@@@@V@@@@@@@@@@@@@@@@@j=
-       =@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@jjVj}||{{{{}}{{{jj@@@@@@@@@@@@@j=
-       j@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@}{}(==||}}}|||{jjj@@@@@@@@@@@@(`
-      `@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@}}(======||(==|{{{j@@@@@@@@@@@}
-      |@gg@@h{{{{@@@@@@@@@@@@@@@@@@@@@S{}}}}{}}|=---=====-==|{{{V@@@@@@@@g@}
-     -@@gg@@}}}||}}{{{{VVVVV@@@@S}}}}ll===-===ll|=--=----``-==|{{j@@@@@@gg@j
-     |@@gg@C}|||=|||ll=lllll!=!!====-------===||}|||=====-----=l{j@@@@@@gggj
-     |@gg@@}}||==============-------==|j@@@@@@@@@@@jjjjj}/=----=={{@@@@@ggg@-
-     =@@g@}{@@@@@@@@@@yjj||=----==||j@@g@Q@BBSSSV}}{VUVVj}========|{@@@@gggg@
-     `{@@@@@@@@@88Nggggg@@@j||==|@@@@@@@C}(l====-----==|ll=====||||@@@@ggggg@`
-      -@@@@@@@@F}}}7TB@@@@@@@j}|}{@@@}}}jjyjy@@@@@@yyyyyyyy@@@@@@@BB@@@@@@@F}}-
-   ``=y@@@@@j}|||;=_|jjj@@@@@@}|||y@@@@@@@gggg@@@@@@@@ggg88BB7l"===|@gg@@}}@@@}
- ``-={@gg@@@@@@@@@@@@@@@@@@@gggggg@l{@@@@88Q@B@@@@@@@@@@Fl"=---===={@@g@}(=l@@@=
-   ```Z@8BZ@@@@@@@@Q@@@@@@@@g8QQQg@=|{@@@@@@@@@@@@B}l{@C=-=========|Z@@}|=--{@@|-
-      -@@@{@@@C}}}jjjjjj@@@@g@(=l@@y}}{{ZZZZ{}{}}===-|@}======|||||{j@@}@@@|/Vh|=
-      ={@@}}{{j@@@@@@@@S@@@@@}==-'{@j|=|{{jjj}||||=-_@@=`-======||}{{{}{@@@@}|||-
-   ```-!{@@}{{}}(====|}{{@@@@}|=---"V@yjjj@@@@jjy@@@@}"``-======|}}||}}=!{@@}==|`
-    ``-|{@@@jj}||___|j@@@@@@j}(=-```-!Z@@@@@@@@BBF}"'````---====||||||}(=={}==|`
-        ={{Z@@@@@@@@@@@@@@@@}}|=-``---=Z@g@@@@j}|====---------===||||}|======/`
-        -{}}{{{}ll||{j@@@@@}}}==-`--```-{@@@@@@@@j}||=========-===|||}|====|"
-        `{j||{{}|{{y@@@@@@@@@@jj|=||||||{ZS@@@@@@@@@@jjj}|===-====||}{|==|y^
-        `{j}}{{j@@@@@@@@@@@gg@@@@@g@@@B}"==={Z@@@@@@@SS@j}|==---==||{j@|=^`
-        -@@jj@@@@@@@@@@@@@@@@@@@@B}l===---===|{@@@@@h}}{}}|====-===|{@g@`
-         `^{j@@@@@@@@@j}{{j@@}}}}}|=========|j@@@@@j}l|ll|========|{@@8"
-           '{ZZj{jj@@@@@@@@@@@@@@@@@@@@@@@@gggggg@@j||===|===--==|{j@@"
-            {jj}{{{@@@ggggg@@@@@@@BBBS{@@Z@Q@BF@@@@@}|==========||{@@(
-            l{{}}}{{j@@@@@8@@@@h}||=|}}(ll""=-=|@@@@}|||=|===|=||{j}}@=
-             ={}}{j@@@j{{{@@@j}||||||====-``--==l{V}}|l(|}|||||{j@@}{@\
-              '{jj@@@{{{{}}{@@@@@@@@j}||=========||l=====|||{j@@@}}(||=`
-               ={@@@@}}}{j{jj@@V{{}}l!=======-``-=======||{j@@@S}(==|j(-`--`
-                '{@@@@j}}}}{j}}(======--``````````--=||=||j@@@}(====|{@@@@@j=-`
-                  "@@@j}}}}}{}(===------``````---====|}|{@@@}}==---==|@ggg@@=--`
-                   `l{@jj}}}||||=====---------===|||{j@@@@@@}=--`--=={@gg@@@@j=-
-                     `"{@jj}}jj}|||||||||||||jj@@@j@@@@@V{}}!--````=j@@gg@g@@@@j-
-                       `l@@@@@@@@@@@@@@@@@@@@@@@@@@V{}}}}(==----`=j@@@@g@@@@@@@@j-
-                        `"l{@@@@@@@@@@@@@@@@@@@@@@@jj}}}(====--_j@@g8g@@@@gg@@@@@j||==^^==`
-                        ``_@@@@@@@@@@@@@@@@@@@@@@@@@}}ll==---|@@@@@@@@@@@@@@@@@@@}"'-------
-                      `=|@gg@@}{V@@@@@@@@@@@@@@@V}}||===--==j@@@@@@@@@@@@@@@@@@@}'```````--
-                   -@@@@@@ggg@}|}{{@@@@@@@@@@}}}}|===---=|@@@@U@@@@@@@@@@@@@@@}'--````-----</pre>
-<pre class="on-blue" aria-hidden="true">                          `________|{}}|\=___,,`
-                        _i{}(|||llll=====!!ll(!ll\=,,`
-                     -/{l===========================|{}\=__`
-                  -=/l====================================!l}}\=
-               -=(!============================================|};
-             ={(l================================================!}\`
-            /(=======================================-============-=}}_`
-          -(=========================================================|{}e,
-         =(==========|/=|====|==================||=|===||==============||}=
-        =(====|==||||||=||||||==|||=|||=|||||||||}}}}||{}}}|||==========||{\
-       -}\======|/=|}||||||||||||||||}}}}}}{j{jjj@@@jy@@@@j}}}|||||||||||{{@=
-       !(======||||{}}|||||||}}|}||{{}{{jjj@@@@@@@@@@@@@@@@@@@j}}}}}}}}|=|{@(
-       |=====||}|||}}|||||}|||||}|||}}}{j@@j@@@@@@@@@@@@@@@@@@@@jj}}}}}|=={}`
-      `(===||{jj}}}}|||||}}|||||==||{}}{{j@j@@@@@g@@@@@@@@@@@@@@j}}{}}||==|}
-      |/=-={@@@@@@jjj}|||}}|||==|||}{j@@@@@@@@@@@ggg@@@@@gg@@@@@@j}{}||==-=(
-     -}=-`=j@@@@@@@@@@@@@@@@@jjj@@@@@@@@@ggg@@@@@@8g@gggggggg@@@@@@j}(|=--=(
-     =(=--|@@@@@@@@@@@@@@@@@@@@@@@@@gggggg88Q@@@@@@@@@@@@ggggg@@@@j}}||=``=(
-     =(=-=j@@@@@@@@@@@@@@@@@gggggggg@@@BF}""""""l{Z@@@@@@@@ggggg@@@j}}|=-``!`
-    `=|=-|@@@VVVF7777FS@@@@@gggg@@@@@}=====|jyyy@@@@@@@@@@@@@@@@@@@@j}|=--`-=
-    `=j|=|j}(==-----```=l{{@@@@@@@}}|||j@@@@@@@@ggggg@@@@@@@@@@@@@@@}l==--`-=
-  `   !}={}||jj@@@@@@y||||=|{@@@@@jjj@@@@@SBSFFFZZBBBBBBBBBBF}{{}jyj======|@@y-
-  ```={"={}{@@@@@@@@BB@@V}(|{{@@@@B{||||l======l!l|||=-`--_j@@@@@@@@j==={@@@l{@`
- `--=|=-=!!=||||||ll|e@y}|==-'^^'=@@@}|=====|jjj}}}(||={@@gggggg@@@@}=={@@@@j=Z@
-`-====j;=j@}(!==_____||||{j|--_;==@@@@j}||l}{{}|||j@@@}@gg@@@@@@@@@@@||@@@gg@|{@=
- -===={@\{@j|j@@@@@@@@@@hjj(={@@@@|@@@@@@@@@@@@@@@@gg@}@@@@@@@@@@@@@@}j@S7B@@@@@(
- -=|||j@|{@@@@@@jjjjjjy@@j}=|@@@gg@j@@@@@@@@@@@@@@@gQB@ggg@@@@@@@@@@@@@@j=={@@@@-
-  -l{@@@@}Z@@@@@@@@@@@@@@j(|j@@@gggg@ZS@@@@{V@@@BSF{j@gggg@@@@@@@@@@@@@@@@j|@@@@
-   `'"V@@j{Z@@@@@@@@@@S}"=|j@@@@ggggg@@======||jy@@@ggggggggg@@@@@@@@@@@@@@@@@@`
-       `{@@@j|=|||||||;===|j@@@@gggggg@@|==l{V@@@@@@@ggggggggg@@@@@@@@@@@@@@@B`
-        -{@@@@@@@@@@@@}(\|j@@@@@gggggggg@(====={{@@@@@@@@@@@@gg@@@@@@@@@@@@@"
-        `|@@@@@@@@@@}}||{VhVSU@@@@@@@@@@@@yj|===!|{{@@@@@@@@gggg@@@@@@@@@@C`
-        `|@@@@@@S}}l||{j}|======"""||jy@@@@@@y||||{{j@@@@@@@@ggg@@@@@@@@@F`
-        `|j@@Z}}|||||{j@@j}}|||||j@@@@ggggg@@@@j||{j@@@@@@@@@@@g@@@@@}=]`
-         `"@@j}{jjj}{{@@@@@@@@@@@@@@@@@@@@@@@@h}l|{@@@@@@@@@@@@@@@@@h}=-
-           "@@@@@@@j}l{{{{}}ll}}}}}}l""?{}"""''==|{@@@@@@@@@ggg@@@@@}|=
-            {@@@@@@@}==--`-===|||_|yy@@yj@};|@@j=={Z@@@@@@@@@@@@@@@}jj
-            [@@@@@@@@jjj|====|{@@@@@@@@@@@@@@g@@j|{j@@@@@@@@@@@@@@@@@}=
-             {@@@@@@@@@@@@jjj@@@@@@@@@@@@ggggg@@@@@@@@@@@@@@@@@@@j@@@j}
-              7@@@jj@@@@@@@@@j{{}{{Z@@@@@@@@@@gg@@@@@@@@@@@@@@@jj@@@@@=
-               {@}}{@@@@@@@@@@@@@@@@@@@@@@@@ggggg@@@@@@@@@@@S{j@@@@@@j=-````
-                l@}{{@@@@@@@@@@@@@@@@ggggggggggggggg@@@@@@@}}j@@@@@@@@|=''=-`
-                 `{jj@@@@@@@@@@@@gggggggggggggggg@@@@@@@@h{j@@@gggg@@@j=`-=||=`
-                   '{@@@@@@@@@@@@@@@@@gggggggg@@@@@@@@Vj}}{j@@gggggg@@}-`===}{=-
-                     `{@@@@@@@@@@@@@@@@@@@@@@@@S{V@@jjjj@@@@@gggggg@@{|======|}|-
-                       `7{{{{}{{}{{}}ll}llll}}}|{jj@@@@@@@@@ggggg8B}|/"====/|!|{},
-                        `lh@j}}}||||=======||}}{}{V@@@@@@@@@ggg8B}|=_=l(=\==ll{}{@@@@@g@@y_
-                        -|}}l{jjj}||||=========|}{j@@@@@@@ggg@B}=""/}(={i|=}(=}{{@ggggggggg
-                      _|@C"-=@@@@j}}}|||=====|{j@@@@@@@ggg@@@V(|V({{|||j|||}}||@@gggggggggg
-                   -/|VFl=---{@@@@@jj}}||||jj@@@@@@@@ggg@@h}||yyjyjj{}|{j}}||j@gggggggggggg</pre>
+<svg class="on-paper" viewBox="0 0 876.5 980" aria-hidden="true" font-size="16">
+<text x="250.4" y="15" textLength="202.3" lengthAdjust="spacingAndGlyphs">`_____``_|y@@yy______</text>
+<text x="231.2" y="35" textLength="279.3" lengthAdjust="spacingAndGlyphs">_y@@@@@@@@@@@@@@@@@@@@@@@y___</text>
+<text x="202.3" y="55" textLength="375.6" lengthAdjust="spacingAndGlyphs">-|@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|___`</text>
+<text x="173.4" y="75" textLength="443.1" lengthAdjust="spacingAndGlyphs">__@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@y_</text>
+<text x="144.5" y="95" textLength="491.2" lengthAdjust="spacingAndGlyphs">-_@@@@@@@@@@@@@@@@@@@@g@@@@@@@@@@@@@@@@@@@@@@@@@@@_</text>
+<text x="125.2" y="115" textLength="539.4" lengthAdjust="spacingAndGlyphs">_@@@@@@@@@@@@@@@@@@@@@@@@@@@@g@@@@@@@@@@@@@@@@@@@@@@@@_`</text>
+<text x="115.6" y="135" textLength="568.3" lengthAdjust="spacingAndGlyphs">j@@@@@@@@@@@@@@@@@@@@@@@@@@g@@@@@@@@@@@@@g@@@@@@@@@@@@g@@y_</text>
+<text x="96.3" y="155" textLength="616.4" lengthAdjust="spacingAndGlyphs">_@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\`</text>
+<text x="86.7" y="175" textLength="635.7" lengthAdjust="spacingAndGlyphs">|@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@_</text>
+<text x="77.1" y="195" textLength="655" lengthAdjust="spacingAndGlyphs">|@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@;</text>
+<text x="67.4" y="215" textLength="674.2" lengthAdjust="spacingAndGlyphs">-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@{{@@@@@@V@@@@@@@@@@@@@@@@@j=</text>
+<text x="67.4" y="235" textLength="674.2" lengthAdjust="spacingAndGlyphs">=@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@jjVj}||{{{{}}{{{jj@@@@@@@@@@@@@j=</text>
+<text x="67.4" y="255" textLength="674.2" lengthAdjust="spacingAndGlyphs">j@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@}{}(==||}}}|||{jjj@@@@@@@@@@@@(`</text>
+<text x="57.8" y="275" textLength="674.2" lengthAdjust="spacingAndGlyphs">`@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@}}(======||(==|{{{j@@@@@@@@@@@}</text>
+<text x="57.8" y="295" textLength="674.2" lengthAdjust="spacingAndGlyphs">|@gg@@h{{{{@@@@@@@@@@@@@@@@@@@@@S{}}}}{}}|=---=====-==|{{{V@@@@@@@@g@}</text>
+<text x="48.2" y="315" textLength="683.9" lengthAdjust="spacingAndGlyphs">-@@gg@@}}}||}}{{{{VVVVV@@@@S}}}}ll===-===ll|=--=----``-==|{{j@@@@@@gg@j</text>
+<text x="48.2" y="335" textLength="683.9" lengthAdjust="spacingAndGlyphs">|@@gg@C}|||=|||ll=lllll!=!!====-------===||}|||=====-----=l{j@@@@@@gggj</text>
+<text x="48.2" y="355" textLength="693.5" lengthAdjust="spacingAndGlyphs">|@gg@@}}||==============-------==|j@@@@@@@@@@@jjjjj}/=----=={{@@@@@ggg@-</text>
+<text x="48.2" y="375" textLength="693.5" lengthAdjust="spacingAndGlyphs">=@@g@}{@@@@@@@@@@yjj||=----==||j@@g@Q@BBSSSV}}{VUVVj}========|{@@@@gggg@</text>
+<text x="48.2" y="395" textLength="703.1" lengthAdjust="spacingAndGlyphs">`{@@@@@@@@@88Nggggg@@@j||==|@@@@@@@C}(l====-----==|ll=====||||@@@@ggggg@`</text>
+<text x="57.8" y="415" textLength="703.1" lengthAdjust="spacingAndGlyphs">-@@@@@@@@F}}}7TB@@@@@@@j}|}{@@@}}}jjyjy@@@@@@yyyyyyyy@@@@@@@BB@@@@@@@F}}-</text>
+<text x="28.9" y="435" textLength="732" lengthAdjust="spacingAndGlyphs">``=y@@@@@j}|||;=_|jjj@@@@@@}|||y@@@@@@@gggg@@@@@@@@ggg88BB7l"===|@gg@@}}@@@}</text>
+<text x="9.6" y="455" textLength="760.9" lengthAdjust="spacingAndGlyphs">``-={@gg@@@@@@@@@@@@@@@@@@@gggggg@l{@@@@88Q@B@@@@@@@@@@Fl"=---===={@@g@}(=l@@@=</text>
+<text x="28.9" y="475" textLength="751.3" lengthAdjust="spacingAndGlyphs">```Z@8BZ@@@@@@@@Q@@@@@@@@g8QQQg@=|{@@@@@@@@@@@@B}l{@C=-=========|Z@@}|=--{@@|-</text>
+<text x="57.8" y="495" textLength="722.4" lengthAdjust="spacingAndGlyphs">-@@@{@@@C}}}jjjjjj@@@@g@(=l@@y}}{{ZZZZ{}{}}===-|@}======|||||{j@@}@@@|/Vh|=</text>
+<text x="57.8" y="515" textLength="722.4" lengthAdjust="spacingAndGlyphs">={@@}}{{j@@@@@@@@S@@@@@}==-'{@j|=|{{jjj}||||=-_@@=`-======||}{{{}{@@@@}|||-</text>
+<text x="28.9" y="535" textLength="751.3" lengthAdjust="spacingAndGlyphs">```-!{@@}{{}}(====|}{{@@@@}|=---"V@yjjj@@@@jjy@@@@}"``-======|}}||}}=!{@@}==|`</text>
+<text x="38.5" y="555" textLength="732" lengthAdjust="spacingAndGlyphs">``-|{@@@jj}||___|j@@@@@@j}(=-```-!Z@@@@@@@@BBF}"'````---====||||||}(=={}==|`</text>
+<text x="77.1" y="575" textLength="683.9" lengthAdjust="spacingAndGlyphs">={{Z@@@@@@@@@@@@@@@@}}|=-``---=Z@g@@@@j}|====---------===||||}|======/`</text>
+<text x="77.1" y="595" textLength="664.6" lengthAdjust="spacingAndGlyphs">-{}}{{{}ll||{j@@@@@}}}==-`--```-{@@@@@@@@j}||=========-===|||}|====|"</text>
+<text x="77.1" y="615" textLength="655" lengthAdjust="spacingAndGlyphs">`{j||{{}|{{y@@@@@@@@@@jj|=||||||{ZS@@@@@@@@@@jjj}|===-====||}{|==|y^</text>
+<text x="77.1" y="635" textLength="645.3" lengthAdjust="spacingAndGlyphs">`{j}}{{j@@@@@@@@@@@gg@@@@@g@@@B}"==={Z@@@@@@@SS@j}|==---==||{j@|=^`</text>
+<text x="77.1" y="655" textLength="626.1" lengthAdjust="spacingAndGlyphs">-@@jj@@@@@@@@@@@@@@@@@@@@B}l===---===|{@@@@@h}}{}}|====-===|{@g@`</text>
+<text x="86.7" y="675" textLength="606.8" lengthAdjust="spacingAndGlyphs">`^{j@@@@@@@@@j}{{j@@}}}}}|=========|j@@@@@j}l|ll|========|{@@8"</text>
+<text x="106" y="695" textLength="577.9" lengthAdjust="spacingAndGlyphs">'{ZZj{jj@@@@@@@@@@@@@@@@@@@@@@@@gggggg@@j||===|===--==|{j@@"</text>
+<text x="115.6" y="715" textLength="558.7" lengthAdjust="spacingAndGlyphs">{jj}{{{@@@ggggg@@@@@@@BBBS{@@Z@Q@BF@@@@@}|==========||{@@(</text>
+<text x="115.6" y="735" textLength="568.3" lengthAdjust="spacingAndGlyphs">l{{}}}{{j@@@@@8@@@@h}||=|}}(ll""=-=|@@@@}|||=|===|=||{j}}@=</text>
+<text x="125.2" y="755" textLength="558.7" lengthAdjust="spacingAndGlyphs">={}}{j@@@j{{{@@@j}||||||====-``--==l{V}}|l(|}|||||{j@@}{@\</text>
+<text x="134.8" y="775" textLength="558.7" lengthAdjust="spacingAndGlyphs">'{jj@@@{{{{}}{@@@@@@@@j}||=========||l=====|||{j@@@}}(||=`</text>
+<text x="144.5" y="795" textLength="587.6" lengthAdjust="spacingAndGlyphs">={@@@@}}}{j{jj@@V{{}}l!=======-``-=======||{j@@@S}(==|j(-`--`</text>
+<text x="154.1" y="815" textLength="606.8" lengthAdjust="spacingAndGlyphs">'{@@@@j}}}}{j}}(======--``````````--=||=||j@@@}(====|{@@@@@j=-`</text>
+<text x="173.4" y="835" textLength="597.2" lengthAdjust="spacingAndGlyphs">"@@@j}}}}}{}(===------``````---====|}|{@@@}}==---==|@ggg@@=--`</text>
+<text x="183" y="855" textLength="587.6" lengthAdjust="spacingAndGlyphs">`l{@jj}}}||||=====---------===|||{j@@@@@@}=--`--=={@gg@@@@j=-</text>
+<text x="202.3" y="875" textLength="577.9" lengthAdjust="spacingAndGlyphs">`"{@jj}}jj}|||||||||||||jj@@@j@@@@@V{}}!--````=j@@gg@g@@@@j-</text>
+<text x="221.5" y="895" textLength="568.3" lengthAdjust="spacingAndGlyphs">`l@@@@@@@@@@@@@@@@@@@@@@@@@@V{}}}}(==----`=j@@@@g@@@@@@@@j-</text>
+<text x="231.2" y="915" textLength="645.3" lengthAdjust="spacingAndGlyphs">`"l{@@@@@@@@@@@@@@@@@@@@@@@jj}}}(====--_j@@g8g@@@@gg@@@@@j||==^^==`</text>
+<text x="231.2" y="935" textLength="645.3" lengthAdjust="spacingAndGlyphs">``_@@@@@@@@@@@@@@@@@@@@@@@@@}}ll==---|@@@@@@@@@@@@@@@@@@@}"'-------</text>
+<text x="211.9" y="955" textLength="664.6" lengthAdjust="spacingAndGlyphs">`=|@gg@@}{V@@@@@@@@@@@@@@@V}}||===--==j@@@@@@@@@@@@@@@@@@@}'```````--</text>
+<text x="183" y="975" textLength="693.5" lengthAdjust="spacingAndGlyphs">-@@@@@@ggg@}|}{{@@@@@@@@@@}}}}|===---=|@@@@U@@@@@@@@@@@@@@@}'--````-----</text>
+</svg>
+<svg class="on-blue" viewBox="0 0 876.5 980" aria-hidden="true" font-size="16">
+<text x="250.4" y="15" textLength="211.9" lengthAdjust="spacingAndGlyphs">`________|{}}|\=___,,`</text>
+<text x="231.2" y="35" textLength="289" lengthAdjust="spacingAndGlyphs">_i{}(|||llll=====!!ll(!ll\=,,`</text>
+<text x="202.3" y="55" textLength="375.6" lengthAdjust="spacingAndGlyphs">-/{l===========================|{}\=__`</text>
+<text x="173.4" y="75" textLength="443.1" lengthAdjust="spacingAndGlyphs">-=/l====================================!l}}\=</text>
+<text x="144.5" y="95" textLength="491.2" lengthAdjust="spacingAndGlyphs">-=(!============================================|};</text>
+<text x="125.2" y="115" textLength="539.4" lengthAdjust="spacingAndGlyphs">={(l================================================!}\`</text>
+<text x="115.6" y="135" textLength="577.9" lengthAdjust="spacingAndGlyphs">/(=======================================-============-=}}_`</text>
+<text x="96.3" y="155" textLength="616.4" lengthAdjust="spacingAndGlyphs">-(=========================================================|{}e,</text>
+<text x="86.7" y="175" textLength="635.7" lengthAdjust="spacingAndGlyphs">=(==========|/=|====|==================||=|===||==============||}=</text>
+<text x="77.1" y="195" textLength="655" lengthAdjust="spacingAndGlyphs">=(====|==||||||=||||||==|||=|||=|||||||||}}}}||{}}}|||==========||{\</text>
+<text x="67.4" y="215" textLength="674.2" lengthAdjust="spacingAndGlyphs">-}\======|/=|}||||||||||||||||}}}}}}{j{jjj@@@jy@@@@j}}}|||||||||||{{@=</text>
+<text x="67.4" y="235" textLength="674.2" lengthAdjust="spacingAndGlyphs">!(======||||{}}|||||||}}|}||{{}{{jjj@@@@@@@@@@@@@@@@@@@j}}}}}}}}|=|{@(</text>
+<text x="67.4" y="255" textLength="674.2" lengthAdjust="spacingAndGlyphs">|=====||}|||}}|||||}|||||}|||}}}{j@@j@@@@@@@@@@@@@@@@@@@@jj}}}}}|=={}`</text>
+<text x="57.8" y="275" textLength="674.2" lengthAdjust="spacingAndGlyphs">`(===||{jj}}}}|||||}}|||||==||{}}{{j@j@@@@@g@@@@@@@@@@@@@@j}}{}}||==|}</text>
+<text x="57.8" y="295" textLength="674.2" lengthAdjust="spacingAndGlyphs">|/=-={@@@@@@jjj}|||}}|||==|||}{j@@@@@@@@@@@ggg@@@@@gg@@@@@@j}{}||==-=(</text>
+<text x="48.2" y="315" textLength="683.9" lengthAdjust="spacingAndGlyphs">-}=-`=j@@@@@@@@@@@@@@@@@jjj@@@@@@@@@ggg@@@@@@8g@gggggggg@@@@@@j}(|=--=(</text>
+<text x="48.2" y="335" textLength="683.9" lengthAdjust="spacingAndGlyphs">=(=--|@@@@@@@@@@@@@@@@@@@@@@@@@gggggg88Q@@@@@@@@@@@@ggggg@@@@j}}||=``=(</text>
+<text x="48.2" y="355" textLength="693.5" lengthAdjust="spacingAndGlyphs">=(=-=j@@@@@@@@@@@@@@@@@gggggggg@@@BF}""""""l{Z@@@@@@@@ggggg@@@j}}|=-``!`</text>
+<text x="38.5" y="375" textLength="703.1" lengthAdjust="spacingAndGlyphs">`=|=-|@@@VVVF7777FS@@@@@gggg@@@@@}=====|jyyy@@@@@@@@@@@@@@@@@@@@j}|=--`-=</text>
+<text x="38.5" y="395" textLength="703.1" lengthAdjust="spacingAndGlyphs">`=j|=|j}(==-----```=l{{@@@@@@@}}|||j@@@@@@@@ggggg@@@@@@@@@@@@@@@}l==--`-=</text>
+<text x="19.3" y="415" textLength="9.6" lengthAdjust="spacingAndGlyphs">`</text>
+<text x="57.8" y="415" textLength="703.1" lengthAdjust="spacingAndGlyphs">!}={}||jj@@@@@@y||||=|{@@@@@jjj@@@@@SBSFFFZZBBBBBBBBBBF}{{}jyj======|@@y-</text>
+<text x="19.3" y="435" textLength="751.3" lengthAdjust="spacingAndGlyphs">```={"={}{@@@@@@@@BB@@V}(|{{@@@@B{||||l======l!l|||=-`--_j@@@@@@@@j==={@@@l{@`</text>
+<text x="9.6" y="455" textLength="760.9" lengthAdjust="spacingAndGlyphs">`--=|=-=!!=||||||ll|e@y}|==-'^^'=@@@}|=====|jjj}}}(||={@@gggggg@@@@}=={@@@@j=Z@</text>
+<text x="0" y="475" textLength="780.2" lengthAdjust="spacingAndGlyphs">`-====j;=j@}(!==_____||||{j|--_;==@@@@j}||l}{{}|||j@@@}@gg@@@@@@@@@@@||@@@gg@|{@=</text>
+<text x="9.6" y="495" textLength="770.6" lengthAdjust="spacingAndGlyphs">-===={@\{@j|j@@@@@@@@@@hjj(={@@@@|@@@@@@@@@@@@@@@@gg@}@@@@@@@@@@@@@@}j@S7B@@@@@(</text>
+<text x="9.6" y="515" textLength="770.6" lengthAdjust="spacingAndGlyphs">-=|||j@|{@@@@@@jjjjjjy@@j}=|@@@gg@j@@@@@@@@@@@@@@@gQB@ggg@@@@@@@@@@@@@@j=={@@@@-</text>
+<text x="19.3" y="535" textLength="751.3" lengthAdjust="spacingAndGlyphs">-l{@@@@}Z@@@@@@@@@@@@@@j(|j@@@gggg@ZS@@@@{V@@@BSF{j@gggg@@@@@@@@@@@@@@@@j|@@@@</text>
+<text x="28.9" y="555" textLength="741.7" lengthAdjust="spacingAndGlyphs">`'"V@@j{Z@@@@@@@@@@S}"=|j@@@@ggggg@@======||jy@@@ggggggggg@@@@@@@@@@@@@@@@@@`</text>
+<text x="67.4" y="575" textLength="693.5" lengthAdjust="spacingAndGlyphs">`{@@@j|=|||||||;===|j@@@@gggggg@@|==l{V@@@@@@@ggggggggg@@@@@@@@@@@@@@@B`</text>
+<text x="77.1" y="595" textLength="664.6" lengthAdjust="spacingAndGlyphs">-{@@@@@@@@@@@@}(\|j@@@@@gggggggg@(====={{@@@@@@@@@@@@gg@@@@@@@@@@@@@"</text>
+<text x="77.1" y="615" textLength="655" lengthAdjust="spacingAndGlyphs">`|@@@@@@@@@@}}||{VhVSU@@@@@@@@@@@@yj|===!|{{@@@@@@@@gggg@@@@@@@@@@C`</text>
+<text x="77.1" y="635" textLength="645.3" lengthAdjust="spacingAndGlyphs">`|@@@@@@S}}l||{j}|======"""||jy@@@@@@y||||{{j@@@@@@@@ggg@@@@@@@@@F`</text>
+<text x="77.1" y="655" textLength="626.1" lengthAdjust="spacingAndGlyphs">`|j@@Z}}|||||{j@@j}}|||||j@@@@ggggg@@@@j||{j@@@@@@@@@@@g@@@@@}=]`</text>
+<text x="86.7" y="675" textLength="606.8" lengthAdjust="spacingAndGlyphs">`"@@j}{jjj}{{@@@@@@@@@@@@@@@@@@@@@@@@h}l|{@@@@@@@@@@@@@@@@@h}=-</text>
+<text x="106" y="695" textLength="577.9" lengthAdjust="spacingAndGlyphs">"@@@@@@@j}l{{{{}}ll}}}}}}l""?{}"""''==|{@@@@@@@@@ggg@@@@@}|=</text>
+<text x="115.6" y="715" textLength="558.7" lengthAdjust="spacingAndGlyphs">{@@@@@@@}==--`-===|||_|yy@@yj@};|@@j=={Z@@@@@@@@@@@@@@@}jj</text>
+<text x="115.6" y="735" textLength="568.3" lengthAdjust="spacingAndGlyphs">[@@@@@@@@jjj|====|{@@@@@@@@@@@@@@g@@j|{j@@@@@@@@@@@@@@@@@}=</text>
+<text x="125.2" y="755" textLength="558.7" lengthAdjust="spacingAndGlyphs">{@@@@@@@@@@@@jjj@@@@@@@@@@@@ggggg@@@@@@@@@@@@@@@@@@@j@@@j}</text>
+<text x="134.8" y="775" textLength="549" lengthAdjust="spacingAndGlyphs">7@@@jj@@@@@@@@@j{{}{{Z@@@@@@@@@@gg@@@@@@@@@@@@@@@jj@@@@@=</text>
+<text x="144.5" y="795" textLength="587.6" lengthAdjust="spacingAndGlyphs">{@}}{@@@@@@@@@@@@@@@@@@@@@@@@ggggg@@@@@@@@@@@S{j@@@@@@j=-````</text>
+<text x="154.1" y="815" textLength="587.6" lengthAdjust="spacingAndGlyphs">l@}{{@@@@@@@@@@@@@@@@ggggggggggggggg@@@@@@@}}j@@@@@@@@|=''=-`</text>
+<text x="163.7" y="835" textLength="597.2" lengthAdjust="spacingAndGlyphs">`{jj@@@@@@@@@@@@gggggggggggggggg@@@@@@@@h{j@@@gggg@@@j=`-=||=`</text>
+<text x="183" y="855" textLength="587.6" lengthAdjust="spacingAndGlyphs">'{@@@@@@@@@@@@@@@@@gggggggg@@@@@@@@Vj}}{j@@gggggg@@}-`===}{=-</text>
+<text x="202.3" y="875" textLength="577.9" lengthAdjust="spacingAndGlyphs">`{@@@@@@@@@@@@@@@@@@@@@@@@S{V@@jjjj@@@@@gggggg@@{|======|}|-</text>
+<text x="221.5" y="895" textLength="568.3" lengthAdjust="spacingAndGlyphs">`7{{{{}{{}{{}}ll}llll}}}|{jj@@@@@@@@@ggggg8B}|/"====/|!|{},</text>
+<text x="231.2" y="915" textLength="645.3" lengthAdjust="spacingAndGlyphs">`lh@j}}}||||=======||}}{}{V@@@@@@@@@ggg8B}|=_=l(=\==ll{}{@@@@@g@@y_</text>
+<text x="231.2" y="935" textLength="645.3" lengthAdjust="spacingAndGlyphs">-|}}l{jjj}||||=========|}{j@@@@@@@ggg@B}=""/}(={i|=}(=}{{@ggggggggg</text>
+<text x="211.9" y="955" textLength="664.6" lengthAdjust="spacingAndGlyphs">_|@C"-=@@@@j}}}|||=====|{j@@@@@@@ggg@@@V(|V({{|||j|||}}||@@gggggggggg</text>
+<text x="183" y="975" textLength="693.5" lengthAdjust="spacingAndGlyphs">-/|VFl=---{@@@@@jj}}||||jj@@@@@@@@ggg@@h}||yyjyjj{}|{j}}||j@gggggggggggg</text>
+</svg>
   </figure>
 </section>
 
@@ -348,7 +354,7 @@
     <div><dt>Revised</dt><dd><time datetime="2026-11-30">November 30, 2026</time></dd></div>
     <div><dt>Elsewhere</dt><dd><a href="https://github.com/WestphalianFresco">GitHub</a>, <a href="https://www.linkedin.com/">LinkedIn</a></dd></div>
   </dl>
-  <p class="colophon">No cookies, no trackers, no JavaScript.</p>
+  <p class="colophon">Set in Sofia Sans. Served from Cloudflare Workers.</p>
 </footer>
 
 </body>
