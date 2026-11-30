@@ -1,7 +1,8 @@
 /* eastfra.com
-   Light scheme is a whiteprint (blue line on paper), dark scheme is a
-   blueprint (paper line on blue). One ink per scheme, one marking colour
-   for caveats, DIN-style lettering throughout. */
+   Colours are one combination from Sanzo Wada's "A Dictionary of Color
+   Combinations": a ground, an ink and a marking colour for caveats. The
+   two quieter tones are mixed from those, so changing the three values
+   below recolours the whole site. DIN-style lettering throughout. */
 
 @font-face {
   font-family: "Sofia Sans";
@@ -19,25 +20,17 @@
 }
 
 :root {
-  color-scheme: light dark;
-  --paper: #f2f4f6;
-  --ink: #173a8e;
-  --soft: #445c9f;
-  --rule: rgb(23 58 142 / 0.24);
-  --mark: #b92d18;
+  /* Wada no. 166 */
+  color-scheme: dark;
+  --paper: #112f2c; /* Deep Slate Green */
+  --ink: #fbe6a0;   /* Naples Yellow */
+  --mark: #f48067;  /* Grenadine Pink */
+  --soft: color-mix(in oklab, var(--ink) 82%, var(--paper));
+  --rule: color-mix(in oklab, var(--ink) 28%, transparent);
   --text: "Sofia Sans", "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
   --display: "Sofia Sans Extra Condensed", "DIN Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --mono: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
   --gap: clamp(1.5rem, 4vw, 4rem);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #15337e;
-    --ink: #f0f3fa;
-    --soft: #b9c7ea;
-    --rule: rgb(240 243 250 / 0.28);
-    --mark: #ffd45a;
-  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -80,12 +73,9 @@ h1 span { display: block; white-space: nowrap; }
 /* Drawn as SVG text: every run of characters is placed by column and set to
    its exact width, so the face keeps its proportions in whatever monospace
    font the device has. */
-.portrait svg { display: block; width: 100%; height: auto; fill: currentColor; font-family: var(--mono); user-select: none; }
-.portrait .on-blue { display: none; }
-@media (prefers-color-scheme: dark) {
-  .portrait .on-blue { display: block; }
-  .portrait .on-paper { display: none; }
-}
+.portrait svg { display: block; width: 100%; height: auto; fill: var(--mark); font-family: var(--mono); user-select: none; }
+/* Two drawings: .on-blue is shaded for a dark ground, .on-paper for a light one. */
+.portrait .on-paper { display: none; }
 
 /* One project = one question */
 .q { border-top: 1px solid var(--rule); padding-block: clamp(3rem, 7vw, 6.5rem); }
