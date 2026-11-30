@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>William F. · Projects</title>
+<meta name="description" content="Projects by William F.: AI agents, LLM tooling, and small ML studies.">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --card: #f6f8fa; --border: #d1d9e0;
+  --ink: #1f2328; --ink2: #59636e; --link: #0969da; --key: #953800;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --mono: Consolas, Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --card: #161b22; --border: #30363d;
+    --ink: #f0f6fc; --ink2: #9198a1; --link: #4493f8; --key: #ffa657;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); }
+main { max-width: 912px; margin: 0 auto; padding: 32px 16px 64px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { display: block; max-width: 100%; height: auto; }
+
+.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; }
+h1 { margin: 0; font-size: 24px; }
+.top nav { display: flex; gap: 16px; font-family: var(--mono); font-size: 14px; }
+.lede { margin: 16px 0 0; color: var(--ink2); max-width: 64ch; }
+
+/* Section rule, same shape as the "- Contact -————" lines in the terminal card */
+h2 { display: flex; align-items: center; gap: 12px; margin: 48px 0 16px; font: 600 14px var(--mono); color: var(--key); }
+h2::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.card:first-child { grid-column: 1 / -1; }
+.card h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
+.badge { padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink2); font-size: 12px; font-weight: 400; }
+.card p { margin: 0; color: var(--ink2); }
+.card p.q { color: var(--ink); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tags li { padding: 1px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--ink2); font-size: 12px; }
+.card .go { display: flex; gap: 16px; margin-top: auto; font-family: var(--mono); font-size: 13px; }
+.card img { border: 1px solid var(--border); border-radius: 8px; }
+
+.stats { display: grid; gap: 16px; }
+.stats img { width: 100%; }
+footer { margin-top: 48px; color: var(--ink2); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="top">
+    <h1>William F.</h1>
+    <nav>
+      <a href="https://github.com/WestphalianFresco">GitHub ↗</a>
+      <a href="https://www.linkedin.com/">LinkedIn ↗</a>
+    </nav>
+  </div>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/terminal-dark.svg">
+    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/terminal-light.svg" width="1221" height="560" alt="westphalianfresco: ASCII portrait with system info and live GitHub stats">
+  </picture>
+  <p class="lede">InfoSci + Math student moving from cybersecurity into software engineering. I build AI agents, LLM tooling, and small ML studies.</p>
+</header>
+
+<h2>Projects</h2>
+<section class="grid">
+
+  <article class="card">
+    <h3><a href="https://github.com/WestphalianFresco/bid-estimator">bid-estimator</a> <span class="badge">Public</span></h3>
+    <p class="q">A rough-order-of-magnitude cost estimator for small contractors bidding on government construction work.</p>
+    <p>Paste a scope of work or upload a PDF or DOCX. It returns a conceptual estimate (AACE Class 4–5, ±20–30%) and a printable proposal, and lists what a bidder would still have to ask.</p>
+    <p>The design rests on one rule: every dollar comes from a deterministic pricing engine, and the model only touches text. Claude extracts a schema-bound scope; plain code prices it with Davis-Bacon wage rates and BLS price indices, then checks the total against comparable USAspending awards. Same input, same number.</p>
+    <ul class="tags"><li>Next.js</li><li>TypeScript</li><li>Claude API</li><li>Zod</li><li>Vitest</li></ul>
+    <div class="go"><a href="https://github.com/WestphalianFresco/bid-estimator">Code ↗</a></div>
+  </article>
+
+  <article class="card">
+    <h3><a href="https://github.com/WestphalianFresco/llm-speedometer">llm-speedometer</a> <span class="badge">Public</span></h3>
+    <p class="q">A desktop gauge cluster for LLM coding CLIs.</p>
+    <p>A frameless, always-on-top window that reads what Claude Code and Codex already write to disk and draws it as a car dashboard: a tachometer for live output rate, fuel gauges for remaining quota, and an odometer for lifetime and per-session tokens.</p>
+    <p>A Rust backend under the system webview keeps the app to a few megabytes. No telemetry.</p>
+    <ul class="tags"><li>Tauri</li><li>Rust</li><li>JavaScript</li><li>Stream Deck SDK</li></ul>
+    <div class="go"><a href="https://github.com/WestphalianFresco/llm-speedometer">Code ↗</a></div>
+  </article>
+
+  <article class="card">
+    <h3><a href="https://github.com/WestphalianFresco/mel-agent-repo">Fasal Pulse</a> <span class="badge">Hackathon · team</span></h3>
+    <p class="q">A survey agent that decides when farmer feedback is worth asking for.</p>
+    <p>Built on the Digital Green MEL hackathon pack (synthetic data). It reads FarmerChat insights, decides survey or no survey, writes one to three tap questions in Hindi and English, and schedules them under a one-survey-per-week cap across app, web, WhatsApp, Telegram and voice.</p>
+    <p>My part: the decision cascade and send-time policies, the Streamlit UI, hosting on Amazon ECS, and Terraform for the deployed stack.</p>
+    <ul class="tags"><li>Python</li><li>FastAPI</li><li>Streamlit</li><li>Amazon Bedrock</li><li>Terraform</li></ul>
+    <div class="go"><a href="https://github.com/WestphalianFresco/mel-agent-repo">Code ↗</a></div>
+  </article>
+
+  <article class="card">
+    <h3><a href="https://github.com/WestphalianFresco/TSWhackUMBC">Success Metrics</a> <span class="badge">hackUMBC</span></h3>
+    <p class="q">What makes a student successful?</p>
+    <p>Success depends on the goal, so the analysis compares how major, internships, first job and student activities relate to starting salary, salary growth, time to first job and unemployment, using the hackathon track's synthetic student and alumni dataset.</p>
+    <p>Delivered three ways: a Jupyter notebook, an interactive Streamlit dashboard, and a public site on Vercel.</p>
+    <ul class="tags"><li>Python</li><li>pandas</li><li>Streamlit</li><li>statsmodels</li><li>Vercel</li></ul>
+    <div class="go"><a href="https://github.com/WestphalianFresco/TSWhackUMBC">Code ↗</a><a href="https://successmatrixdashboard.vercel.app">Live site ↗</a></div>
+  </article>
+
+  <article class="card">
+    <h3><a href="https://github.com/WestphalianFresco/long-way-home-technica">Long Way Home</a> <span class="badge">Technica</span></h3>
+    <p class="q">A whale migration strategy game.</p>
+    <p>Pick an era from the 1700s to a 2100 scenario, pick one of five species, and steer the migration across a live 3D ocean atlas where the threats change with the era.</p>
+    <p>Built in Godot 4 with Natural Earth coastlines, a tested simulation, and saves that migrate between schema versions.</p>
+    <ul class="tags"><li>Godot 4</li><li>GDScript</li><li>3D rendering</li><li>GeoJSON</li></ul>
+    <div class="go"><a href="https://github.com/WestphalianFresco/long-way-home-technica">Code ↗</a></div>
+  </article>
+
+  <article class="card">
+    <h3>Daru Forecast <span class="badge">Private</span></h3>
+    <p class="q">When is my favourite restaurant quiet?</p>
+    <p>A small PyTorch study that forecasts hourly dinner covers for Daru in Washington, DC: two weeks in, one week out, scored against two rules anyone could apply by hand.</p>
+    <p>The restaurant is real; the numbers are simulated, and every result is about that simulation. The loader refuses any file that breaks its data contract instead of quietly fixing it.</p>
+    <ul class="tags"><li>Python</li><li>PyTorch</li><li>LSTM</li></ul>
+    <img src="img/daru-forecast.png" width="1600" height="800" loading="lazy" alt="Chart: two weeks of simulated hourly covers, then next week's LSTM forecast against a seasonal naive baseline">
+  </article>
+
+  <article class="card">
+    <h3>Seasonal Chinese Menu <span class="badge">Private</span></h3>
+    <p class="q">What Chinese food should I order this week?</p>
+    <p>A seasonal recommender for a simulated restaurant in College Park, Maryland: eight weeks of order mix plus the calendar in, next week's dish shares out, scored against "same week last year" and "the last four weeks".</p>
+    <p>The dishes and festival dates are real; the orders are generated.</p>
+    <ul class="tags"><li>Python</li><li>PyTorch</li><li>LSTM</li></ul>
+    <img src="img/seasonal-menu.png" width="1600" height="1120" loading="lazy" alt="Bar chart: each dish's predicted share next week against its usual share, hairy crab far above, cold dishes below">
+  </article>
+
+</section>
+
+<h2>Activity</h2>
+<section class="stats">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/hero-dark.svg">
+    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/hero-light.svg" width="840" height="210" loading="lazy" alt="Mosaic of recent contribution activity">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/overview-dark.svg">
+    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/overview-light.svg" width="840" height="195" loading="lazy" alt="At a glance: contributions, streaks and all-time activity">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/languages-dark.svg">
+    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/languages-light.svg" width="840" height="133" loading="lazy" alt="Language share across public repositories">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/activity-dark.svg">
+    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/activity-light.svg" width="840" height="249" loading="lazy" alt="Weekly contributions over the last 52 weeks and busiest weekday">
+  </picture>
+</section>
+
+<footer>The cards above are drawn from my <a href="https://github.com/WestphalianFresco">GitHub profile</a> and refresh daily.</footer>
+
+</main>
+</body>
+</html>
