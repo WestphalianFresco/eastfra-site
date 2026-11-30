@@ -3,163 +3,353 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>William F. · Projects</title>
-<meta name="description" content="Projects by William F.: AI agents, LLM tooling, and small ML studies.">
-<style>
-:root {
-  color-scheme: light dark;
-  --bg: #ffffff; --card: #f6f8fa; --border: #d1d9e0;
-  --ink: #1f2328; --ink2: #59636e; --link: #0969da; --key: #953800;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-  --mono: Consolas, Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1117; --card: #161b22; --border: #30363d;
-    --ink: #f0f6fc; --ink2: #9198a1; --link: #4493f8; --key: #ffa657;
+<title>William F.: software that answers one question at a time</title>
+<meta name="description" content="William F. builds small tools that each answer one question and say how far to trust the answer: a construction cost estimator, a token speedometer, a survey agent, a whale migration game and forecasting studies.">
+<link rel="canonical" href="https://eastfra.com/">
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15337e" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="William F.">
+<meta property="og:url" content="https://eastfra.com/">
+<meta property="og:title" content="What does William F. build?">
+<meta property="og:description" content="Small tools that each answer one question, and say how far to trust the answer.">
+<meta property="og:image" content="https://eastfra.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What does William F. build? Set in white condensed lettering on blueprint blue, beside a portrait drawn in text characters.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "dateModified": "2026-11-30",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "William F.",
+    "url": "https://eastfra.com/",
+    "image": "https://eastfra.com/og.png",
+    "description": "Information science and math student who builds AI agents, LLM tooling and small forecasting studies.",
+    "knowsAbout": ["Software engineering", "AI agents", "LLM tooling", "Machine learning", "Cybersecurity"],
+    "sameAs": [
+      "https://github.com/WestphalianFresco",
+      "https://www.linkedin.com/"
+    ]
   }
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); }
-main { max-width: 912px; margin: 0 auto; padding: 32px 16px 64px; }
-a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; }
-img { display: block; max-width: 100%; height: auto; }
-
-.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; }
-h1 { margin: 0; font-size: 24px; }
-.top nav { display: flex; gap: 16px; font-family: var(--mono); font-size: 14px; }
-.lede { margin: 16px 0 0; color: var(--ink2); max-width: 64ch; }
-
-/* Section rule, same shape as the "- Contact -————" lines in the terminal card */
-h2 { display: flex; align-items: center; gap: 12px; margin: 48px 0 16px; font: 600 14px var(--mono); color: var(--key); }
-h2::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
-
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
-.card { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
-.card:first-child { grid-column: 1 / -1; }
-.card h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
-.badge { padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink2); font-size: 12px; font-weight: 400; }
-.card p { margin: 0; color: var(--ink2); }
-.card p.q { color: var(--ink); }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.tags li { padding: 1px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--ink2); font-size: 12px; }
-.card .go { display: flex; gap: 16px; margin-top: auto; font-family: var(--mono); font-size: 13px; }
-.card img { border: 1px solid var(--border); border-radius: 8px; }
-
-.stats { display: grid; gap: 16px; }
-.stats img { width: 100%; }
-footer { margin-top: 48px; color: var(--ink2); font-size: 13px; }
-</style>
+</script>
 </head>
 <body>
-<main>
+<a class="skip" href="#work">Skip to the work</a>
 
-<header>
-  <div class="top">
-    <h1>William F.</h1>
-    <nav>
-      <a href="https://github.com/WestphalianFresco">GitHub ↗</a>
-      <a href="https://www.linkedin.com/">LinkedIn ↗</a>
+<header class="wrap">
+  <div class="mast">
+    <a href="/">William F.</a>
+    <nav aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="https://github.com/WestphalianFresco">GitHub</a>
+      <a href="https://www.linkedin.com/">LinkedIn</a>
     </nav>
   </div>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/terminal-dark.svg">
-    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/terminal-light.svg" width="1221" height="560" alt="westphalianfresco: ASCII portrait with system info and live GitHub stats">
-  </picture>
-  <p class="lede">InfoSci + Math student moving from cybersecurity into software engineering. I build AI agents, LLM tooling, and small ML studies.</p>
 </header>
 
-<h2>Projects</h2>
-<section class="grid">
+<main class="wrap">
 
-  <article class="card">
-    <h3><a href="https://github.com/WestphalianFresco/bid-estimator">bid-estimator</a> <span class="badge">Public</span></h3>
-    <p class="q">A rough-order-of-magnitude cost estimator for small contractors bidding on government construction work.</p>
-    <p>Paste a scope of work or upload a PDF or DOCX. It returns a conceptual estimate (AACE Class 4–5, ±20–30%) and a printable proposal, and lists what a bidder would still have to ask.</p>
-    <p>The design rests on one rule: every dollar comes from a deterministic pricing engine, and the model only touches text. Claude extracts a schema-bound scope; plain code prices it with Davis-Bacon wage rates and BLS price indices, then checks the total against comparable USAspending awards. Same input, same number.</p>
-    <ul class="tags"><li>Next.js</li><li>TypeScript</li><li>Claude API</li><li>Zod</li><li>Vitest</li></ul>
-    <div class="go"><a href="https://github.com/WestphalianFresco/bid-estimator">Code ↗</a></div>
-  </article>
-
-  <article class="card">
-    <h3><a href="https://github.com/WestphalianFresco/llm-speedometer">llm-speedometer</a> <span class="badge">Public</span></h3>
-    <p class="q">A desktop gauge cluster for LLM coding CLIs.</p>
-    <p>A frameless, always-on-top window that reads what Claude Code and Codex already write to disk and draws it as a car dashboard: a tachometer for live output rate, fuel gauges for remaining quota, and an odometer for lifetime and per-session tokens.</p>
-    <p>A Rust backend under the system webview keeps the app to a few megabytes. No telemetry.</p>
-    <ul class="tags"><li>Tauri</li><li>Rust</li><li>JavaScript</li><li>Stream Deck SDK</li></ul>
-    <div class="go"><a href="https://github.com/WestphalianFresco/llm-speedometer">Code ↗</a></div>
-  </article>
-
-  <article class="card">
-    <h3><a href="https://github.com/WestphalianFresco/mel-agent-repo">Fasal Pulse</a> <span class="badge">Hackathon · team</span></h3>
-    <p class="q">A survey agent that decides when farmer feedback is worth asking for.</p>
-    <p>Built on the Digital Green MEL hackathon pack (synthetic data). It reads FarmerChat insights, decides survey or no survey, writes one to three tap questions in Hindi and English, and schedules them under a one-survey-per-week cap across app, web, WhatsApp, Telegram and voice.</p>
-    <p>My part: the decision cascade and send-time policies, the Streamlit UI, hosting on Amazon ECS, and Terraform for the deployed stack.</p>
-    <ul class="tags"><li>Python</li><li>FastAPI</li><li>Streamlit</li><li>Amazon Bedrock</li><li>Terraform</li></ul>
-    <div class="go"><a href="https://github.com/WestphalianFresco/mel-agent-repo">Code ↗</a></div>
-  </article>
-
-  <article class="card">
-    <h3><a href="https://github.com/WestphalianFresco/TSWhackUMBC">Success Metrics</a> <span class="badge">hackUMBC</span></h3>
-    <p class="q">What makes a student successful?</p>
-    <p>Success depends on the goal, so the analysis compares how major, internships, first job and student activities relate to starting salary, salary growth, time to first job and unemployment, using the hackathon track's synthetic student and alumni dataset.</p>
-    <p>Delivered three ways: a Jupyter notebook, an interactive Streamlit dashboard, and a public site on Vercel.</p>
-    <ul class="tags"><li>Python</li><li>pandas</li><li>Streamlit</li><li>statsmodels</li><li>Vercel</li></ul>
-    <div class="go"><a href="https://github.com/WestphalianFresco/TSWhackUMBC">Code ↗</a><a href="https://successmatrixdashboard.vercel.app">Live site ↗</a></div>
-  </article>
-
-  <article class="card">
-    <h3><a href="https://github.com/WestphalianFresco/long-way-home-technica">Long Way Home</a> <span class="badge">Technica</span></h3>
-    <p class="q">A whale migration strategy game.</p>
-    <p>Pick an era from the 1700s to a 2100 scenario, pick one of five species, and steer the migration across a live 3D ocean atlas where the threats change with the era.</p>
-    <p>Built in Godot 4 with Natural Earth coastlines, a tested simulation, and saves that migrate between schema versions.</p>
-    <ul class="tags"><li>Godot 4</li><li>GDScript</li><li>3D rendering</li><li>GeoJSON</li></ul>
-    <div class="go"><a href="https://github.com/WestphalianFresco/long-way-home-technica">Code ↗</a></div>
-  </article>
-
-  <article class="card">
-    <h3>Daru Forecast <span class="badge">Private</span></h3>
-    <p class="q">When is my favourite restaurant quiet?</p>
-    <p>A small PyTorch study that forecasts hourly dinner covers for Daru in Washington, DC: two weeks in, one week out, scored against two rules anyone could apply by hand.</p>
-    <p>The restaurant is real; the numbers are simulated, and every result is about that simulation. The loader refuses any file that breaks its data contract instead of quietly fixing it.</p>
-    <ul class="tags"><li>Python</li><li>PyTorch</li><li>LSTM</li></ul>
-    <img src="img/daru-forecast.png" width="1600" height="800" loading="lazy" alt="Chart: two weeks of simulated hourly covers, then next week's LSTM forecast against a seasonal naive baseline">
-  </article>
-
-  <article class="card">
-    <h3>Seasonal Chinese Menu <span class="badge">Private</span></h3>
-    <p class="q">What Chinese food should I order this week?</p>
-    <p>A seasonal recommender for a simulated restaurant in College Park, Maryland: eight weeks of order mix plus the calendar in, next week's dish shares out, scored against "same week last year" and "the last four weeks".</p>
-    <p>The dishes and festival dates are real; the orders are generated.</p>
-    <ul class="tags"><li>Python</li><li>PyTorch</li><li>LSTM</li></ul>
-    <img src="img/seasonal-menu.png" width="1600" height="1120" loading="lazy" alt="Bar chart: each dish's predicted share next week against its usual share, hairy crab far above, cold dishes below">
-  </article>
-
+<section class="hero">
+  <div class="hero-q">
+    <h1><span>What does</span> <span>William F.</span> <span>build?</span></h1>
+  </div>
+  <div class="answer">
+    <p class="lede">Small tools that each answer one question, and say how far to trust the answer.</p>
+    <p class="bio">I study information science and math. I came up through cybersecurity and now build AI agents, LLM tooling and small forecasting studies. I am looking for software engineering internships.</p>
+  </div>
+  <figure class="portrait" role="img" aria-label="Portrait of William F. drawn in text characters">
+<pre class="on-paper" aria-hidden="true">                          `_____``_|y@@yy______
+                        _y@@@@@@@@@@@@@@@@@@@@@@@y___
+                     -|@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|___`
+                  __@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@y_
+               -_@@@@@@@@@@@@@@@@@@@@g@@@@@@@@@@@@@@@@@@@@@@@@@@@_
+             _@@@@@@@@@@@@@@@@@@@@@@@@@@@@g@@@@@@@@@@@@@@@@@@@@@@@@_`
+            j@@@@@@@@@@@@@@@@@@@@@@@@@@g@@@@@@@@@@@@@g@@@@@@@@@@@@g@@y_
+          _@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\`
+         |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@_
+        |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@;
+       -@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@{{@@@@@@V@@@@@@@@@@@@@@@@@j=
+       =@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@jjVj}||{{{{}}{{{jj@@@@@@@@@@@@@j=
+       j@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@}{}(==||}}}|||{jjj@@@@@@@@@@@@(`
+      `@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@}}(======||(==|{{{j@@@@@@@@@@@}
+      |@gg@@h{{{{@@@@@@@@@@@@@@@@@@@@@S{}}}}{}}|=---=====-==|{{{V@@@@@@@@g@}
+     -@@gg@@}}}||}}{{{{VVVVV@@@@S}}}}ll===-===ll|=--=----``-==|{{j@@@@@@gg@j
+     |@@gg@C}|||=|||ll=lllll!=!!====-------===||}|||=====-----=l{j@@@@@@gggj
+     |@gg@@}}||==============-------==|j@@@@@@@@@@@jjjjj}/=----=={{@@@@@ggg@-
+     =@@g@}{@@@@@@@@@@yjj||=----==||j@@g@Q@BBSSSV}}{VUVVj}========|{@@@@gggg@
+     `{@@@@@@@@@88Nggggg@@@j||==|@@@@@@@C}(l====-----==|ll=====||||@@@@ggggg@`
+      -@@@@@@@@F}}}7TB@@@@@@@j}|}{@@@}}}jjyjy@@@@@@yyyyyyyy@@@@@@@BB@@@@@@@F}}-
+   ``=y@@@@@j}|||;=_|jjj@@@@@@}|||y@@@@@@@gggg@@@@@@@@ggg88BB7l"===|@gg@@}}@@@}
+ ``-={@gg@@@@@@@@@@@@@@@@@@@gggggg@l{@@@@88Q@B@@@@@@@@@@Fl"=---===={@@g@}(=l@@@=
+   ```Z@8BZ@@@@@@@@Q@@@@@@@@g8QQQg@=|{@@@@@@@@@@@@B}l{@C=-=========|Z@@}|=--{@@|-
+      -@@@{@@@C}}}jjjjjj@@@@g@(=l@@y}}{{ZZZZ{}{}}===-|@}======|||||{j@@}@@@|/Vh|=
+      ={@@}}{{j@@@@@@@@S@@@@@}==-'{@j|=|{{jjj}||||=-_@@=`-======||}{{{}{@@@@}|||-
+   ```-!{@@}{{}}(====|}{{@@@@}|=---"V@yjjj@@@@jjy@@@@}"``-======|}}||}}=!{@@}==|`
+    ``-|{@@@jj}||___|j@@@@@@j}(=-```-!Z@@@@@@@@BBF}"'````---====||||||}(=={}==|`
+        ={{Z@@@@@@@@@@@@@@@@}}|=-``---=Z@g@@@@j}|====---------===||||}|======/`
+        -{}}{{{}ll||{j@@@@@}}}==-`--```-{@@@@@@@@j}||=========-===|||}|====|"
+        `{j||{{}|{{y@@@@@@@@@@jj|=||||||{ZS@@@@@@@@@@jjj}|===-====||}{|==|y^
+        `{j}}{{j@@@@@@@@@@@gg@@@@@g@@@B}"==={Z@@@@@@@SS@j}|==---==||{j@|=^`
+        -@@jj@@@@@@@@@@@@@@@@@@@@B}l===---===|{@@@@@h}}{}}|====-===|{@g@`
+         `^{j@@@@@@@@@j}{{j@@}}}}}|=========|j@@@@@j}l|ll|========|{@@8"
+           '{ZZj{jj@@@@@@@@@@@@@@@@@@@@@@@@gggggg@@j||===|===--==|{j@@"
+            {jj}{{{@@@ggggg@@@@@@@BBBS{@@Z@Q@BF@@@@@}|==========||{@@(
+            l{{}}}{{j@@@@@8@@@@h}||=|}}(ll""=-=|@@@@}|||=|===|=||{j}}@=
+             ={}}{j@@@j{{{@@@j}||||||====-``--==l{V}}|l(|}|||||{j@@}{@\
+              '{jj@@@{{{{}}{@@@@@@@@j}||=========||l=====|||{j@@@}}(||=`
+               ={@@@@}}}{j{jj@@V{{}}l!=======-``-=======||{j@@@S}(==|j(-`--`
+                '{@@@@j}}}}{j}}(======--``````````--=||=||j@@@}(====|{@@@@@j=-`
+                  "@@@j}}}}}{}(===------``````---====|}|{@@@}}==---==|@ggg@@=--`
+                   `l{@jj}}}||||=====---------===|||{j@@@@@@}=--`--=={@gg@@@@j=-
+                     `"{@jj}}jj}|||||||||||||jj@@@j@@@@@V{}}!--````=j@@gg@g@@@@j-
+                       `l@@@@@@@@@@@@@@@@@@@@@@@@@@V{}}}}(==----`=j@@@@g@@@@@@@@j-
+                        `"l{@@@@@@@@@@@@@@@@@@@@@@@jj}}}(====--_j@@g8g@@@@gg@@@@@j||==^^==`
+                        ``_@@@@@@@@@@@@@@@@@@@@@@@@@}}ll==---|@@@@@@@@@@@@@@@@@@@}"'-------
+                      `=|@gg@@}{V@@@@@@@@@@@@@@@V}}||===--==j@@@@@@@@@@@@@@@@@@@}'```````--
+                   -@@@@@@ggg@}|}{{@@@@@@@@@@}}}}|===---=|@@@@U@@@@@@@@@@@@@@@}'--````-----</pre>
+<pre class="on-blue" aria-hidden="true">                          `________|{}}|\=___,,`
+                        _i{}(|||llll=====!!ll(!ll\=,,`
+                     -/{l===========================|{}\=__`
+                  -=/l====================================!l}}\=
+               -=(!============================================|};
+             ={(l================================================!}\`
+            /(=======================================-============-=}}_`
+          -(=========================================================|{}e,
+         =(==========|/=|====|==================||=|===||==============||}=
+        =(====|==||||||=||||||==|||=|||=|||||||||}}}}||{}}}|||==========||{\
+       -}\======|/=|}||||||||||||||||}}}}}}{j{jjj@@@jy@@@@j}}}|||||||||||{{@=
+       !(======||||{}}|||||||}}|}||{{}{{jjj@@@@@@@@@@@@@@@@@@@j}}}}}}}}|=|{@(
+       |=====||}|||}}|||||}|||||}|||}}}{j@@j@@@@@@@@@@@@@@@@@@@@jj}}}}}|=={}`
+      `(===||{jj}}}}|||||}}|||||==||{}}{{j@j@@@@@g@@@@@@@@@@@@@@j}}{}}||==|}
+      |/=-={@@@@@@jjj}|||}}|||==|||}{j@@@@@@@@@@@ggg@@@@@gg@@@@@@j}{}||==-=(
+     -}=-`=j@@@@@@@@@@@@@@@@@jjj@@@@@@@@@ggg@@@@@@8g@gggggggg@@@@@@j}(|=--=(
+     =(=--|@@@@@@@@@@@@@@@@@@@@@@@@@gggggg88Q@@@@@@@@@@@@ggggg@@@@j}}||=``=(
+     =(=-=j@@@@@@@@@@@@@@@@@gggggggg@@@BF}""""""l{Z@@@@@@@@ggggg@@@j}}|=-``!`
+    `=|=-|@@@VVVF7777FS@@@@@gggg@@@@@}=====|jyyy@@@@@@@@@@@@@@@@@@@@j}|=--`-=
+    `=j|=|j}(==-----```=l{{@@@@@@@}}|||j@@@@@@@@ggggg@@@@@@@@@@@@@@@}l==--`-=
+  `   !}={}||jj@@@@@@y||||=|{@@@@@jjj@@@@@SBSFFFZZBBBBBBBBBBF}{{}jyj======|@@y-
+  ```={"={}{@@@@@@@@BB@@V}(|{{@@@@B{||||l======l!l|||=-`--_j@@@@@@@@j==={@@@l{@`
+ `--=|=-=!!=||||||ll|e@y}|==-'^^'=@@@}|=====|jjj}}}(||={@@gggggg@@@@}=={@@@@j=Z@
+`-====j;=j@}(!==_____||||{j|--_;==@@@@j}||l}{{}|||j@@@}@gg@@@@@@@@@@@||@@@gg@|{@=
+ -===={@\{@j|j@@@@@@@@@@hjj(={@@@@|@@@@@@@@@@@@@@@@gg@}@@@@@@@@@@@@@@}j@S7B@@@@@(
+ -=|||j@|{@@@@@@jjjjjjy@@j}=|@@@gg@j@@@@@@@@@@@@@@@gQB@ggg@@@@@@@@@@@@@@j=={@@@@-
+  -l{@@@@}Z@@@@@@@@@@@@@@j(|j@@@gggg@ZS@@@@{V@@@BSF{j@gggg@@@@@@@@@@@@@@@@j|@@@@
+   `'"V@@j{Z@@@@@@@@@@S}"=|j@@@@ggggg@@======||jy@@@ggggggggg@@@@@@@@@@@@@@@@@@`
+       `{@@@j|=|||||||;===|j@@@@gggggg@@|==l{V@@@@@@@ggggggggg@@@@@@@@@@@@@@@B`
+        -{@@@@@@@@@@@@}(\|j@@@@@gggggggg@(====={{@@@@@@@@@@@@gg@@@@@@@@@@@@@"
+        `|@@@@@@@@@@}}||{VhVSU@@@@@@@@@@@@yj|===!|{{@@@@@@@@gggg@@@@@@@@@@C`
+        `|@@@@@@S}}l||{j}|======"""||jy@@@@@@y||||{{j@@@@@@@@ggg@@@@@@@@@F`
+        `|j@@Z}}|||||{j@@j}}|||||j@@@@ggggg@@@@j||{j@@@@@@@@@@@g@@@@@}=]`
+         `"@@j}{jjj}{{@@@@@@@@@@@@@@@@@@@@@@@@h}l|{@@@@@@@@@@@@@@@@@h}=-
+           "@@@@@@@j}l{{{{}}ll}}}}}}l""?{}"""''==|{@@@@@@@@@ggg@@@@@}|=
+            {@@@@@@@}==--`-===|||_|yy@@yj@};|@@j=={Z@@@@@@@@@@@@@@@}jj
+            [@@@@@@@@jjj|====|{@@@@@@@@@@@@@@g@@j|{j@@@@@@@@@@@@@@@@@}=
+             {@@@@@@@@@@@@jjj@@@@@@@@@@@@ggggg@@@@@@@@@@@@@@@@@@@j@@@j}
+              7@@@jj@@@@@@@@@j{{}{{Z@@@@@@@@@@gg@@@@@@@@@@@@@@@jj@@@@@=
+               {@}}{@@@@@@@@@@@@@@@@@@@@@@@@ggggg@@@@@@@@@@@S{j@@@@@@j=-````
+                l@}{{@@@@@@@@@@@@@@@@ggggggggggggggg@@@@@@@}}j@@@@@@@@|=''=-`
+                 `{jj@@@@@@@@@@@@gggggggggggggggg@@@@@@@@h{j@@@gggg@@@j=`-=||=`
+                   '{@@@@@@@@@@@@@@@@@gggggggg@@@@@@@@Vj}}{j@@gggggg@@}-`===}{=-
+                     `{@@@@@@@@@@@@@@@@@@@@@@@@S{V@@jjjj@@@@@gggggg@@{|======|}|-
+                       `7{{{{}{{}{{}}ll}llll}}}|{jj@@@@@@@@@ggggg8B}|/"====/|!|{},
+                        `lh@j}}}||||=======||}}{}{V@@@@@@@@@ggg8B}|=_=l(=\==ll{}{@@@@@g@@y_
+                        -|}}l{jjj}||||=========|}{j@@@@@@@ggg@B}=""/}(={i|=}(=}{{@ggggggggg
+                      _|@C"-=@@@@j}}}|||=====|{j@@@@@@@ggg@@@V(|V({{|||j|||}}||@@gggggggggg
+                   -/|VFl=---{@@@@@jj}}||||jj@@@@@@@@ggg@@h}||yyjyjj{}|{j}}||j@gggggggggggg</pre>
+  </figure>
 </section>
 
-<h2>Activity</h2>
-<section class="stats">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/hero-dark.svg">
-    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/hero-light.svg" width="840" height="210" loading="lazy" alt="Mosaic of recent contribution activity">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/overview-dark.svg">
-    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/overview-light.svg" width="840" height="195" loading="lazy" alt="At a glance: contributions, streaks and all-time activity">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/languages-dark.svg">
-    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/languages-light.svg" width="840" height="133" loading="lazy" alt="Language share across public repositories">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/activity-dark.svg">
-    <img src="https://raw.githubusercontent.com/WestphalianFresco/WestphalianFresco/main/assets/activity-light.svg" width="840" height="249" loading="lazy" alt="Weekly contributions over the last 52 weeks and busiest weekday">
-  </picture>
+<div id="work">
+
+<article class="q" id="bid-estimator">
+  <h2>Roughly what will this job cost?</h2>
+  <div class="body">
+    <figure>
+      <img src="/img/bid-estimator-1600.webp" srcset="/img/bid-estimator-800.webp 800w, /img/bid-estimator-1600.webp 1600w" sizes="(min-width: 52rem) 42rem, 92vw" width="1600" height="1081" loading="lazy" decoding="async" alt="A preliminary bid proposal: recommended bid price $1,244,359, with an aggressive and a conservative price either side of it.">
+      <figcaption>The proposal page in offline preview. The scope and wage table here are fixtures, so these numbers are not a real bid.</figcaption>
+    </figure>
+    <div class="sheet">
+      <h3>bid-estimator</h3>
+      <p class="what">A rough-order-of-magnitude cost estimator for small contractors bidding on government construction work.</p>
+      <dl>
+        <div><dt>You give it</dt><dd>A scope of work, pasted in or uploaded as a PDF or DOCX.</dd></div>
+        <div><dt>You get</dt><dd>A conceptual estimate, a printable proposal, and the questions a bidder still has to ask.</dd></div>
+        <div><dt>How</dt><dd>Claude turns the text into a schema-bound scope. Plain code prices it with Davis-Bacon wage rates and BLS price indices, then checks the total against comparable USAspending awards. Every dollar comes from that code, so the same input gives the same number.</dd></div>
+        <div class="catch"><dt>The catch</dt><dd>It is an AACE Class 4–5 estimate, good to about ±20–30%. It says whether a job is worth pursuing. It is not a bid price.</dd></div>
+        <div><dt>Built with</dt><dd>Next.js, TypeScript, Claude API, Zod, Vitest</dd></div>
+      </dl>
+      <p class="links"><a href="https://github.com/WestphalianFresco/bid-estimator">Code on GitHub</a></p>
+    </div>
+  </div>
+</article>
+
+<article class="q" id="llm-speedometer">
+  <h2>How fast am I burning through tokens?</h2>
+  <div class="body">
+    <figure class="bare">
+      <img src="/img/llm-speedometer-1089.webp" srcset="/img/llm-speedometer-800.webp 800w, /img/llm-speedometer-1089.webp 1089w" sizes="(min-width: 52rem) 42rem, 92vw" width="1089" height="882" loading="lazy" decoding="async" alt="A dark dashboard window with three dials: a fuel gauge at 60% for the five-hour quota, a tachometer reading 5.1k tokens per minute, and a fuel gauge at 93% for the week. Below them, a trip counter and an odometer.">
+      <figcaption>The app's own page, drawn here with a stand-in reading.</figcaption>
+    </figure>
+    <div class="sheet">
+      <h3>llm-speedometer</h3>
+      <p class="what">A desktop gauge cluster for LLM coding CLIs.</p>
+      <dl>
+        <div><dt>You give it</dt><dd>Nothing. It reads what Claude Code and Codex already write to disk.</dd></div>
+        <div><dt>You get</dt><dd>A car dashboard in a small always-on-top window: a tachometer for live output rate, two fuel gauges for remaining quota, and an odometer for lifetime and per-session tokens.</dd></div>
+        <div><dt>How</dt><dd>A Rust backend under the system webview, which keeps the whole app to a few megabytes. No telemetry.</dd></div>
+        <div class="catch"><dt>The catch</dt><dd>Between official readings, the fuel gauges are projected forward from the last official figure. The dial says which one you are looking at.</dd></div>
+        <div><dt>Built with</dt><dd>Tauri, Rust, JavaScript, Stream Deck SDK</dd></div>
+      </dl>
+      <p class="links"><a href="https://github.com/WestphalianFresco/llm-speedometer">Code on GitHub</a></p>
+    </div>
+  </div>
+</article>
+
+<article class="q" id="fasal-pulse">
+  <h2>Is this worth interrupting a farmer for?</h2>
+  <div class="body">
+    <figure>
+      <img src="/img/fasal-pulse-1120.webp" srcset="/img/fasal-pulse-800.webp 800w, /img/fasal-pulse-1120.webp 1120w" sizes="(min-width: 52rem) 42rem, 92vw" width="1120" height="996" loading="lazy" decoding="async" alt="The survey demo screen. On the left, the agent's steps: read the conversation, decide, recall the farmer's history, check the survey, schedule it. On the right, a phone showing the question the farmer receives.">
+      <figcaption>The survey demo: the agent's steps on the left, what the farmer sees on the right.</figcaption>
+    </figure>
+    <div class="sheet">
+      <h3>Fasal Pulse</h3>
+      <p class="what">A survey agent that decides when farmer feedback is worth asking for. Team hackathon project.</p>
+      <dl>
+        <div><dt>You give it</dt><dd>FarmerChat insights from the Digital Green MEL hackathon pack.</dd></div>
+        <div><dt>You get</dt><dd>Survey or no survey. If yes, one to three tap questions in Hindi and English, scheduled under a one-survey-per-week cap across app, web, WhatsApp, Telegram and voice.</dd></div>
+        <div><dt>My part</dt><dd>The decision cascade and send-time policies, the Streamlit UI, hosting on Amazon ECS, and Terraform for the deployed stack.</dd></div>
+        <div class="catch"><dt>The catch</dt><dd>The pack is synthetic, so every figure is about simulated farmers.</dd></div>
+        <div><dt>Built with</dt><dd>Python, FastAPI, Streamlit, Amazon Bedrock, Terraform</dd></div>
+      </dl>
+      <p class="links"><a href="https://github.com/WestphalianFresco/mel-agent-repo">Code on GitHub</a></p>
+    </div>
+  </div>
+</article>
+
+<article class="q" id="long-way-home">
+  <h2>Can a whale still make it home?</h2>
+  <div class="body">
+    <figure>
+      <img src="/img/long-way-home-1440.webp" srcset="/img/long-way-home-800.webp 800w, /img/long-way-home-1440.webp 1440w" sizes="(min-width: 52rem) 42rem, 92vw" width="1440" height="900" loading="lazy" decoding="async" alt="The game's title screen: Long Way Home, a whale migration strategy game, over a pod of gray whales drawn in points of blue light.">
+      <figcaption>The title screen.</figcaption>
+    </figure>
+    <div class="sheet">
+      <h3>Long Way Home</h3>
+      <p class="what">A whale migration strategy game, made at Technica.</p>
+      <dl>
+        <div><dt>You give it</dt><dd>An era, from the 1700s to a 2100 scenario, and one of five species.</dd></div>
+        <div><dt>You get</dt><dd>A migration to steer across a live 3D ocean atlas, where the threats change with the era.</dd></div>
+        <div><dt>How</dt><dd>Godot 4 with Natural Earth coastlines, a tested simulation, and saves that migrate between schema versions.</dd></div>
+        <div class="catch"><dt>The catch</dt><dd>The population curve is an illustrative game value, not a historical estimate.</dd></div>
+        <div><dt>Built with</dt><dd>Godot 4, GDScript, 3D rendering, GeoJSON</dd></div>
+      </dl>
+      <p class="links"><a href="https://github.com/WestphalianFresco/long-way-home-technica">Code on GitHub</a></p>
+    </div>
+  </div>
+</article>
+
+<article class="q" id="success-metrics">
+  <h2>What makes a student successful?</h2>
+  <div class="body">
+    <figure>
+      <img src="/img/success-metrics-1600.webp" srcset="/img/success-metrics-800.webp 800w, /img/success-metrics-1600.webp 1600w" sizes="(min-width: 52rem) 42rem, 92vw" width="1600" height="1012" loading="lazy" decoding="async" alt="The site's opening scene: a crayon-style drawing of a student on a campus, a signpost pointing to internships, clubs and certifications, and a city skyline with a hiring sign.">
+      <figcaption>The opening scene of the public site.</figcaption>
+    </figure>
+    <div class="sheet">
+      <h3>Success Metrics</h3>
+      <p class="what">A data project from hackUMBC.</p>
+      <dl>
+        <div><dt>You give it</dt><dd>The hackathon track's student and alumni dataset.</dd></div>
+        <div><dt>You get</dt><dd>How major, internships, first job and student activities relate to starting salary, salary growth, time to first job and unemployment.</dd></div>
+        <div><dt>How</dt><dd>Delivered three ways: a Jupyter notebook, an interactive Streamlit dashboard, and a public site.</dd></div>
+        <div class="catch"><dt>The catch</dt><dd>The dataset is synthetic, and the answer changes with the goal you pick.</dd></div>
+        <div><dt>Built with</dt><dd>Python, pandas, Streamlit, statsmodels, Vercel</dd></div>
+      </dl>
+      <p class="links"><a href="https://successmatrixdashboard.vercel.app">Open the live site</a><a href="https://github.com/WestphalianFresco/TSWhackUMBC">Code on GitHub</a></p>
+    </div>
+  </div>
+</article>
+
+<div class="q pair">
+
+  <article id="daru-forecast">
+    <h2>When is my favourite restaurant quiet?</h2>
+    <div class="body">
+      <figure>
+        <img src="/img/daru-forecast-1600.webp" srcset="/img/daru-forecast-800.webp 800w, /img/daru-forecast-1600.webp 1600w" sizes="(min-width: 52rem) 34rem, 92vw" width="1600" height="800" loading="lazy" decoding="async" alt="Chart: two weeks of simulated hourly covers, then next week's forecast against a seasonal naive baseline.">
+      </figure>
+      <div class="sheet">
+        <h3>Daru Forecast</h3>
+        <p class="what">A small PyTorch study that forecasts hourly dinner covers for Daru in Washington, DC.</p>
+        <dl>
+          <div><dt>You give it</dt><dd>Two weeks of hourly covers.</dd></div>
+          <div><dt>You get</dt><dd>Next week's forecast, scored against two rules anyone could apply by hand.</dd></div>
+          <div class="catch"><dt>The catch</dt><dd>The restaurant is real. The numbers are simulated, and every result is about that simulation.</dd></div>
+          <div><dt>Built with</dt><dd>Python, PyTorch, LSTM. Private repository.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <article id="seasonal-chinese-menu">
+    <h2>What should I order this week?</h2>
+    <div class="body">
+      <figure>
+        <img src="/img/seasonal-menu-1600.webp" srcset="/img/seasonal-menu-800.webp 800w, /img/seasonal-menu-1600.webp 1600w" sizes="(min-width: 52rem) 34rem, 92vw" width="1600" height="1120" loading="lazy" decoding="async" alt="Bar chart: each dish's predicted share next week against its usual share. Hairy crab is far above its usual share, cold dishes are below.">
+      </figure>
+      <div class="sheet">
+        <h3>Seasonal Chinese Menu</h3>
+        <p class="what">A seasonal recommender for a simulated restaurant in College Park, Maryland.</p>
+        <dl>
+          <div><dt>You give it</dt><dd>Eight weeks of order mix, plus the calendar.</dd></div>
+          <div><dt>You get</dt><dd>Next week's share for each dish, scored against the same week last year and the last four weeks.</dd></div>
+          <div class="catch"><dt>The catch</dt><dd>The dishes and festival dates are real. The orders are generated.</dd></div>
+          <div><dt>Built with</dt><dd>Python, PyTorch, LSTM. Private repository.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<section class="q more">
+  <h2>Smaller things</h2>
+  <ul>
+    <li>
+      <a href="https://github.com/WestphalianFresco/WestphalianFresco">Terminal profile card</a>
+      <p>My GitHub profile drawn as a terminal: a portrait made of text from a photo, next to stats pulled from the GitHub API and redrawn every day. The portrait at the top of this page comes from it.</p>
+    </li>
+    <li>
+      <a href="https://github.com/WestphalianFresco/openclaw-guide">OpenClaw guide</a>
+      <p>A written guide to deploying and running a self-hosted AI agent on AWS Lightsail, for people with no coding experience.</p>
+    </li>
+  </ul>
 </section>
 
-<footer>The cards above are drawn from my <a href="https://github.com/WestphalianFresco">GitHub profile</a> and refresh daily.</footer>
-
+</div>
 </main>
+
+<footer class="wrap">
+  <dl class="title-block">
+    <div><dt>Drawn by</dt><dd>William F.</dd></div>
+    <div><dt>Sheet</dt><dd>eastfra.com, 1 of 1</dd></div>
+    <div><dt>Revised</dt><dd><time datetime="2026-11-30">November 30, 2026</time></dd></div>
+    <div><dt>Elsewhere</dt><dd><a href="https://github.com/WestphalianFresco">GitHub</a>, <a href="https://www.linkedin.com/">LinkedIn</a></dd></div>
+  </dl>
+  <p class="colophon">No cookies, no trackers, no JavaScript.</p>
+</footer>
+
 </body>
 </html>
