@@ -20,11 +20,11 @@
 }
 
 :root {
-  /* Wada no. 166 */
+  /* Wada no. 141 */
   color-scheme: dark;
-  --paper: #112f2c; /* Deep Slate Green */
-  --ink: #fbe6a0;   /* Naples Yellow */
-  --mark: #f48067;  /* Grenadine Pink */
+  --paper: #12354e; /* Dark Tyrian Blue */
+  --ink: #afd472;   /* Yellow Green */
+  --mark: #f37420;  /* Orange */
   --soft: color-mix(in oklab, var(--ink) 82%, var(--paper));
   --rule: color-mix(in oklab, var(--ink) 28%, transparent);
   --text: "Sofia Sans", "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
@@ -93,8 +93,9 @@ figcaption { margin-top: 0.6rem; font-size: 0.92rem; line-height: 1.4; color: va
 .sheet dl > div { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 1rem; padding-block: 0.8rem; border-top: 1px solid var(--rule); }
 .sheet dt { color: var(--soft); font-size: 0.95rem; padding-top: 0.12em; }
 .sheet dd { margin: 0; }
-.sheet .catch dt, .sheet .catch dd { color: var(--mark); }
-.sheet .catch dd { font-weight: 500; }
+/* Orange on this blue is 4.5:1, so the caveat is set bold and a size up,
+   where 3:1 is the bar. Its small label stays in the quiet tone. */
+.sheet .catch dd { color: var(--mark); font-weight: 700; font-size: 1.2rem; line-height: 1.4; }
 .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 0.4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-weight: 600; }
 
 /* The two small studies share a row */
