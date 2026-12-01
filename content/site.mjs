@@ -19,7 +19,7 @@ export const groups = [['personal', 'Personal projects'], ['hackathon', 'Hackath
 // Projects in the order they should appear inside their group.
 // kind: optional, replaces "Started" in the small line under the name.
 // rows: [label, text]. The row labelled "The catch" is set bold.
-// The picture on a card is the logo at public/logos/<slug>.svg (rice white outline, made for the dark blue ground).
+// The picture on a card is the logo at public/logos/<slug>.svg (silver outline, made for the dark blue ground).
 // The figure is the screenshot on the project page.
 // The "Built with" row is a comma-separated list: each item becomes a highlighted tag.
 export const projects = [
