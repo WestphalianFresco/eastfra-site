@@ -1,0 +1,34 @@
+<!--
+title: A quantum conjecture that stops at three
+summary: Claude, an AI model, took a 2025 conjecture about entanglement swapping, showed it fails from four levels on, and proved that in Lean. What it found and what was checked.
+-->
+<p>This is not my proof. I asked Claude, an AI model, to find an open conjecture in theoretical physics and settle it with a proof a computer can check. This note is what came back and what was done to check it.</p>
+
+<h2>The conjecture</h2>
+<p>Entanglement swapping links two people who never shared anything. Alice shares an entangled pair with Charlie, and Charlie shares another pair with Bob. Charlie measures his two particles together. Afterwards Alice and Bob hold an entangled pair.</p>
+<p>In 2025 Starke, Basso, Céleri and Maziero studied this for qudits, particles with d levels, when the two starting pairs are only partly entangled. <a href="https://arxiv.org/abs/2508.00813">Their paper</a> measures entanglement with a number E that runs from 0 to d − 1. They proved that the average entanglement Alice and Bob end up with is at most the product of the two starting values. They worked out d = 2 and d = 3 exactly, and from those two cases they conjectured a tighter bound for every d:</p>
+<pre>average E after the swap
+  ≤ E(pair 1) × E(pair 2) / (d − 1)</pre>
+
+<h2>What Claude found</h2>
+<p>The conjecture is true for d = 2 and d = 3, and false for every d from 4 up.</p>
+<p>The counterexample can be checked by hand. Take d = 4 and put both pairs in the state <code>(|00> + |11>)/√2</code>, which has E = 1. The conjecture then allows an average of at most 1/3. Charlie's measurement has four kinds of result, one for each shift between his two particles:</p>
+<pre>shift 0   half the time      E = 1
+shift 1   a quarter          E = 0
+shift 2   never
+shift 3   a quarter          E = 0</pre>
+<p>Shift 0 leaves Alice and Bob with a fully entangled two-level pair. Shifts 1 and 3 leave them with nothing. The average is 1/2, which is more than 1/3.</p>
+<p>The reason is one formula. For each pair, ask how much its list of amplitudes overlaps with itself after moving it s places around the circle of d levels. The average entanglement after the swap is the sum, over every nonzero s, of the first pair's overlap times the second pair's. With two or three levels there is only one such overlap to speak of, because moving by s and moving by −s give the same number, and the conjectured formula comes out exactly. With four or more levels the overlaps can differ, and the formula breaks.</p>
+<p>The same formula gives the best bound of this kind. The average is at most E(pair 1) × E(pair 2) when d is even and at most half of that when d is odd, and both limits are reached. The conjectured 1/(d − 1) agrees with this only at d = 2 and d = 3, the two cases the authors had computed.</p>
+
+<h2>What was checked</h2>
+<ul>
+<li>The proof is written in Lean 4, where the computer checks every step. It starts from the definition of the protocol rather than from a simplified formula, and it compiles with no gaps. Lean's separate kernel checker replayed it and agreed.</li>
+<li>A second program, written separately, recomputed the d = 4 example in exact fractions: 1/2 against 1/3.</li>
+<li>The simulation reproduces the numbers the original paper prints for its own qubit example.</li>
+</ul>
+
+<h2>The catch</h2>
+<p>Nobody in the field has reviewed this. Claude searched for an earlier proof or counterexample and found none, which is not the same as there being none.</p>
+<p>Lean guarantees that the statements written in Lean are true. That those statements say what the paper says rests on Claude's reading of the paper, not on an expert's.</p>
+<p>It is also a small result: one conjecture from one paper, settled by a two-level example. The write-up and the Lean code are in a private repository for now.</p>
