@@ -27,7 +27,7 @@ export const projects = [
     group: 'personal',
     question: 'Roughly what will this job cost?',
     started: '2026-08',
-    what: 'Rough cost estimates for government construction bids.',
+    what: 'Rough cost estimates for home renovation contractors.',
     figure: {
       base: 'bid-estimator', widths: [800, 1600], width: 1600, height: 1081, fit: 'top',
       alt: 'A preliminary bid proposal: recommended bid price $1,244,359, with an aggressive and a conservative price either side of it.',
