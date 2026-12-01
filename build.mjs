@@ -58,9 +58,8 @@ function image (figure, sizes, lazy = true) {
 
 function card (project, heading) {
   const href = '/projects/' + project.slug + '/'
-  const frame = 'shot fit-' + project.figure.fit + (project.figure.dark ? ' on-dark' : '')
   return `<li class="card">
-  <a class="${frame}" href="${href}" tabindex="-1" aria-hidden="true">${image({ ...project.figure, alt: '' }, '(min-width: 52rem) 34rem, 92vw')}</a>
+  <a class="shot logo" href="${href}" tabindex="-1" aria-hidden="true"><img src="/logos/${project.slug}.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
   <${heading}><a href="${href}">${esc(project.question)}</a></${heading}>
   <p class="meta"><b>${esc(project.name)}</b> · ${meta(project)}</p>
   ${stack(project)}

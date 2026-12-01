@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <title>llm-speedometer logo</title>
 <g stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
-<path d="M81.9,403.8 A195 195 0 0 1 116,180.3 L153.6,225 A137 137 0 0 0 132.2,374.8 Z" fill="#12354E" stroke="#12354E"/>
-<path d="M146.6,154.6 A195 195 0 0 1 365.4,154.6 L327.8,199.3 A137 137 0 0 0 184.2,199.3 Z" fill="#12354E" stroke="#12354E"/>
-<path d="M396,180.3 A195 195 0 0 1 430.1,403.8 L379.8,374.8 A137 137 0 0 0 358.4,225 Z" fill="#AFD472" stroke="#AFD472"/>
-<path d="M304,232.9 L276.8,328 L235.2,304 Z" fill="#F37420" stroke="#F37420"/>
-<circle cx="256" cy="316" r="40" fill="#F37420"/>
+<path d="M81.9,403.8 A195 195 0 0 1 116,180.3 L153.6,225 A137 137 0 0 0 132.2,374.8 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
+<path d="M146.6,154.6 A195 195 0 0 1 365.4,154.6 L327.8,199.3 A137 137 0 0 0 184.2,199.3 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
+<path d="M396,180.3 A195 195 0 0 1 430.1,403.8 L379.8,374.8 A137 137 0 0 0 358.4,225 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
+<path d="M304,232.9 L276.8,328 L235.2,304 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
+<circle cx="256" cy="316" r="40" fill="#f5f0e3"/>
+<path d="M81.9,403.8 A195 195 0 0 1 116,180.3 L153.6,225 A137 137 0 0 0 132.2,374.8 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
+<path d="M146.6,154.6 A195 195 0 0 1 365.4,154.6 L327.8,199.3 A137 137 0 0 0 184.2,199.3 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
+<path d="M396,180.3 A195 195 0 0 1 430.1,403.8 L379.8,374.8 A137 137 0 0 0 358.4,225 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
+<path d="M304,232.9 L276.8,328 L235.2,304 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
+<circle cx="256" cy="316" r="32" fill="#12354E"/>
 </g>
 </svg>
