@@ -22,6 +22,28 @@ export const groups = [['personal', 'Personal projects'], ['hackathon', 'Hackath
 // figure.fit: "top" crops from the top, "middle" crops evenly, "whole" shows all of it.
 export const projects = [
   {
+    slug: 'gainz',
+    name: 'Gainz',
+    group: 'personal',
+    question: 'Fitness plus nutrition, all in one',
+    started: '2026-10',
+    kind: 'Team project',
+    what: 'An iPhone app that keeps workouts and meals on one calorie budget.',
+    figure: {
+      base: 'gainz', widths: [800, 1600], width: 1600, height: 1000, fit: 'middle',
+      alt: 'Three screens of the Gainz app. Home shows 840 calories left today, with 280 added back from exercise. Record lists meals and workouts in one timeline. A scanned salmon rice bowl is split into four foods adding up to 635 calories.',
+      caption: 'Home, the day’s record and a scanned meal. Example data.',
+    },
+    rows: [
+      ['You give it', 'A meal photo, a typed or spoken line, a workout or a hike.'],
+      ['You get', 'One number for the day: calories eaten, with exercise added back.'],
+      ['My part', 'The Figma prototype and the iPhone app.'],
+      ['The catch', 'A prototype: not on the App Store, and accounts are saved on the phone only.'],
+      ['Built with', 'SwiftUI, Swift Charts, MapKit, Claude API'],
+    ],
+    links: [],
+  },
+  {
     slug: 'bid-estimator',
     name: 'bid-estimator',
     group: 'personal',
