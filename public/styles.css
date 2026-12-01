@@ -90,14 +90,13 @@ h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 800; letter-sp
 .intro + .section { margin-top: 0; }
 .section h2 { width: fit-content; font-size: clamp(2.25rem, 4vw, 3.25rem); line-height: 1; margin-bottom: 1.25rem; padding-inline: 0.12em; margin-left: -0.12em; background: linear-gradient(transparent 58%, var(--mark) 58%); }
 
-/* Project cards: a picture, the question, one small line, the stack */
+/* Project cards: the logo, the question, one small line, the stack */
 .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 2rem clamp(1rem, 2.5vw, 2rem); }
 .shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--rule); background: color-mix(in oklab, var(--ink) 6%, var(--paper)); }
 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.shot.fit-middle img { object-position: center; }
-.shot.fit-whole img { object-fit: contain; padding: 5%; }
-.shot.on-dark { background: #0b0b0c; }
-.shot.on-dark img { padding: 0; }
+/* The logo files have this ground colour drawn into them: change both together. */
+.shot.logo { background: #12354e; }
+.shot.logo img { object-fit: contain; object-position: center; }
 .card h3 { margin-top: 0.8rem; font-size: clamp(1.6rem, 2.4vw, 2rem); line-height: 1; text-wrap: balance; }
 .card h3 a { text-decoration: none; }
 .card h3 a:hover { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 0.06em; }

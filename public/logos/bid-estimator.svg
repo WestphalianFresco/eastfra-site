@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <title>bid-estimator logo</title>
 <g stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
-<path d="M256,80.4 L426.1,225 L85.9,225 Z" fill="#F37420" stroke="#F37420"/>
-<path d="M107,265 L405,265 L405,435 L321,435 L321,293 L191,293 L191,435 L107,435 Z" fill="#12354E" stroke="#12354E"/>
-<path d="M231,333 L281,333 L281,435 L231,435 Z" fill="#AFD472" stroke="#AFD472"/>
+<path d="M256,80.4 L426.1,225 L85.9,225 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
+<path d="M107,265 L405,265 L405,435 L321,435 L321,293 L191,293 L191,435 L107,435 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
+<path d="M231,333 L281,333 L281,435 L231,435 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
+<path d="M256,80.4 L426.1,225 L85.9,225 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
+<path d="M107,265 L405,265 L405,435 L321,435 L321,293 L191,293 L191,435 L107,435 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
+<path d="M231,333 L281,333 L281,435 L231,435 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
 </g>
 </svg>
