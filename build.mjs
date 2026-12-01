@@ -1,11 +1,12 @@
 // Turns content/ into the pages in public/.   Run: node build.mjs
+// Blog posts are written with the editor:      Run: node write.mjs
 // No dependencies: pages are template strings, and every piece of text from
 // content/site.mjs goes through esc() on its way into the HTML.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { site, intro, now, projects, smaller } from './content/site.mjs'
+import { site, groups, projects, smaller } from './content/site.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 
@@ -17,11 +18,13 @@ const longDate = iso => dateFormat({ month: 'long', day: 'numeric', year: 'numer
 const monthYear = ym => dateFormat({ month: 'long', year: 'numeric' }).format(new Date(ym + '-01T00:00:00Z'))
 
 // A note is one file in content/notes/ named YYYY-MM-DD-some-slug.html. It
-// opens with a comment holding "title:" and "summary:" lines; the rest of the
-// file is the post's HTML and is used as written.
+// opens with a comment holding "title:" and optional "summary:" and "edited:"
+// (a YYYY-MM-DD date) lines; the rest of the file is the post's HTML and is
+// used as written. Every post needs a screenshot: its first <img> is also the
+// picture shown beside it in the lists. write.mjs is the editor for these files.
 // ponytail: notes are HTML, not Markdown. Add a Markdown library here when
 // writing posts by hand in HTML gets old.
-function readNotes (dir) {
+export function readNotes (dir) {
   if (!existsSync(dir)) return []
   return readdirSync(dir)
     .map(file => {
@@ -32,7 +35,12 @@ function readNotes (dir) {
       const field = key => ((head ? head[1] : '').match(new RegExp('^\\s*' + key + ':\\s*(.+)$', 'm')) || [])[1]
       const title = field('title')
       if (!title) throw new Error(file + ' needs a "title:" line in its opening comment')
-      return { date: name[1], slug: name[2], title: title.trim(), summary: (field('summary') || '').trim(), body: text.slice(head[0].length).trim() }
+      const body = text.slice(head[0].length).trim()
+      const image = (body.match(/<img[^>]*\ssrc="([^"]+)"/) || [])[1]
+      if (!image) throw new Error(file + ' needs a screenshot: add at least one <img>')
+      const edited = (field('edited') || '').trim()
+      if (edited && !/^\d{4}-\d{2}-\d{2}$/.test(edited)) throw new Error(file + ': "edited:" must be a YYYY-MM-DD date')
+      return { file, date: name[1], slug: name[2], title: title.trim(), summary: (field('summary') || '').trim(), edited, image, body }
     })
     .filter(Boolean)
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -53,23 +61,35 @@ function card (project, heading) {
   const frame = 'shot fit-' + project.figure.fit + (project.figure.dark ? ' on-dark' : '')
   return `<li class="card">
   <a class="${frame}" href="${href}" tabindex="-1" aria-hidden="true">${image({ ...project.figure, alt: '' }, '(min-width: 52rem) 34rem, 92vw')}</a>
-  <${heading}><a href="${href}">${esc(project.question)}</a></${heading}>
-  <p class="what"><b>${esc(project.name)}.</b> ${esc(project.what)}</p>
-  <p class="meta">${esc(project.kind)}, started ${monthYear(project.started)}</p>
+  <${heading}><a href="${href}">${esc(project.name)}</a></${heading}>
+  <p class="meta">${meta(project)}</p>
 </li>`
 }
 
+const meta = project => esc(project.kind ? project.kind + ', ' : 'Started ') + monthYear(project.started)
+
+// Every project, under its group heading. Used on the home and projects pages.
+const projectGroups = () => groups.map(([key, label]) => `<section class="section" aria-labelledby="${key}-heading">
+  <h2 id="${key}-heading">${esc(label)}</h2>
+  <ul class="cards">
+${projects.filter(project => project.group === key).map(project => card(project, 'h3')).join('\n')}
+  </ul>
+</section>`).join('\n\n')
+
+const dates = note => `<time datetime="${note.date}">${longDate(note.date)}</time>` +
+  (note.edited ? ` · Edited <time datetime="${note.edited}">${longDate(note.edited)}</time>` : '')
+
 function noteList (notes, emptyText) {
   if (!notes.length) return '<p class="empty">' + esc(emptyText) + '</p>'
-  return '<ul class="entries">\n' + notes.map(note =>
-    `<li><time datetime="${note.date}">${longDate(note.date)}</time><div><a href="/notes/${note.slug}/">${esc(note.title)}</a>${note.summary ? '<p>' + esc(note.summary) + '</p>' : ''}</div></li>`
+  return '<ul class="posts">\n' + notes.map(note =>
+    `<li><a class="shot" href="/notes/${note.slug}/" tabindex="-1" aria-hidden="true"><img src="${esc(note.image)}" alt="" loading="lazy" decoding="async"></a><div><a href="/notes/${note.slug}/">${esc(note.title)}</a><p class="meta">${dates(note)}</p></div></li>`
   ).join('\n') + '\n</ul>'
 }
 
 // ---------- the page shell ----------
 
-function layout ({ path, title, description, section, body, head = '', styles }) {
-  const nav = [['Projects', '/projects/', 'projects'], ['Notes', '/notes/', 'notes']]
+function layout ({ path, title, description, section, body, head = '', styles, ground }) {
+  const nav = [['Blog', '/notes/', 'notes'], ['Projects', '/projects/', 'projects']]
     .map(([label, href, key]) => `<a href="${href}"${section === key ? ' aria-current="page"' : ''}>${label}</a>`).join('\n      ')
   const canonical = path === '/404' ? '' : `<link rel="canonical" href="${site.url}${path}">\n`
   return `<!doctype html>
@@ -79,7 +99,7 @@ function layout ({ path, title, description, section, body, head = '', styles })
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${canonical}${path === '/404' ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="#12354e">
+${canonical}${path === '/404' ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="${ground}">
 <link rel="preload" href="/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=${styles}">
@@ -91,10 +111,10 @@ ${canonical}${path === '/404' ? '<meta name="robots" content="noindex">\n' : ''}
 <meta property="og:url" content="${site.url}${path === '/404' ? '/' : path}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${site.url}/og.png">
+<meta property="og:image" content="${site.url}/og-light.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="What does William F. build? Set in yellow-green condensed lettering on dark blue, beside an orange portrait drawn in text characters.">
+<meta property="og:image:alt" content="William F., in dark blue condensed lettering on rice white, beside a portrait drawn in text characters.">
 <meta name="twitter:card" content="summary_large_image">
 ${head}</head>
 <body>
@@ -116,10 +136,7 @@ ${body}
 </main>
 
 <footer class="wrap">
-  <div class="foot">
-    <p><a href="/">${esc(site.name)}</a></p>
-    <p class="colophon">Set in Sofia Sans. Colours from Sanzo Wada's Dictionary of Color Combinations, no. 141. Served from Cloudflare Workers.</p>
-  </div>
+  <p class="foot"><a href="/">${esc(site.name)}</a></p>
 </footer>
 
 </body>
@@ -130,58 +147,33 @@ ${body}
 // ---------- pages ----------
 
 function homePage (notes, portrait) {
-  const featured = projects.filter(project => project.featured)
   const person = {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
-    mainEntity: {
-      '@type': 'Person',
-      name: site.name,
-      url: site.url + '/',
-      image: site.url + '/og.png',
-      description: 'Information science and math student who builds AI agents, LLM tooling and small forecasting studies.',
-      knowsAbout: ['Software engineering', 'AI agents', 'LLM tooling', 'Machine learning', 'Cybersecurity'],
-      sameAs: [site.github, site.linkedin],
-    },
+    mainEntity: { '@type': 'Person', name: site.name, url: site.url + '/', image: site.url + '/og-light.png', sameAs: [site.github, site.linkedin] },
   }
   return {
     path: '/',
-    title: 'William F.: software that answers one question at a time',
-    description: 'William F. builds small tools that each answer one question and say how far to trust the answer: a construction cost estimator, a token speedometer, a survey agent, a whale migration game and forecasting studies.',
+    title: site.name,
+    description: 'Blog and projects by William F.: a construction cost estimator, a token speedometer, a survey agent, a whale migration game and forecasting studies.',
     // "<" is escaped so nothing in the data can close the script element early.
     head: '<script type="application/ld+json">\n' + JSON.stringify(person, null, 2).replace(/</g, '\\u003c') + '\n</script>\n',
     body: `<section class="intro">
   <div>
-    <h1>${esc(intro.hello)}</h1>
-    <p class="lede">${esc(intro.lede)}</p>
-    <p class="bio">${esc(intro.bio)}</p>
+    <h1>${esc(site.hello)}</h1>
+    <p class="now"><b>Now:</b> ${esc(site.now)}</p>
   </div>
   <figure class="portrait" role="img" aria-label="Portrait of William F. drawn in text characters">
 ${portrait}  </figure>
 </section>
 
-<div class="strip">
-  <section aria-labelledby="now-heading">
-    <h2 id="now-heading">Now</h2>
-    <p>${esc(now.text)}</p>
-    <p class="stamp">Updated <time datetime="${now.updated}">${longDate(now.updated)}</time></p>
-  </section>
-  <section aria-labelledby="notes-heading">
-    <h2 id="notes-heading">Notes</h2>
-    ${noteList(notes.slice(0, 3), 'Nothing posted yet. Notes on what I build, and what I learn building it, will go here.')}
-    ${notes.length > 3 ? '<p class="more"><a href="/notes/">All ' + notes.length + ' notes</a></p>' : ''}
-  </section>
-</div>
+<section class="section" aria-labelledby="blog-heading">
+  <h2 id="blog-heading">Blog</h2>
+  ${noteList(notes.slice(0, 5), 'Nothing posted yet.')}
+  ${notes.length > 5 ? '<p class="more"><a href="/notes/">All ' + notes.length + ' posts</a></p>' : ''}
+</section>
 
-<section class="section" aria-labelledby="projects-heading">
-  <div class="section-head">
-    <h2 id="projects-heading">Projects</h2>
-    <a href="/projects/">All ${projects.length} projects</a>
-  </div>
-  <ul class="cards">
-${featured.map(project => card(project, 'h3')).join('\n')}
-  </ul>
-</section>`,
+${projectGroups()}`,
   }
 }
 
@@ -190,15 +182,12 @@ function projectsPage () {
     path: '/projects/',
     section: 'projects',
     title: 'Projects | William F.',
-    description: 'Every project by William F., each introduced by the question it answers.',
+    description: 'Personal projects and hackathon projects by William F.',
     body: `<header class="page-head">
   <h1>Projects</h1>
-  <p class="lede">Each one answers a single question. Open one to see what it takes in, what it gives back, and the catch.</p>
 </header>
 
-<ul class="cards">
-${projects.map(project => card(project, 'h2')).join('\n')}
-</ul>
+${projectGroups()}
 
 <section class="section" aria-labelledby="smaller-heading">
   <h2 id="smaller-heading">Smaller things</h2>
@@ -227,7 +216,7 @@ function projectPage (project, index) {
     <p class="crumb"><a href="/projects/">Projects</a></p>
     <h1>${esc(project.question)}</h1>
     <p class="lede"><b>${esc(project.name)}.</b> ${esc(project.what)}</p>
-    <p class="meta">${esc(project.kind)}, started ${monthYear(project.started)}</p>
+    <p class="meta">${meta(project)}</p>
   </header>
   <div class="body">
     <figure${project.figure.bare ? ' class="bare"' : ''}>
@@ -253,13 +242,13 @@ function notesPage (notes) {
   return {
     path: '/notes/',
     section: 'notes',
-    title: 'Notes | William F.',
-    description: 'Notes by William F. on what he builds and what he learns building it.',
+    title: 'Blog | William F.',
+    description: 'Blog posts by William F.',
     body: `<header class="page-head">
-  <h1>Notes</h1>
+  <h1>Blog</h1>
 </header>
 
-${noteList(notes, 'Nothing posted yet. Notes on what I build, and what I learn building it, will go here.')}`,
+${noteList(notes, 'Nothing posted yet.')}`,
   }
 }
 
@@ -271,9 +260,9 @@ function notePage (note) {
     description: note.summary || note.title,
     body: `<article class="note">
   <header class="page-head">
-    <p class="crumb"><a href="/notes/">Notes</a></p>
+    <p class="crumb"><a href="/notes/">Blog</a></p>
     <h1>${esc(note.title)}</h1>
-    <p class="meta"><time datetime="${note.date}">${longDate(note.date)}</time></p>
+    <p class="meta">${dates(note)}</p>
   </header>
   <div class="prose">
 ${note.body}
@@ -288,7 +277,6 @@ const notFoundPage = {
   description: 'Nothing lives at this address.',
   body: `<div class="lost">
   <h1>Where did that page go?</h1>
-  <p>Nothing lives at this address. Everything on the site starts from the front page.</p>
   <p><a href="/">Go to the front page</a></p>
 </div>`,
 }
@@ -299,7 +287,10 @@ export function build ({ out = join(root, 'public'), notesDir = join(root, 'cont
   const notes = readNotes(notesDir)
   const portrait = readFileSync(join(root, 'content', site.darkGround ? 'portrait-on-dark.svg' : 'portrait-on-light.svg'), 'utf8')
   // The stylesheet is cached for a year, so its address carries a fingerprint of its content.
-  const styles = createHash('sha256').update(readFileSync(join(root, 'public', 'styles.css'))).digest('hex').slice(0, 8)
+  const css = readFileSync(join(root, 'public', 'styles.css'), 'utf8')
+  const styles = createHash('sha256').update(css).digest('hex').slice(0, 8)
+  // The browser's toolbar colour follows the page's ground colour.
+  const ground = css.match(/--paper:\s*(#[0-9a-f]{6})/i)[1]
 
   const pages = [
     homePage(notes, portrait),
@@ -316,7 +307,7 @@ export function build ({ out = join(root, 'public'), notesDir = join(root, 'cont
     written.push(file)
   }
   for (const page of pages) {
-    write(page.path === '/404' ? '404.html' : page.path.slice(1) + 'index.html', layout({ ...page, styles }))
+    write(page.path === '/404' ? '404.html' : page.path.slice(1) + 'index.html', layout({ ...page, styles, ground }))
   }
   const urls = pages.filter(page => page.path !== '/404').map(page => '  <url><loc>' + site.url + page.path + '</loc></url>')
   write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n')

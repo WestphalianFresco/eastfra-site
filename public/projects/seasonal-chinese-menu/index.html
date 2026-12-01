@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seasonal Chinese Menu: What should I order this week? | William F.</title>
-<meta name="description" content="A seasonal recommender for a simulated restaurant in College Park, Maryland.">
+<meta name="description" content="A seasonal dish recommender for a simulated restaurant.">
 <link rel="canonical" href="https://eastfra.com/projects/seasonal-chinese-menu/">
-<meta name="theme-color" content="#12354e">
+<meta name="theme-color" content="#f5f0e3">
 <link rel="preload" href="/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=7392c552">
+<link rel="stylesheet" href="/styles.css?v=ae519a92">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -17,11 +17,11 @@
 <meta property="og:site_name" content="William F.">
 <meta property="og:url" content="https://eastfra.com/projects/seasonal-chinese-menu/">
 <meta property="og:title" content="Seasonal Chinese Menu: What should I order this week? | William F.">
-<meta property="og:description" content="A seasonal recommender for a simulated restaurant in College Park, Maryland.">
-<meta property="og:image" content="https://eastfra.com/og.png">
+<meta property="og:description" content="A seasonal dish recommender for a simulated restaurant.">
+<meta property="og:image" content="https://eastfra.com/og-light.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="What does William F. build? Set in yellow-green condensed lettering on dark blue, beside an orange portrait drawn in text characters.">
+<meta property="og:image:alt" content="William F., in dark blue condensed lettering on rice white, beside a portrait drawn in text characters.">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
@@ -31,8 +31,8 @@
   <div class="mast">
     <a href="/">William F.</a>
     <nav aria-label="Primary">
+      <a href="/notes/">Blog</a>
       <a href="/projects/" aria-current="page">Projects</a>
-      <a href="/notes/">Notes</a>
       <a href="https://github.com/WestphalianFresco">GitHub</a>
       <a href="https://www.linkedin.com/">LinkedIn</a>
     </nav>
@@ -44,18 +44,18 @@
   <header class="page-head">
     <p class="crumb"><a href="/projects/">Projects</a></p>
     <h1>What should I order this week?</h1>
-    <p class="lede"><b>Seasonal Chinese Menu.</b> A seasonal recommender for a simulated restaurant in College Park, Maryland.</p>
-    <p class="meta">Study, private repository, started November 2026</p>
+    <p class="lede"><b>Seasonal Chinese Menu.</b> A seasonal dish recommender for a simulated restaurant.</p>
+    <p class="meta">Private repository, November 2026</p>
   </header>
   <div class="body">
     <figure>
       <img src="/img/seasonal-menu-1600.webp" srcset="/img/seasonal-menu-800.webp 800w, /img/seasonal-menu-1600.webp 1600w" sizes="(min-width: 52rem) 42rem, 92vw" width="1600" height="1120" alt="Bar chart: each dish's predicted share next week against its usual share. Hairy crab is far above its usual share, cold dishes are below.">
-      <figcaption>Each dish's predicted share next week against its usual share.</figcaption>
+      <figcaption>Each dish's predicted share against its usual share.</figcaption>
     </figure>
     <div class="sheet">
     <dl>
       <div><dt>You give it</dt><dd>Eight weeks of order mix, plus the calendar.</dd></div>
-      <div><dt>You get</dt><dd>Next week's share for each dish, scored against the same week last year and the last four weeks.</dd></div>
+      <div><dt>You get</dt><dd>Next week's share for each dish, scored against two baselines.</dd></div>
       <div class="catch"><dt>The catch</dt><dd>The dishes and festival dates are real. The orders are generated.</dd></div>
       <div><dt>Built with</dt><dd>Python, PyTorch, LSTM</dd></div>
     </dl>
@@ -65,15 +65,12 @@
 
 <nav class="pager" aria-label="More projects">
   <a rel="prev" href="/projects/daru-forecast/"><span>Previous</span>Daru Forecast</a>
-  <span></span>
+  <a rel="next" href="/projects/fasal-pulse/"><span>Next</span>Fasal Pulse</a>
 </nav>
 </main>
 
 <footer class="wrap">
-  <div class="foot">
-    <p><a href="/">William F.</a></p>
-    <p class="colophon">Set in Sofia Sans. Colours from Sanzo Wada's Dictionary of Color Combinations, no. 141. Served from Cloudflare Workers.</p>
-  </div>
+  <p class="foot"><a href="/">William F.</a></p>
 </footer>
 
 </body>
