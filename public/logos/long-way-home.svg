@@ -1,13 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <title>Long Way Home logo</title>
-<g stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
-<path d="M276,322 L276,196 C292,150 350,118 400,124 C424,127 444,140 452,158 C420,152 376,170 340,206 C312,236 304,280 306,322 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
-<path d="M236,322 L236,196 C220,150 162,118 112,124 C88,127 68,140 60,158 C92,152 136,170 172,206 C200,236 208,280 206,322 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
-<path d="M67,385 Q114,353 161,385 T256,385 T351,385 T445,385 L445,431 L67,431 Z" fill="#f5f0e3" stroke="#f5f0e3"/>
-<circle cx="256" cy="92" r="40" fill="#f5f0e3"/>
-<path d="M276,322 L276,196 C292,150 350,118 400,124 C424,127 444,140 452,158 C420,152 376,170 340,206 C312,236 304,280 306,322 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
-<path d="M236,322 L236,196 C220,150 162,118 112,124 C88,127 68,140 60,158 C92,152 136,170 172,206 C200,236 208,280 206,322 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
-<path d="M67,385 Q114,353 161,385 T256,385 T351,385 T445,385 L445,431 L67,431 Z" fill="#12354E" stroke="#12354E" stroke-width="6"/>
-<circle cx="256" cy="92" r="32" fill="#12354E"/>
+<defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512"><stop offset="0" stop-color="#c3c9d1"/><stop offset="0.16" stop-color="#727a86"/><stop offset="0.36" stop-color="#dde1e6"/><stop offset="0.5" stop-color="#5f6772"/><stop offset="0.66" stop-color="#cbd0d6"/><stop offset="0.84" stop-color="#7d8590"/><stop offset="1" stop-color="#e4e7eb"/></linearGradient><linearGradient id="h" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512"><stop offset="0" stop-color="#ffffff"/><stop offset="0.16" stop-color="#c4cad1"/><stop offset="0.36" stop-color="#ffffff"/><stop offset="0.5" stop-color="#a3abb5"/><stop offset="0.66" stop-color="#ffffff"/><stop offset="0.84" stop-color="#cdd2d8"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M276,322 L276,196 C292,150 350,118 400,124 C424,127 444,140 452,158 C420,152 376,170 340,206 C312,236 304,280 306,322 Z" fill="url(#m)" stroke="url(#m)" stroke-width="22"/>
+<path d="M236,322 L236,196 C220,150 162,118 112,124 C88,127 68,140 60,158 C92,152 136,170 172,206 C200,236 208,280 206,322 Z" fill="url(#m)" stroke="url(#m)" stroke-width="22"/>
+<path d="M67,385 Q114,353 161,385 T256,385 T351,385 T445,385 L445,431 L67,431 Z" fill="url(#m)" stroke="url(#m)" stroke-width="22"/>
+<circle cx="256" cy="92" r="40" fill="url(#m)"/>
+<path d="M276,322 L276,196 C292,150 350,118 400,124 C424,127 444,140 452,158 C420,152 376,170 340,206 C312,236 304,280 306,322 Z" fill="url(#h)" stroke="url(#h)" stroke-width="17"/>
+<path d="M236,322 L236,196 C220,150 162,118 112,124 C88,127 68,140 60,158 C92,152 136,170 172,206 C200,236 208,280 206,322 Z" fill="url(#h)" stroke="url(#h)" stroke-width="17"/>
+<path d="M67,385 Q114,353 161,385 T256,385 T351,385 T445,385 L445,431 L67,431 Z" fill="url(#h)" stroke="url(#h)" stroke-width="17"/>
+<circle cx="256" cy="92" r="37.5" fill="url(#h)"/>
+<path d="M276,322 L276,196 C292,150 350,118 400,124 C424,127 444,140 452,158 C420,152 376,170 340,206 C312,236 304,280 306,322 Z" fill="url(#m)" stroke="url(#m)" stroke-width="9"/>
+<path d="M236,322 L236,196 C220,150 162,118 112,124 C88,127 68,140 60,158 C92,152 136,170 172,206 C200,236 208,280 206,322 Z" fill="url(#m)" stroke="url(#m)" stroke-width="9"/>
+<path d="M67,385 Q114,353 161,385 T256,385 T351,385 T445,385 L445,431 L67,431 Z" fill="url(#m)" stroke="url(#m)" stroke-width="9"/>
+<circle cx="256" cy="92" r="33.5" fill="url(#m)"/>
+<path d="M276,322 L276,196 C292,150 350,118 400,124 C424,127 444,140 452,158 C420,152 376,170 340,206 C312,236 304,280 306,322 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
+<path d="M236,322 L236,196 C220,150 162,118 112,124 C88,127 68,140 60,158 C92,152 136,170 172,206 C200,236 208,280 206,322 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
+<path d="M67,385 Q114,353 161,385 T256,385 T351,385 T445,385 L445,431 L67,431 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
+<circle cx="256" cy="92" r="31" fill="#12354e"/>
 </g>
 </svg>
