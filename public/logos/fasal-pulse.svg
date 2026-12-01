@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Fasal Pulse logo</title>
+<g stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+<path d="M251,277 L261,277 L261,399 L425,399 L425,427 L87,427 L87,399 L251,399 Z" fill="#12354E" stroke="#12354E"/>
+<path d="M211.6,235.2 A121 121 0 0 1 102.4,152.8 A121 121 0 0 1 211.6,235.2 Z" fill="#AFD472" stroke="#AFD472"/>
+<path d="M409.6,152.8 A121 121 0 0 1 300.4,235.2 A121 121 0 0 1 409.6,152.8 Z" fill="#AFD472" stroke="#AFD472"/>
+<circle cx="256" cy="124" r="54" fill="#F37420"/>
+</g>
+</svg>

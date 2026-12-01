@@ -58,13 +58,17 @@ function image (figure, sizes, lazy = true) {
 
 function card (project, heading) {
   const href = '/projects/' + project.slug + '/'
-  const frame = 'shot fit-' + project.figure.fit + (project.figure.dark ? ' on-dark' : '')
   return `<li class="card">
-  <a class="${frame}" href="${href}" tabindex="-1" aria-hidden="true">${image({ ...project.figure, alt: '' }, '(min-width: 52rem) 34rem, 92vw')}</a>
+  <a class="shot logo" href="${href}" tabindex="-1" aria-hidden="true"><img src="/logos/${project.slug}.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
   <${heading}><a href="${href}">${esc(project.question)}</a></${heading}>
   <p class="meta"><b>${esc(project.name)}</b> · ${meta(project)}</p>
+  ${stack(project)}
 </li>`
 }
+
+// The "Built with" row of a project as highlighted tags.
+const stack = project => '<ul class="stack">' + project.rows.find(([label]) => label === 'Built with')[1]
+  .split(', ').map(skill => '<li>' + esc(skill) + '</li>').join('') + '</ul>'
 
 const meta = project => esc(project.kind ? project.kind + ', ' : 'Started ') + monthYear(project.started)
 
@@ -202,7 +206,7 @@ function projectPage (project, index) {
   const previous = projects[index - 1]
   const next = projects[index + 1]
   const rows = project.rows.map(([label, text]) =>
-    `      <div${label === 'The catch' ? ' class="catch"' : ''}><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`).join('\n')
+    `      <div${label === 'The catch' ? ' class="catch"' : ''}><dt>${esc(label)}</dt><dd>${label === 'Built with' ? stack(project) : esc(text)}</dd></div>`).join('\n')
   const links = project.links.length
     ? '\n    <p class="links">' + project.links.map(([label, url]) => `<a href="${url}">${esc(label)}</a>`).join('') + '</p>'
     : ''
