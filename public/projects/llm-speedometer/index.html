@@ -6,10 +6,10 @@
 <title>llm-speedometer: How fast am I burning through tokens? | William Fan</title>
 <meta name="description" content="A desktop gauge cluster for LLM coding CLIs.">
 <link rel="canonical" href="https://eastfra.com/projects/llm-speedometer/">
-<meta name="theme-color" content="#12354e">
+<meta name="theme-color" content="#f5f0e3">
 <link rel="preload" href="/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=7392c552">
+<link rel="stylesheet" href="/styles.css?v=ae519a92">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -18,10 +18,10 @@
 <meta property="og:url" content="https://eastfra.com/projects/llm-speedometer/">
 <meta property="og:title" content="llm-speedometer: How fast am I burning through tokens? | William Fan">
 <meta property="og:description" content="A desktop gauge cluster for LLM coding CLIs.">
-<meta property="og:image" content="https://eastfra.com/og.png">
+<meta property="og:image" content="https://eastfra.com/og-light.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="What does William Fan build? Set in yellow-green condensed lettering on dark blue, beside an orange portrait drawn in text characters.">
+<meta property="og:image:alt" content="William Fan, in dark blue condensed lettering on rice white, beside a portrait drawn in text characters.">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
@@ -31,8 +31,8 @@
   <div class="mast">
     <a href="/">William Fan</a>
     <nav aria-label="Primary">
+      <a href="/notes/">Blog</a>
       <a href="/projects/" aria-current="page">Projects</a>
-      <a href="/notes/">Notes</a>
       <a href="https://github.com/WestphalianFresco">GitHub</a>
       <a href="https://www.linkedin.com/in/willfanxl">LinkedIn</a>
     </nav>
@@ -45,19 +45,18 @@
     <p class="crumb"><a href="/projects/">Projects</a></p>
     <h1>How fast am I burning through tokens?</h1>
     <p class="lede"><b>llm-speedometer.</b> A desktop gauge cluster for LLM coding CLIs.</p>
-    <p class="meta">Personal project, started August 2026</p>
+    <p class="meta">Started August 2026</p>
   </header>
   <div class="body">
     <figure class="bare">
       <img src="/img/llm-speedometer-1089.webp" srcset="/img/llm-speedometer-800.webp 800w, /img/llm-speedometer-1089.webp 1089w" sizes="(min-width: 52rem) 42rem, 92vw" width="1089" height="882" alt="A dark dashboard window with three dials: a fuel gauge at 60% for the five-hour quota, a tachometer reading 5.1k tokens per minute, and a fuel gauge at 93% for the week. Below them, a trip counter and an odometer.">
-      <figcaption>The app's own page, drawn here with a stand-in reading.</figcaption>
+      <figcaption>Drawn with a stand-in reading.</figcaption>
     </figure>
     <div class="sheet">
     <dl>
-      <div><dt>You give it</dt><dd>Nothing. It reads what Claude Code and Codex already write to disk.</dd></div>
-      <div><dt>You get</dt><dd>A car dashboard in a small always-on-top window: a tachometer for live output rate, two fuel gauges for remaining quota, and an odometer for lifetime and per-session tokens.</dd></div>
-      <div><dt>How</dt><dd>A Rust backend under the system webview, which keeps the whole app to a few megabytes. No telemetry.</dd></div>
-      <div class="catch"><dt>The catch</dt><dd>Between official readings, the fuel gauges are projected forward from the last official figure. The dial says which one you are looking at.</dd></div>
+      <div><dt>You give it</dt><dd>Nothing. It reads what Claude Code and Codex write to disk.</dd></div>
+      <div><dt>You get</dt><dd>Dials for token rate, remaining quota and lifetime tokens.</dd></div>
+      <div class="catch"><dt>The catch</dt><dd>Between official readings, the quota dials are projections.</dd></div>
       <div><dt>Built with</dt><dd>Tauri, Rust, JavaScript, Stream Deck SDK</dd></div>
     </dl>
     <p class="links"><a href="https://github.com/WestphalianFresco/llm-speedometer">Code on GitHub</a></p>
@@ -67,15 +66,12 @@
 
 <nav class="pager" aria-label="More projects">
   <a rel="prev" href="/projects/bid-estimator/"><span>Previous</span>bid-estimator</a>
-  <a rel="next" href="/projects/fasal-pulse/"><span>Next</span>Fasal Pulse</a>
+  <a rel="next" href="/projects/daru-forecast/"><span>Next</span>Daru Forecast</a>
 </nav>
 </main>
 
 <footer class="wrap">
-  <div class="foot">
-    <p><a href="/">William Fan</a></p>
-    <p class="colophon">Set in Sofia Sans. Colours from Sanzo Wada's Dictionary of Color Combinations, no. 141. Served from Cloudflare Workers.</p>
-  </div>
+  <p class="foot"><a href="/">William Fan</a></p>
 </footer>
 
 </body>
