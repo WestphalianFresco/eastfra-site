@@ -1,16 +1,17 @@
 name = "eastfra-site"
 compatibility_date = "2026-11-01"
-main = "src/worker.js"
 
 # The pages in public/ are generated from content/ before every deploy.
 [build]
 command = "node build.mjs"
 
+# Static files only: no Worker script runs, so requests do not count against
+# the Workers daily limit. Cloudflare itself sends http to https (SSL/TLS >
+# Edge Certificates > Always Use HTTPS) and www to the bare domain (Rules >
+# Redirect Rules).
 [assets]
 directory = "./public"
-binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = true
 
 [[routes]]
 pattern = "eastfra.com"
@@ -19,8 +20,3 @@ custom_domain = true
 [[routes]]
 pattern = "www.eastfra.com"
 custom_domain = true
-
-# Local preview (npx wrangler dev) presents requests as https, the way the
-# live site sees them, so the redirect Worker serves pages instead of looping.
-[dev]
-upstream_protocol = "https"
