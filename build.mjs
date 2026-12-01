@@ -61,8 +61,8 @@ function card (project, heading) {
   const frame = 'shot fit-' + project.figure.fit + (project.figure.dark ? ' on-dark' : '')
   return `<li class="card">
   <a class="${frame}" href="${href}" tabindex="-1" aria-hidden="true">${image({ ...project.figure, alt: '' }, '(min-width: 52rem) 34rem, 92vw')}</a>
-  <${heading}><a href="${href}">${esc(project.name)}</a></${heading}>
-  <p class="meta">${meta(project)}</p>
+  <${heading}><a href="${href}">${esc(project.question)}</a></${heading}>
+  <p class="meta"><b>${esc(project.name)}</b> · ${meta(project)}</p>
 </li>`
 }
 
@@ -155,7 +155,7 @@ function homePage (notes, portrait) {
   return {
     path: '/',
     title: site.name,
-    description: 'Blog and projects by William F.: a construction cost estimator, a token speedometer, a survey agent, a whale migration game and forecasting studies.',
+    description: 'Blog and projects by William F.: a renovation cost estimator, a token speedometer, a survey agent, a whale migration game and forecasting studies.',
     // "<" is escaped so nothing in the data can close the script element early.
     head: '<script type="application/ld+json">\n' + JSON.stringify(person, null, 2).replace(/</g, '\\u003c') + '\n</script>\n',
     body: `<section class="intro">
