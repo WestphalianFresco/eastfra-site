@@ -26,7 +26,7 @@ export const groups = [['personal', 'Personal projects'], ['hackathon', 'Hackath
 
 // Projects in the order they should appear inside their group.
 // kind: optional, replaces "Started" in the small line under the name.
-// rows: [label, text]. The row labelled "The catch" is set bold.
+// rows: [label, text].
 // The picture on a card is the logo at public/logos/<slug>.svg (silver outline, made for the dark blue ground).
 // The figure is the screenshot on the project page.
 // The "Built with" row is a comma-separated list: each item becomes a highlighted tag.
@@ -48,7 +48,6 @@ export const projects = [
       ['You give it', 'A meal photo, a typed or spoken line, a workout or a hike.'],
       ['You get', 'One number for the day: calories eaten, with exercise added back.'],
       ['My part', 'The Figma prototype and the iPhone app.'],
-      ['The catch', 'A prototype: not on the App Store, and accounts are saved on the phone only.'],
       ['Built with', 'SwiftUI, Swift Charts, MapKit, Claude API'],
     ],
     links: [],
@@ -67,8 +66,7 @@ export const projects = [
     },
     rows: [
       ['You give it', 'A scope of work: pasted text, PDF or DOCX.'],
-      ['You get', 'An estimate, a printable proposal and open questions.'],
-      ['The catch', 'Good to about ±20–30%. Not a bid price.'],
+      ['You get', 'A rough estimate, a printable proposal and open questions.'],
       ['Built with', 'Next.js, TypeScript, Claude API, Zod, Vitest'],
     ],
     links: [['Code on GitHub', 'https://github.com/WestphalianFresco/bid-estimator']],
@@ -88,7 +86,6 @@ export const projects = [
     rows: [
       ['You give it', 'Nothing. It reads what Claude Code and Codex write to disk.'],
       ['You get', 'Dials for token rate, remaining quota and lifetime tokens.'],
-      ['The catch', 'Between official readings, the quota dials are projections.'],
       ['Built with', 'Tauri, Rust, JavaScript, Stream Deck SDK'],
     ],
     links: [['Code on GitHub', 'https://github.com/WestphalianFresco/llm-speedometer']],
@@ -107,9 +104,8 @@ export const projects = [
       caption: 'Two weeks in, one week out.',
     },
     rows: [
-      ['You give it', 'Two weeks of hourly covers.'],
+      ['You give it', 'Two weeks of simulated hourly covers.'],
       ['You get', "Next week's forecast, scored against two simple rules."],
-      ['The catch', 'The restaurant is real. The numbers are simulated.'],
       ['Built with', 'Python, PyTorch, LSTM'],
     ],
     links: [],
@@ -128,9 +124,8 @@ export const projects = [
       caption: "Each dish's predicted share against its usual share.",
     },
     rows: [
-      ['You give it', 'Eight weeks of order mix, plus the calendar.'],
+      ['You give it', 'Eight weeks of generated order mix, plus the calendar.'],
       ['You get', "Next week's share for each dish, scored against two baselines."],
-      ['The catch', 'The dishes and festival dates are real. The orders are generated.'],
       ['Built with', 'Python, PyTorch, LSTM'],
     ],
     links: [],
@@ -149,10 +144,9 @@ export const projects = [
       caption: "The agent's steps on the left, the farmer's view on the right.",
     },
     rows: [
-      ['You give it', 'FarmerChat insights from the hackathon data pack.'],
+      ['You give it', 'Synthetic FarmerChat insights from the hackathon data pack.'],
       ['You get', 'Survey or no survey, and up to three tap questions.'],
       ['My part', 'Decision logic, the UI, hosting and Terraform.'],
-      ['The catch', 'The data is synthetic: every figure is about simulated farmers.'],
       ['Built with', 'Python, FastAPI, Streamlit, Amazon Bedrock, Terraform'],
     ],
     links: [['Code on GitHub', 'https://github.com/WestphalianFresco/mel-agent-repo']],
@@ -173,7 +167,6 @@ export const projects = [
     rows: [
       ['You give it', 'An era from the 1700s to 2100, and one of five species.'],
       ['You get', 'A migration to steer across a live 3D ocean.'],
-      ['The catch', 'The population curve is a game value, not history.'],
       ['Built with', 'Godot 4, GDScript, GeoJSON'],
     ],
     links: [['Code on GitHub', 'https://github.com/WestphalianFresco/long-way-home-technica']],
@@ -192,9 +185,8 @@ export const projects = [
       caption: 'The opening scene of the public site.',
     },
     rows: [
-      ['You give it', "The hackathon's student and alumni dataset."],
+      ['You give it', "The hackathon's synthetic student and alumni dataset."],
       ['You get', 'How major, internships and activities relate to salary and job search.'],
-      ['The catch', 'The dataset is synthetic, and the answer changes with the goal.'],
       ['Built with', 'Python, pandas, Streamlit, statsmodels, Vercel'],
     ],
     links: [

@@ -267,7 +267,6 @@ figcaption { margin-top: 0.6rem; padding-inline: 0.4rem; font-size: 0.875rem; li
 .sheet dl > div { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 1rem; padding-block: 0.85rem; border-top: 1px solid var(--rule); }
 .sheet dl > div:first-child { border-top: 0; padding-top: 0; }
 .sheet dt { color: var(--soft); font-size: 0.9rem; padding-top: 0.12em; }
-.sheet .catch dd { font-weight: 700; }
 .sheet .stack { margin-top: 0.1em; }
 .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-weight: 600; }
 .pager { display: flex; justify-content: space-between; gap: 2rem; margin-top: clamp(2.5rem, 5vw, 4rem); font-size: 1.25rem; font-weight: 700; }
@@ -313,7 +312,7 @@ figcaption { margin-top: 0.6rem; padding-inline: 0.4rem; font-size: 0.875rem; li
 /* Under a post: the like button, then where to share it. blog.js shows the
    buttons that need it; the three share links work without it. */
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; max-width: 40rem; margin-top: 2.2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
-.acts button, .acts a, .say button, .reply { border: 0; border-radius: 999px; padding: 0.4rem 0.95rem; background: color-mix(in oklab, var(--ink) 9%, transparent); color: inherit; font: 600 0.9rem/1.5 var(--text); cursor: pointer; transition: background-color 0.4s var(--ease), color 0.4s var(--ease), scale 0.4s var(--ease); }
+.acts button, .acts a, .say button, .reply { display: inline-block; border: 0; border-radius: 999px; padding: 0.4rem 0.95rem; background: color-mix(in oklab, var(--ink) 9%, transparent); color: inherit; font: 600 0.9rem/1.5 var(--text); cursor: pointer; transition: background-color 0.4s var(--ease), color 0.4s var(--ease), scale 0.4s var(--ease); }
 .acts button:hover, .acts a:hover, .reply:hover, .say [data-cancel]:hover { background: var(--ink); color: var(--paper); }
 .like { display: inline-flex; align-items: center; gap: 0.45rem; }
 .like svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; transition: scale 0.5s var(--ease); }
@@ -340,6 +339,21 @@ figcaption { margin-top: 0.6rem; padding-inline: 0.4rem; font-size: 0.875rem; li
 .say [type="submit"] { padding: 0.5rem 1.3rem; background: var(--ink); color: var(--paper); }
 .say [type="submit"]:disabled { opacity: 0.5; }
 .say [data-cancel] { padding: 0.05rem 0.6rem; font-size: 0.82rem; }
+
+/* A post on a wide screen: the text sits in a column in the middle of the page,
+   and beside it a rail that stays in view while reading, with the like button
+   and where to share. Newer and older posts and the comments follow in the
+   text's column. On narrower screens the rail is the row under the text. */
+@media (min-width: 62.01rem) {
+  .note { display: grid; grid-template-columns: minmax(0, 44rem) 13rem; column-gap: clamp(2.5rem, 6vw, 6rem); justify-content: center; }
+  .note > * { grid-column: 1; }
+  .note > .page-head { grid-column: 1 / -1; }
+  .note > .page-head h1 { max-width: 20ch; }
+  .note > .prose, .note > .talk { max-width: none; }
+  .note > .acts { grid-column: 2; grid-row: 2; position: sticky; top: 5.5rem; align-self: start; flex-direction: column; align-items: flex-start; gap: 1.2rem; margin-top: 0.3rem; padding-top: 0; border-top: 0; }
+  .note > .acts .share { flex-direction: column; align-items: flex-start; margin-left: 0; }
+  .note > .acts .share::before { content: "Share"; margin-bottom: 0.2rem; font-size: 0.875rem; font-weight: 600; color: var(--soft); }
+}
 
 /* ---------- Footer: the engraving ---------- */
 footer.wrap { margin-top: var(--gutter); padding-bottom: clamp(0.75rem, 2.5vw, 2rem); }

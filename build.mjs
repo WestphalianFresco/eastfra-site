@@ -504,7 +504,7 @@ function projectPage (project, index) {
   const previous = projects[index - 1]
   const next = projects[index + 1]
   const rows = project.rows.map(([label, text]) =>
-    `      <div${label === 'The catch' ? ' class="catch"' : ''}><dt>${esc(label)}</dt><dd>${label === 'Built with' ? stack(project) : esc(text)}</dd></div>`).join('\n')
+    `      <div><dt>${esc(label)}</dt><dd>${label === 'Built with' ? stack(project) : esc(text)}</dd></div>`).join('\n')
   const links = project.links.length
     ? '\n    <p class="links">' + project.links.map(([label, url]) => `<a href="${url}">${esc(label)}</a>`).join('') + '</p>'
     : ''
@@ -620,16 +620,13 @@ ${note.body}
       ${shareLinks(address, note.title).map(([label, href]) => `<li><a href="${esc(href)}" target="_blank" rel="noopener">${label}</a></li>`).join('\n      ')}
     </ul>
   </div>
-</article>
 ${newer || older
-  ? `
-<nav class="pager" aria-label="More posts" data-in>
-  ${newer ? `<a rel="prev" href="/notes/${newer.slug}/"><span>Newer</span>${esc(newer.title)}</a>` : '<span></span>'}
-  ${older ? `<a rel="next" href="/notes/${older.slug}/"><span>Older</span>${esc(older.title)}</a>` : '<span></span>'}
-</nav>
+  ? `  <nav class="pager" aria-label="More posts" data-in>
+    ${newer ? `<a rel="prev" href="/notes/${newer.slug}/"><span>Newer</span>${esc(newer.title)}</a>` : '<span></span>'}
+    ${older ? `<a rel="next" href="/notes/${older.slug}/"><span>Older</span>${esc(older.title)}</a>` : '<span></span>'}
+  </nav>
 `
-  : ''}
-<section class="talk" id="comments" aria-labelledby="talk-heading" data-post="${note.slug}">
+  : ''}<section class="talk" id="comments" aria-labelledby="talk-heading" data-post="${note.slug}">
   <h2 id="talk-heading">Comments</h2>
   <p class="quiet" data-none>No comments yet.</p>
   <ol class="said"></ol>
@@ -642,7 +639,8 @@ ${newer || older
     <p class="quiet">Comments are read by me first and show up here once approved. Plain text only.</p>
   </form>
   <noscript><p class="quiet">Comments, likes and view counts need JavaScript.</p></noscript>
-</section>`,
+</section>
+</article>`,
   }
 }
 
