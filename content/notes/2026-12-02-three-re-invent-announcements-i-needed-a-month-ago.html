@@ -1,0 +1,33 @@
+<!--
+title: Three re:Invent announcements I needed a month ago
+summary: AWS re:Invent 2026 is on this week. Three of its announcements are about things my team built or worked out by hand at a hackathon a month ago: rules an agent cannot get around, what a run costs, and how to test one.
+tags: AWS, AI agents, Hackathon
+-->
+<p><a href="https://aws.amazon.com/events/reinvent/">AWS re:Invent</a> is on this week in Las Vegas, from November 30 to December 4. Three of its announcements are about things my team had to build or work out by hand a month ago.</p>
+<img src="/img/fasal-pulse-1120.webp" width="1120" height="996" alt="The Fasal Pulse survey demo. On the left, the agent's steps: read the conversation, decide, recall the farmer's history, check the survey, schedule it. On the right, a phone showing the question the farmer receives.">
+
+<h2>What we built</h2>
+<p>At AWS Breaking Barriers, in early November, five of us had 72 hours to build a survey agent for Digital Green. It reads what came out of a farmer's conversation with FarmerChat, decides whether that farmer should get a follow-up survey, and writes up to three tap questions in Hindi and English. We called it <a href="/projects/fasal-pulse/">Fasal Pulse</a>. On the full data pack it read 6,999 insights and planned 2,616 surveys.</p>
+<p>Each step hands its result to the next:</p>
+<pre>insight
+  → decision (rules R1 to R8)
+  → timing (when to send)
+  → writer (a model, then checks)</pre>
+<p>My part was the first two steps, and later the demo screen and the hosting.</p>
+
+<h2>Rules the agent cannot get around</h2>
+<p>The announcement: <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/">AWS Greenlight</a>, in preview. AWS describes it as a service that turns an agent's rules into checks that run outside the agent, on every action, before the action happens. It can also draft rules from an agent's past runs for a person to review and approve.</p>
+<p>We did a small version of this without having a name for it. In Fasal Pulse the model never decides who gets a survey. That decision is eight rules written in plain Python, R1 to R8, and the model only comes in afterwards to write the questions. What it writes goes through checks before anything is scheduled. On the 150-case answer key the rules picked the right one 149 times.</p>
+<p>A rule can be read and tested one line at a time, which is hard to say of a model's choice. Keeping the decision out of the model was the cheap way to be sure of it. Greenlight is the same idea offered as a service, for agents whose actions are bigger than sending a survey. I would like to hand it our runs and see whether the rules it drafts look like our eight.</p>
+
+<h2>What a run costs</h2>
+<p>The announcement: <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/">cost visibility in Amazon Bedrock AgentCore</a>, also in preview. AWS says it gives near-real-time cost estimates by agent, by session and by account, split into model calls, compute, memory and tools.</p>
+<p>We had none of that, so we counted tokens ourselves. Our first full run cost $11.06 in model calls. A later one cost $2.61 for all 2,616 surveys in both languages, about a tenth of a cent per survey. One of the fixes: two farmers who had received the same advice produced the same request, and we were paying for it twice. The second request now waits for the first and reuses its answer.</p>
+<p>With a cost view per session, the $11.06 would have been on a screen the first night, and we would have gone looking sooner.</p>
+
+<h2>Cheaper tests</h2>
+<p>The same post says AgentCore Evaluations now costs a tenth of what it did for the built-in evaluators and a third for custom ones.</p>
+<p>Our main test was free. It was the answer key, scored by one command as often as we liked. The part that costs money is asking a second model to grade what the first one wrote, and we did that on the full runs too. As I read it, that kind of grading is what just got cheaper. Under a 72-hour clock, a test you can afford to run after every change is worth more than a better test you run once.</p>
+
+<h2>The catch</h2>
+<p>I have not used any of these. Greenlight and the cost views are previews, and what I say about them comes from AWS's own announcement posts, linked above. Fasal Pulse ran on synthetic data: every farmer in those numbers is simulated. The code is <a href="https://github.com/WestphalianFresco/mel-agent-repo">on GitHub</a>.</p>

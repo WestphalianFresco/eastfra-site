@@ -1,6 +1,8 @@
 // The blog editor.   Run: node write.mjs
 // Opens a writing page in the browser: a title, a text space, screenshots by
 // paste or drop, Save (local preview) and Publish (deploy, commit, push).
+// Its second page, /comments, is where comments left on the live site are
+// read, approved, answered and deleted.
 // It only listens on this Mac, and every request that changes something must
 // carry the token that is printed into the page, so no other website open in
 // the browser can save or publish through it.
@@ -10,7 +12,8 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { createServer } from 'node:http'
 import { dirname, extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { build, readNotes } from './build.mjs'
+import { build, readNotes, slugOf } from './build.mjs'
+import { site } from './content/site.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const pub = join(root, 'public')
@@ -20,11 +23,11 @@ const token = randomBytes(24).toString('hex')
 
 // ---------- a post as a file ----------
 
-export const slugOf = title => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '')
+export { slugOf }
 
 // The exact text of a note file. build.mjs reads this format back.
-export function noteText ({ title, summary, edited, body }) {
-  const head = ['title: ' + title, summary && 'summary: ' + summary, edited && 'edited: ' + edited].filter(Boolean)
+export function noteText ({ title, summary, tags, edited, body }) {
+  const head = ['title: ' + title, summary && 'summary: ' + summary, tags && 'tags: ' + tags, edited && 'edited: ' + edited].filter(Boolean)
   return '<!--\n' + head.join('\n') + '\n-->\n' + body.trim() + '\n'
 }
 
@@ -35,12 +38,15 @@ const isPublished = file =>
 
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD, local time
 
-export function save ({ file = '', title = '', summary = '', body = '' }, { dir = notesDir, published = isPublished, date = today() } = {}) {
+export function save ({ file = '', title = '', summary = '', tags = '', body = '' }, { dir = notesDir, published = isPublished, date = today() } = {}) {
   const oneLine = text => String(text).replace(/\s+/g, ' ').trim()
   title = oneLine(title)
   summary = oneLine(summary)
+  // Tags are typed with commas between them and saved the same way, without empty or repeated ones.
+  tags = [...new Set(oneLine(tags).split(',').map(tag => tag.trim()).filter(Boolean))]
   if (!title) throw new Error('The post needs a title.')
-  if ((title + summary).includes('-->')) throw new Error('The title and summary cannot contain "-->".')
+  if ((title + summary + tags.join()).includes('-->')) throw new Error('The title, summary and tags cannot contain "-->".')
+  for (const tag of tags) if (!slugOf(tag)) throw new Error('The tag "' + tag + '" needs some English letters or digits; its page address is made from it.')
   if (!/<img[^>]*\ssrc="/.test(body)) throw new Error('Every post needs a screenshot. Paste or drop one into the text.')
   if (file) {
     if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.html$/.test(file) || !existsSync(join(dir, file))) throw new Error('Unknown post: ' + file)
@@ -51,9 +57,12 @@ export function save ({ file = '', title = '', summary = '', body = '' }, { dir 
     if (existsSync(join(dir, file))) throw new Error('There is already a post from today with this title.')
   }
   mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, file), noteText({ title, summary, body, edited: published(file) ? date : '' }))
+  writeFileSync(join(dir, file), noteText({ title, summary, tags: tags.join(', '), body, edited: published(file) ? date : '' }))
   return file
 }
+
+// What the writing page needs of every post.
+const forEditor = () => readNotes(notesDir).map(({ file, slug, title, summary, tags, body }) => ({ file, slug, title, summary, tags: tags.join(', '), body }))
 
 // ---------- pictures ----------
 
@@ -131,17 +140,19 @@ const page = () => `<!doctype html>
     <span class="space"></span>
     <button id="save" disabled>Save</button>
     <a id="view" target="_blank" hidden>Preview</a>
+    <a href="/comments">Comments</a>
     <button id="publish">Publish</button>
   </div>
   <input class="field" id="title" placeholder="Title" aria-label="Title">
   <input class="field" id="summary" placeholder="One sentence for search results (optional)" aria-label="Summary">
+  <input class="field" id="tags" placeholder="Tags, with commas between them (optional)" aria-label="Tags">
   <div class="prose" id="body" contenteditable="true" aria-label="Post text"></div>
   <pre id="log" aria-live="polite"></pre>
 </main>
 <dialog id="ask"><form method="dialog"><label><span id="ask-label"></span><input id="ask-input"></label><button value="ok">OK</button> <button value="">Cancel</button></form></dialog>
 <script>
 const token = '${token}'
-let notes = ${JSON.stringify(readNotes(notesDir).map(({ file, slug, title, summary, body }) => ({ file, slug, title, summary, body }))).replace(/</g, '\\u003c')}
+let notes = ${JSON.stringify(forEditor()).replace(/</g, '\\u003c')}
 const $ = id => document.getElementById(id)
 const body = $('body')
 let file = ''     // the post being edited; empty for a new one
@@ -167,7 +178,7 @@ function clean () {
   }
   return copy.innerHTML.trim()
 }
-const state = () => JSON.stringify([$('title').value, $('summary').value, clean()])
+const state = () => JSON.stringify([$('title').value, $('summary').value, $('tags').value, clean()])
 const dirty = () => state() !== loaded
 function refresh () {
   $('save').disabled = !dirty()
@@ -180,10 +191,11 @@ function list () {
   $('pick').value = file
 }
 function show (name) {
-  const note = notes.find(note => note.file === name) || { file: '', title: '', summary: '', body: '' }
+  const note = notes.find(note => note.file === name) || { file: '', title: '', summary: '', tags: '', body: '' }
   file = note.file
   $('title').value = note.title
   $('summary').value = note.summary
+  $('tags').value = note.tags
   body.innerHTML = note.body
   loaded = state()
   list()
@@ -235,9 +247,10 @@ async function addImage (blob) {
 }
 
 async function save () {
-  const result = await post('/save', JSON.stringify({ file, title: $('title').value, summary: $('summary').value, body: clean() }))
+  const result = await post('/save', JSON.stringify({ file, title: $('title').value, summary: $('summary').value, tags: $('tags').value, body: clean() }))
   notes = result.notes
   file = result.file
+  $('tags').value = notes.find(note => note.file === file).tags // as saved: tidied, repeats dropped
   loaded = state()
   list()
   refresh()
@@ -299,9 +312,134 @@ show('')
 </html>
 `
 
+// ---------- comments ----------
+
+// Comments are kept by the live site (src/blog.js), which lets nobody approve
+// or delete them without a key. This Mac's copy of the key is in the macOS
+// Keychain, never in a file here. To set it up, once (the same key goes to the
+// site as a secret):
+//   KEY=$(openssl rand -hex 32)
+//   security add-generic-password -U -a "$USER" -s eastfra-blog-admin -w "$KEY"
+//   printf '%s' "$KEY" | npx --yes wrangler@4 secret put BLOG_ADMIN_KEY
+//   unset KEY
+function adminKey () {
+  if (process.env.BLOG_ADMIN_KEY) return process.env.BLOG_ADMIN_KEY // for trying things against a local copy of the site
+  const found = spawnSync('security', ['find-generic-password', '-s', 'eastfra-blog-admin', '-w'], { encoding: 'utf8' })
+  if (found.status !== 0 || !found.stdout.trim()) throw new Error('This Mac has no key for comments yet. The four lines that set it up are in write.mjs, above adminKey.')
+  return found.stdout.trim()
+}
+
+// Sends one request to the site: list, approve, delete or reply.
+async function moderate ({ do: what, id, body }) {
+  if (!['list', 'approve', 'delete', 'reply'].includes(what)) throw new Error('Unknown request.')
+  const address = (process.env.BLOG_SITE || site.url) + '/api/admin'
+  const reply = await fetch(address, {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + adminKey(), 'content-type': 'application/json' },
+    body: JSON.stringify({ do: what, id, body, name: site.name }),
+    signal: AbortSignal.timeout(15000),
+  })
+  const answer = await reply.json().catch(() => ({}))
+  if (reply.status === 403) throw new Error('The site did not accept this Mac\'s key. Is BLOG_ADMIN_KEY set on the site, and is it the same key?')
+  if (!reply.ok) throw new Error(answer.error || 'The site answered ' + reply.status + '.')
+  return answer
+}
+
+const commentsPage = () => `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comments | eastfra.com</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 1rem; padding-block: 0.75rem; background: var(--paper); border-bottom: 1px solid var(--rule); font-weight: 600; }
+  .bar .space { flex: 1; }
+  button, textarea { font: inherit; color: inherit; background: none; border: 1px solid var(--rule); border-radius: 0; padding: 0.3rem 0.65rem; }
+  button:hover:not(:disabled) { background: var(--mark); }
+  h1 { margin-block: 1.5rem 0.5rem; font: 900 clamp(2rem, 5vw, 3.5rem)/1 var(--display); }
+  h2 { margin-block: 2rem 0.75rem; font-size: 1.25rem; }
+  .list { display: grid; gap: 0.75rem; max-width: 46rem; }
+  .list li { padding: 1rem 1.2rem; border-radius: 1rem; background: var(--tile); }
+  .list p + p { margin-top: 0.4rem; }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .under { margin-left: 2rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+  textarea { display: block; width: 100%; margin-top: 0.75rem; }
+  #log { min-height: 1.5em; color: var(--soft); }
+</style>
+<main class="wrap">
+  <div class="bar"><a href="/write">Write</a><span>Comments</span><span class="space"></span><button id="reload">Check again</button></div>
+  <h1>Comments</h1>
+  <p id="log" aria-live="polite">Asking the site.</p>
+  <h2 id="waiting-head">Waiting</h2>
+  <ul class="list" id="waiting"></ul>
+  <h2 id="shown-head">Shown on the site</h2>
+  <ul class="list" id="shown"></ul>
+</main>
+<script>
+const token = '${token}'
+const site = ${JSON.stringify(site.url)}
+const $ = id => document.getElementById(id)
+const log = text => { $('log').textContent = text }
+const piece = (tag, text, name) => { const made = document.createElement(tag); if (text !== undefined) made.textContent = text; if (name) made.className = name; return made }
+const when = at => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(at))
+
+async function ask (action) {
+  const response = await fetch('/moderate', { method: 'POST', headers: { 'x-token': token }, body: JSON.stringify(action) })
+  const result = await response.json()
+  if (!response.ok) throw new Error(result.error)
+  return result.comments
+}
+
+// What a visitor wrote goes on the page as text, never as HTML.
+function entry (comment, run) {
+  const item = piece('li', undefined, comment.parent ? 'under' : '')
+  const head = piece('p')
+  const post = piece('a', comment.post)
+  post.href = site + '/notes/' + comment.post + '/'
+  post.target = '_blank'
+  head.append(piece('b', comment.name + (comment.mine ? ' (you)' : '')), ' on ', post, ', ' + when(comment.at) + (comment.parent ? ', an answer' : ''))
+  const row = piece('div', undefined, 'row')
+  const button = (label, work) => { const made = piece('button', label); made.addEventListener('click', () => work(made)); row.append(made) }
+  if (!comment.ok) button('Approve', () => run({ do: 'approve', id: comment.id }, 'Approved. It is on the site now.'))
+  button('Reply', made => {
+    const box = piece('textarea')
+    box.rows = 3
+    box.placeholder = 'Your answer, shown under this comment as the author.' + (comment.ok ? '' : ' Sending it also approves the comment.')
+    made.replaceWith(box)
+    button('Send answer', () => box.value.trim() && run({ do: 'reply', id: comment.id, body: box.value }, 'Answered.'))
+    box.focus()
+  })
+  // Deleting cannot be undone, so it takes two clicks.
+  button('Delete', made => {
+    if (made.dataset.sure) return run({ do: 'delete', id: comment.id }, 'Deleted.')
+    made.dataset.sure = '1'
+    made.textContent = comment.parent ? 'Delete for good?' : 'Delete it and its answers for good?'
+  })
+  item.append(head, piece('p', comment.body, 'text'), row)
+  return item
+}
+
+function show (comments) {
+  const run = (action, done) => ask(action).then(list => { show(list); log(done) }).catch(error => log('Not done: ' + error.message))
+  const waiting = comments.filter(comment => !comment.ok)
+  const shown = comments.filter(comment => comment.ok)
+  $('waiting-head').textContent = 'Waiting (' + waiting.length + ')'
+  $('shown-head').textContent = 'Shown on the site (' + shown.length + ')'
+  $('waiting').replaceChildren(...waiting.map(comment => entry(comment, run)))
+  $('shown').replaceChildren(...shown.map(comment => entry(comment, run)))
+}
+
+const load = () => ask({ do: 'list' }).then(list => { show(list); log(list.length ? '' : 'Nobody has written yet.') }).catch(error => log(error.message))
+$('reload').addEventListener('click', load)
+load()
+</script>
+</html>
+`
+
 // ---------- the server ----------
 
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' }
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' }
 
 const send = (res, status, type, data) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }); res.end(data) }
 const json = (res, status, data) => send(res, status, 'application/json', JSON.stringify(data))
@@ -334,20 +472,24 @@ async function handle (req, res) {
   // request that carries the page's token.
   if (!['127.0.0.1:' + port, 'localhost:' + port].includes(req.headers.host)) return send(res, 403, 'text/plain', 'Forbidden')
   const { pathname } = new URL(req.url, 'http://127.0.0.1')
-  if (req.method === 'GET') return pathname === '/write' ? send(res, 200, types['.html'], page()) : sendFile(res, pathname)
+  if (req.method === 'GET') {
+    if (pathname === '/write') return send(res, 200, types['.html'], page())
+    if (pathname === '/comments') return send(res, 200, types['.html'], commentsPage())
+    return sendFile(res, pathname)
+  }
   if (req.method !== 'POST' || req.headers['x-token'] !== token) return json(res, 403, { error: 'Forbidden' })
   try {
     if (pathname === '/upload') return json(res, 200, { src: saveImage(await readBody(req, 15e6)) })
     if (pathname === '/save') {
       const file = save(JSON.parse(await readBody(req, 2e6)))
       build()
-      const notes = readNotes(notesDir).map(({ file, slug, title, summary, body }) => ({ file, slug, title, summary, body }))
-      return json(res, 200, { file, notes })
+      return json(res, 200, { file, notes: forEditor() })
     }
     if (pathname === '/publish') {
       const { title } = JSON.parse(await readBody(req, 1e4))
       return json(res, 200, publish(String(title || '').replace(/\s+/g, ' ').trim().slice(0, 80)))
     }
+    if (pathname === '/moderate') return json(res, 200, await moderate(JSON.parse(await readBody(req, 1e4))))
     json(res, 404, { error: 'Not found' })
   } catch (error) {
     json(res, 400, { error: error.message })

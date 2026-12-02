@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>William Fan</title>
+  <subtitle>Blog posts by William Fan</subtitle>
+  <link href="https://eastfra.com/feed.xml" rel="self"/>
+  <link href="https://eastfra.com/notes/"/>
+  <id>https://eastfra.com/notes/</id>
+  <updated>2026-12-02T00:00:00Z</updated>
+  <author><name>William Fan</name></author>
+  <entry>
+    <title>Three re:Invent announcements I needed a month ago</title>
+    <link href="https://eastfra.com/notes/three-re-invent-announcements-i-needed-a-month-ago/"/>
+    <id>https://eastfra.com/notes/three-re-invent-announcements-i-needed-a-month-ago/</id>
+    <published>2026-12-02T00:00:00Z</published>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>AWS re:Invent 2026 is on this week. Three of its announcements are about things my team built or worked out by hand at a hackathon a month ago: rules an agent cannot get around, what a run costs, and how to test one.</summary>
+    <category term="AWS"/>
+    <category term="AI agents"/>
+    <category term="Hackathon"/>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://aws.amazon.com/events/reinvent/&quot;&gt;AWS re:Invent&lt;/a&gt; is on this week in Las Vegas, from November 30 to December 4. Three of its announcements are about things my team had to build or work out by hand a month ago.&lt;/p&gt;
+&lt;img src=&quot;https://eastfra.com/img/fasal-pulse-1120.webp&quot; width=&quot;1120&quot; height=&quot;996&quot; alt=&quot;The Fasal Pulse survey demo. On the left, the agent's steps: read the conversation, decide, recall the farmer's history, check the survey, schedule it. On the right, a phone showing the question the farmer receives.&quot;&gt;
+
+&lt;h2&gt;What we built&lt;/h2&gt;
+&lt;p&gt;At AWS Breaking Barriers, in early November, five of us had 72 hours to build a survey agent for Digital Green. It reads what came out of a farmer's conversation with FarmerChat, decides whether that farmer should get a follow-up survey, and writes up to three tap questions in Hindi and English. We called it &lt;a href=&quot;https://eastfra.com/projects/fasal-pulse/&quot;&gt;Fasal Pulse&lt;/a&gt;. On the full data pack it read 6,999 insights and planned 2,616 surveys.&lt;/p&gt;
+&lt;p&gt;Each step hands its result to the next:&lt;/p&gt;
+&lt;pre&gt;insight
+  → decision (rules R1 to R8)
+  → timing (when to send)
+  → writer (a model, then checks)&lt;/pre&gt;
+&lt;p&gt;My part was the first two steps, and later the demo screen and the hosting.&lt;/p&gt;
+
+&lt;h2&gt;Rules the agent cannot get around&lt;/h2&gt;
+&lt;p&gt;The announcement: &lt;a href=&quot;https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/&quot;&gt;AWS Greenlight&lt;/a&gt;, in preview. AWS describes it as a service that turns an agent's rules into checks that run outside the agent, on every action, before the action happens. It can also draft rules from an agent's past runs for a person to review and approve.&lt;/p&gt;
+&lt;p&gt;We did a small version of this without having a name for it. In Fasal Pulse the model never decides who gets a survey. That decision is eight rules written in plain Python, R1 to R8, and the model only comes in afterwards to write the questions. What it writes goes through checks before anything is scheduled. On the 150-case answer key the rules picked the right one 149 times.&lt;/p&gt;
+&lt;p&gt;A rule can be read and tested one line at a time, which is hard to say of a model's choice. Keeping the decision out of the model was the cheap way to be sure of it. Greenlight is the same idea offered as a service, for agents whose actions are bigger than sending a survey. I would like to hand it our runs and see whether the rules it drafts look like our eight.&lt;/p&gt;
+
+&lt;h2&gt;What a run costs&lt;/h2&gt;
+&lt;p&gt;The announcement: &lt;a href=&quot;https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/&quot;&gt;cost visibility in Amazon Bedrock AgentCore&lt;/a&gt;, also in preview. AWS says it gives near-real-time cost estimates by agent, by session and by account, split into model calls, compute, memory and tools.&lt;/p&gt;
+&lt;p&gt;We had none of that, so we counted tokens ourselves. Our first full run cost $11.06 in model calls. A later one cost $2.61 for all 2,616 surveys in both languages, about a tenth of a cent per survey. One of the fixes: two farmers who had received the same advice produced the same request, and we were paying for it twice. The second request now waits for the first and reuses its answer.&lt;/p&gt;
+&lt;p&gt;With a cost view per session, the $11.06 would have been on a screen the first night, and we would have gone looking sooner.&lt;/p&gt;
+
+&lt;h2&gt;Cheaper tests&lt;/h2&gt;
+&lt;p&gt;The same post says AgentCore Evaluations now costs a tenth of what it did for the built-in evaluators and a third for custom ones.&lt;/p&gt;
+&lt;p&gt;Our main test was free. It was the answer key, scored by one command as often as we liked. The part that costs money is asking a second model to grade what the first one wrote, and we did that on the full runs too. As I read it, that kind of grading is what just got cheaper. Under a 72-hour clock, a test you can afford to run after every change is worth more than a better test you run once.&lt;/p&gt;
+
+&lt;h2&gt;The catch&lt;/h2&gt;
+&lt;p&gt;I have not used any of these. Greenlight and the cost views are previews, and what I say about them comes from AWS's own announcement posts, linked above. Fasal Pulse ran on synthetic data: every farmer in those numbers is simulated. The code is &lt;a href=&quot;https://github.com/WestphalianFresco/mel-agent-repo&quot;&gt;on GitHub&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>A quantum conjecture that stops at three</title>
+    <link href="https://eastfra.com/notes/entanglement-swapping-conjecture/"/>
+    <id>https://eastfra.com/notes/entanglement-swapping-conjecture/</id>
+    <published>2026-11-30T00:00:00Z</published>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <summary>Claude, an AI model, took a 2025 conjecture about entanglement swapping, showed it fails from four levels on, and proved that in Lean. What it found and what was checked.</summary>
+    <category term="Quantum physics"/>
+    <category term="Lean"/>
+    <category term="AI"/>
+    <content type="html">&lt;p&gt;This is not my proof. I asked Claude, an AI model, to find an open conjecture in theoretical physics and settle it with a proof a computer can check. This note is what came back and what was done to check it.&lt;/p&gt;
+&lt;img src=&quot;https://eastfra.com/img/notes/c7026608fa75.webp&quot; width=&quot;1600&quot; height=&quot;2090&quot; alt=&quot;First page of the paper, Entanglement swapping of partially entangled qudits: the conjectured product bound holds only for d up to 3. By Claude (Anthropic AI model), corresponding author William Fan, dated November 30, 2026, marked research draft. The abstract is followed by the first section, The protocol and the conjecture.&quot;&gt;
+
+&lt;h2&gt;The conjecture&lt;/h2&gt;
+&lt;p&gt;Entanglement swapping links two people who never shared anything. Alice shares an entangled pair with Charlie, and Charlie shares another pair with Bob. Charlie measures his two particles together. Afterwards Alice and Bob hold an entangled pair.&lt;/p&gt;
+&lt;p&gt;In 2025 Starke, Basso, Céleri and Maziero studied this for qudits, particles with d levels, when the two starting pairs are only partly entangled. &lt;a href=&quot;https://arxiv.org/abs/2508.00813&quot;&gt;Their paper&lt;/a&gt; measures entanglement with a number E that runs from 0 to d − 1. They proved that the average entanglement Alice and Bob end up with is at most the product of the two starting values. They worked out d = 2 and d = 3 exactly, and from those two cases they conjectured a tighter bound for every d:&lt;/p&gt;
+&lt;pre&gt;average E after the swap
+  ≤ E(pair 1) × E(pair 2) / (d − 1)&lt;/pre&gt;
+
+&lt;h2&gt;What Claude found&lt;/h2&gt;
+&lt;p&gt;The conjecture is true for d = 2 and d = 3, and false for every d from 4 up.&lt;/p&gt;
+&lt;p&gt;The counterexample can be checked by hand. Take d = 4 and put both pairs in the state &lt;code&gt;(|00&gt; + |11&gt;)/√2&lt;/code&gt;, which has E = 1. The conjecture then allows an average of at most 1/3. Charlie's measurement has four kinds of result, one for each shift between his two particles:&lt;/p&gt;
+&lt;pre&gt;shift 0   half the time      E = 1
+shift 1   a quarter          E = 0
+shift 2   never
+shift 3   a quarter          E = 0&lt;/pre&gt;
+&lt;p&gt;Shift 0 leaves Alice and Bob with a fully entangled two-level pair. Shifts 1 and 3 leave them with nothing. The average is 1/2, which is more than 1/3.&lt;/p&gt;
+&lt;p&gt;The reason is one formula. For each pair, ask how much its list of amplitudes overlaps with itself after moving it s places around the circle of d levels. The average entanglement after the swap is the sum, over every nonzero s, of the first pair's overlap times the second pair's. With two or three levels there is only one such overlap to speak of, because moving by s and moving by −s give the same number, and the conjectured formula comes out exactly. With four or more levels the overlaps can differ, and the formula breaks.&lt;/p&gt;
+&lt;p&gt;The same formula gives the best bound of this kind. The average is at most E(pair 1) × E(pair 2) when d is even and at most half of that when d is odd, and both limits are reached. The conjectured 1/(d − 1) agrees with this only at d = 2 and d = 3, the two cases the authors had computed.&lt;/p&gt;
+
+&lt;h2&gt;What was checked&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;The proof is written in Lean 4, where the computer checks every step. It starts from the definition of the protocol rather than from a simplified formula, and it compiles with no gaps. Lean's separate kernel checker replayed it and agreed.&lt;/li&gt;
+&lt;li&gt;A second program, written separately, recomputed the d = 4 example in exact fractions: 1/2 against 1/3.&lt;/li&gt;
+&lt;li&gt;The simulation reproduces the numbers the original paper prints for its own qubit example.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;img src=&quot;https://eastfra.com/img/notes/3a8a4bbfd9ba.webp&quot; width=&quot;1600&quot; height=&quot;548&quot; alt=&quot;Terminal output of the checking program. For d = 4 the average is 0.5 against a conjectured bound of 0.333. For d = 2 and 3 the result equals the bound; for d = 4 to 9 it violates it.&quot;&gt;
+
+&lt;h2&gt;The catch&lt;/h2&gt;
+&lt;p&gt;Nobody in the field has reviewed this. Claude searched for an earlier proof or counterexample and found none, which is not the same as there being none.&lt;/p&gt;
+&lt;p&gt;Lean guarantees that the statements written in Lean are true. That those statements say what the paper says rests on Claude's reading of the paper, not on an expert's.&lt;/p&gt;
+&lt;p&gt;It is also a small result: one conjecture from one paper, settled by a two-level example. The write-up and the Lean code are in a private repository for now.&lt;/p&gt;</content>
+  </entry>
+</feed>

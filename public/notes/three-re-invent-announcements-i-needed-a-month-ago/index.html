@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three re:Invent announcements I needed a month ago | William Fan</title>
+<meta name="description" content="AWS re:Invent 2026 is on this week. Three of its announcements are about things my team built or worked out by hand at a hackathon a month ago: rules an agent cannot get around, what a run costs, and how to test one.">
+<link rel="canonical" href="https://eastfra.com/notes/three-re-invent-announcements-i-needed-a-month-ago/">
+<meta name="theme-color" content="#f5f0e3">
+<link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=0a462e17">
+<script src="/first.js?v=e39e3be4"></script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="William Fan: blog" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="William Fan">
+<meta property="og:url" content="https://eastfra.com/notes/three-re-invent-announcements-i-needed-a-month-ago/">
+<meta property="og:title" content="Three re:Invent announcements I needed a month ago | William Fan">
+<meta property="og:description" content="AWS re:Invent 2026 is on this week. Three of its announcements are about things my team built or worked out by hand at a hackathon a month ago: rules an agent cannot get around, what a run costs, and how to test one.">
+<meta property="og:image" content="https://eastfra.com/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="William Fan, in wide dark blue capitals on rice white, beside a portrait drawn in dots.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="mast" data-in>
+  <div class="mast-row">
+    <a class="mast-name" href="/">William Fan</a>
+    <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu<i aria-hidden="true"></i></button>
+  </div>
+  <div class="menu" id="menu">
+    <nav aria-label="Primary">
+        <a href="/notes/" data-pane="0" aria-current="page">Blog</a>
+        <a href="/projects/" data-pane="1">Projects</a>
+        <a href="https://github.com/WestphalianFresco" data-pane="2">GitHub</a>
+        <a href="https://www.linkedin.com/in/willfanxl" data-pane="3">LinkedIn</a>
+    </nav>
+    <div class="panes" aria-hidden="true">
+        <div class="pane pane-0"><img src="/img/fasal-pulse-1120.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="pane pane-1"><div class="logos"><img src="/logos/gainz.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/bid-estimator.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/llm-speedometer.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/daru-forecast.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/seasonal-chinese-menu.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/fasal-pulse.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/long-way-home.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/success-metrics.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div></div>
+        <div class="pane pane-2"><div class="cal" role="img" aria-label="476 contributions in the last 16 weeks, drawn as a calendar with one square per day"><span></span><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Aug</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><span>Sep</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l2"></i><i class="l1"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span>Oct</span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span>Nov</span><i class="l0"></i><i class="l1"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l4"></i><i class="l1"></i><i class="l0"></i><i></i><i></i><i></i></div></div>
+        <div class="pane pane-3"><img class="dots" src="/portrait.svg?v=4449dc07" alt="" loading="lazy" decoding="async"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+<article class="note">
+  <header class="page-head">
+    <p class="crumb" data-in><a href="/notes/">Blog</a></p>
+    <h1 data-in>Three re:Invent announcements I needed a month ago</h1>
+    <p class="quiet" data-in><time datetime="2026-12-02">December 2, 2026</time></p>
+    <p class="quiet" data-in>3 min read<span data-views></span></p>
+    <div data-in><ul class="tags"><li><a href="/notes/tags/aws/">AWS</a></li><li><a href="/notes/tags/ai-agents/">AI agents</a></li><li><a href="/notes/tags/hackathon/">Hackathon</a></li></ul></div>
+  </header>
+  <div class="prose" data-in>
+<p><a href="https://aws.amazon.com/events/reinvent/">AWS re:Invent</a> is on this week in Las Vegas, from November 30 to December 4. Three of its announcements are about things my team had to build or work out by hand a month ago.</p>
+<img src="/img/fasal-pulse-1120.webp" width="1120" height="996" alt="The Fasal Pulse survey demo. On the left, the agent's steps: read the conversation, decide, recall the farmer's history, check the survey, schedule it. On the right, a phone showing the question the farmer receives.">
+
+<h2>What we built</h2>
+<p>At AWS Breaking Barriers, in early November, five of us had 72 hours to build a survey agent for Digital Green. It reads what came out of a farmer's conversation with FarmerChat, decides whether that farmer should get a follow-up survey, and writes up to three tap questions in Hindi and English. We called it <a href="/projects/fasal-pulse/">Fasal Pulse</a>. On the full data pack it read 6,999 insights and planned 2,616 surveys.</p>
+<p>Each step hands its result to the next:</p>
+<pre>insight
+  → decision (rules R1 to R8)
+  → timing (when to send)
+  → writer (a model, then checks)</pre>
+<p>My part was the first two steps, and later the demo screen and the hosting.</p>
+
+<h2>Rules the agent cannot get around</h2>
+<p>The announcement: <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/">AWS Greenlight</a>, in preview. AWS describes it as a service that turns an agent's rules into checks that run outside the agent, on every action, before the action happens. It can also draft rules from an agent's past runs for a person to review and approve.</p>
+<p>We did a small version of this without having a name for it. In Fasal Pulse the model never decides who gets a survey. That decision is eight rules written in plain Python, R1 to R8, and the model only comes in afterwards to write the questions. What it writes goes through checks before anything is scheduled. On the 150-case answer key the rules picked the right one 149 times.</p>
+<p>A rule can be read and tested one line at a time, which is hard to say of a model's choice. Keeping the decision out of the model was the cheap way to be sure of it. Greenlight is the same idea offered as a service, for agents whose actions are bigger than sending a survey. I would like to hand it our runs and see whether the rules it drafts look like our eight.</p>
+
+<h2>What a run costs</h2>
+<p>The announcement: <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/">cost visibility in Amazon Bedrock AgentCore</a>, also in preview. AWS says it gives near-real-time cost estimates by agent, by session and by account, split into model calls, compute, memory and tools.</p>
+<p>We had none of that, so we counted tokens ourselves. Our first full run cost $11.06 in model calls. A later one cost $2.61 for all 2,616 surveys in both languages, about a tenth of a cent per survey. One of the fixes: two farmers who had received the same advice produced the same request, and we were paying for it twice. The second request now waits for the first and reuses its answer.</p>
+<p>With a cost view per session, the $11.06 would have been on a screen the first night, and we would have gone looking sooner.</p>
+
+<h2>Cheaper tests</h2>
+<p>The same post says AgentCore Evaluations now costs a tenth of what it did for the built-in evaluators and a third for custom ones.</p>
+<p>Our main test was free. It was the answer key, scored by one command as often as we liked. The part that costs money is asking a second model to grade what the first one wrote, and we did that on the full runs too. As I read it, that kind of grading is what just got cheaper. Under a 72-hour clock, a test you can afford to run after every change is worth more than a better test you run once.</p>
+
+<h2>The catch</h2>
+<p>I have not used any of these. Greenlight and the cost views are previews, and what I say about them comes from AWS's own announcement posts, linked above. Fasal Pulse ran on synthetic data: every farmer in those numbers is simulated. The code is <a href="https://github.com/WestphalianFresco/mel-agent-repo">on GitHub</a>.</p>
+  </div>
+  <div class="acts" data-in>
+    <button class="like" type="button" aria-pressed="false" aria-label="Like this post" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5 4.3 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.7.7.7-.7a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/></svg><span>0</span></button>
+    <ul class="share" aria-label="Share this post">
+      <li><button type="button" data-share="copy" hidden>Copy link</button></li>
+      <li><button type="button" data-share="sheet" hidden>Share</button></li>
+      <li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Feastfra.com%2Fnotes%2Fthree-re-invent-announcements-i-needed-a-month-ago%2F" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://x.com/intent/post?text=Three%20re%3AInvent%20announcements%20I%20needed%20a%20month%20ago&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fthree-re-invent-announcements-i-needed-a-month-ago%2F" target="_blank" rel="noopener">X</a></li>
+      <li><a href="https://www.threads.com/intent/post?text=Three%20re%3AInvent%20announcements%20I%20needed%20a%20month%20ago&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fthree-re-invent-announcements-i-needed-a-month-ago%2F" target="_blank" rel="noopener">Threads</a></li>
+    </ul>
+  </div>
+</article>
+
+<nav class="pager" aria-label="More posts" data-in>
+  <span></span>
+  <a rel="next" href="/notes/entanglement-swapping-conjecture/"><span>Older</span>A quantum conjecture that stops at three</a>
+</nav>
+
+<section class="talk" id="comments" aria-labelledby="talk-heading" data-post="three-re-invent-announcements-i-needed-a-month-ago">
+  <h2 id="talk-heading">Comments</h2>
+  <p class="quiet" data-none>No comments yet.</p>
+  <ol class="said"></ol>
+  <form class="say" hidden>
+    <p class="quiet" data-replying hidden>Replying to <b></b>. <button type="button" data-cancel>Cancel</button></p>
+    <label>Name<input name="name" maxlength="40" required autocomplete="name"></label>
+    <label class="trap" aria-hidden="true">Topic<input name="topic" tabindex="-1" autocomplete="off"></label>
+    <label>Comment<textarea name="body" maxlength="2000" rows="4" required data-lenis-prevent></textarea></label>
+    <div class="send"><button type="submit">Send</button><p class="quiet" role="status"></p></div>
+    <p class="quiet">Comments are read by me first and show up here once approved. Plain text only.</p>
+  </form>
+  <noscript><p class="quiet">Comments, likes and view counts need JavaScript.</p></noscript>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="foot" data-in>
+    <div class="foot-top">
+      <a class="foot-name" href="/">William Fan</a>
+      <nav aria-label="Footer">
+        <a href="/notes/">Blog</a>
+        <a href="/projects/">Projects</a>
+        <a href="https://github.com/WestphalianFresco">GitHub</a>
+        <a href="https://www.linkedin.com/in/willfanxl">LinkedIn</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+    <img class="plate" src="/img/alpine-valley-1600.webp" srcset="/img/alpine-valley-1000.webp 1000w, /img/alpine-valley-1600.webp 1600w, /img/alpine-valley-2400.webp 2400w" sizes="(min-width: 84rem) 80rem, 96vw" width="2400" height="1677" loading="lazy" decoding="async" alt="An engraved alpine valley: a river between steep rocks, a walled town on a ridge, and travellers with pack mules on the road.">
+    <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
+  </div>
+</footer>
+
+<script src="/vendor/gsap-3.15.1.min.js" defer></script>
+<script src="/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+<script src="/vendor/SplitText-3.15.1.min.js" defer></script>
+<script src="/vendor/lenis-1.3.30.min.js" defer></script>
+<script src="/site.js?v=664b6a8d" type="module"></script>
+<script src="/blog.js?v=67ee9d16" type="module"></script>
+</body>
+</html>

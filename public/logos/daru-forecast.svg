@@ -17,10 +17,10 @@
 <path d="M339.3,345 L339.3,197.6 A179 179 0 0 1 434.7,345 Z" fill="url(#m)" stroke="url(#m)" stroke-width="9"/>
 <path d="M57,385 L455,385 L455,413 L57,413 Z" fill="url(#m)" stroke="url(#m)" stroke-width="9"/>
 <circle cx="256" cy="122" r="19.5" fill="url(#m)"/>
-<path d="M77.3,345 A179 179 0 0 1 172.7,197.6 L172.7,345 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
-<path d="M212.7,345 L212.7,182.3 A179 179 0 0 1 299.3,182.3 L299.3,345 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
-<path d="M339.3,345 L339.3,197.6 A179 179 0 0 1 434.7,345 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
-<path d="M57,385 L455,385 L455,413 L57,413 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
-<circle cx="256" cy="122" r="17" fill="#12354e"/>
+<path d="M77.3,345 A179 179 0 0 1 172.7,197.6 L172.7,345 Z" fill="#051230" stroke="#051230" stroke-width="4"/>
+<path d="M212.7,345 L212.7,182.3 A179 179 0 0 1 299.3,182.3 L299.3,345 Z" fill="#051230" stroke="#051230" stroke-width="4"/>
+<path d="M339.3,345 L339.3,197.6 A179 179 0 0 1 434.7,345 Z" fill="#051230" stroke="#051230" stroke-width="4"/>
+<path d="M57,385 L455,385 L455,413 L57,413 Z" fill="#051230" stroke="#051230" stroke-width="4"/>
+<circle cx="256" cy="122" r="17" fill="#051230"/>
 </g>
 </svg>

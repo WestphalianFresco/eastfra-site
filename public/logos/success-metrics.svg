@@ -14,9 +14,9 @@
 <path d="M143,265 L256,313.6 L369,265 L369,345 Q256,404 143,345 Z" fill="url(#m)" stroke="url(#m)" stroke-width="9"/>
 <path d="M429,236.1 L431,235.3 L431,315 L429,315 Z" fill="url(#m)" stroke="url(#m)" stroke-width="9"/>
 <path d="M415.7,355 L444.3,355 L449.6,399 L410.4,399 Z" fill="url(#m)" stroke="url(#m)" stroke-width="9"/>
-<path d="M83.8,196 L256,122 L428.2,196 L256,270 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
-<path d="M143,265 L256,313.6 L369,265 L369,345 Q256,404 143,345 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
-<path d="M429,236.1 L431,235.3 L431,315 L429,315 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
-<path d="M415.7,355 L444.3,355 L449.6,399 L410.4,399 Z" fill="#12354e" stroke="#12354e" stroke-width="4"/>
+<path d="M83.8,196 L256,122 L428.2,196 L256,270 Z" fill="#051230" stroke="#051230" stroke-width="4"/>
+<path d="M143,265 L256,313.6 L369,265 L369,345 Q256,404 143,345 Z" fill="#051230" stroke="#051230" stroke-width="4"/>
+<path d="M429,236.1 L431,235.3 L431,315 L429,315 Z" fill="#051230" stroke="#051230" stroke-width="4"/>
+<path d="M415.7,355 L444.3,355 L449.6,399 L410.4,399 Z" fill="#051230" stroke="#051230" stroke-width="4"/>
 </g>
 </svg>

@@ -8,8 +8,11 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFile
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { build, readNotes } from '../build.mjs'
+import { DatabaseSync } from 'node:sqlite'
+import { activity, build, pack, portraitDots, readCalendar, readNotes, spans } from '../build.mjs'
 import { save } from '../write.mjs'
+import trap, { heard } from '../src/worker.js'
+import { handle, setup } from '../src/blog.js'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const pub = join(root, 'public')
@@ -46,7 +49,7 @@ const out = mkdtempSync(join(tmpdir(), 'eastfra-'))
 const written = build({ out, notesDir: join(root, 'test', 'fixtures', 'notes') })
 assert.ok(written.includes('notes/sample-note/index.html'))
 const note = readFileSync(join(out, 'notes/sample-note/index.html'), 'utf8')
-assert.ok(note.includes('<h1>A sample note &amp; its &lt;title&gt;</h1>'), 'the title is escaped')
+assert.ok(note.includes('<h1 data-in>A sample note &amp; its &lt;title&gt;</h1>'), 'the title is escaped')
 assert.ok(note.includes('<p>First paragraph of the sample.</p>'), 'the body is kept as written')
 assert.ok(note.includes('January 2, 2026'))
 assert.ok(note.includes('Edited <time datetime="2026-02-03">February 3, 2026</time>'), 'an edited post says so')
@@ -55,6 +58,19 @@ for (const list of ['index.html', 'notes/index.html']) {
   assert.ok(readFileSync(join(out, list), 'utf8').includes('href="/notes/sample-note/"'), list + ' links to the note')
 }
 assert.ok(readFileSync(join(out, 'sitemap.xml'), 'utf8').includes('/notes/sample-note/'))
+
+// What makes it a blog: reading time, tags with a page each, share links, a
+// place for comments, and a feed that carries the post with whole addresses.
+assert.ok(note.includes('1 min read'))
+assert.ok(note.includes('<a href="/notes/tags/sample-notes/">Sample notes</a>'), 'the post links to its tags')
+assert.ok(note.includes('https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Feastfra.com%2Fnotes%2Fsample-note%2F'))
+assert.ok(note.includes('data-post="sample-note"') && note.includes('/blog.js?v='), 'the post has its comments and the script for them')
+const tagged = readFileSync(join(out, 'notes/tags/sample-notes/index.html'), 'utf8')
+assert.ok(tagged.includes('href="/notes/sample-note/"') && tagged.includes('<h1 class="caps" data-in>Sample notes</h1>'))
+const feed = readFileSync(join(out, 'feed.xml'), 'utf8')
+assert.ok(feed.includes('<title>A sample note &amp; its &lt;title&gt;</title>') && feed.includes('<category term="Testing"/>'))
+assert.ok(feed.includes('src=&quot;https://eastfra.com/img/bid-estimator-800.webp&quot;'), "the feed gives a picture's whole address")
+assert.ok(feed.includes('<updated>2026-02-03T00:00:00Z</updated>'))
 
 // A post without a screenshot stops the build.
 const bare = mkdtempSync(join(tmpdir(), 'eastfra-bare-'))
@@ -74,5 +90,140 @@ assert.deepEqual([saved.title, saved.summary, saved.edited, saved.body], ['My fi
 assert.throws(() => save({ title: 'No picture', body: '<p>Text only.</p>' }, { dir }), /screenshot/)
 assert.throws(() => save({ title: 'Sneaky --> title', body: text }, { dir }), /-->/)
 assert.throws(() => save({ file: '../../build.mjs', title: 'Elsewhere', body: text }, { dir }), /Unknown post/)
+// Tags are saved tidied, and a saved post keeps them when the build reads it back.
+save({ file, title: 'My first post', tags: ' Lean,  quantum physics ,,Lean ', body: text }, { dir, published: () => true, date: '2026-03-05' })
+assert.deepEqual(readNotes(dir)[0].tags, ['Lean', 'quantum physics'])
+assert.throws(() => save({ file, title: 'My first post', tags: '量子', body: text }, { dir }), /English letters/)
 
-console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page; the editor saves what the build reads')
+// GitHub's calendar page: each day's count is read from its tooltip and its shade from
+// data-level; weeks run Sunday to Saturday, and a day outside the range is null.
+// A day that is not a real date or has a shade GitHub does not use is left out.
+const calendar = readCalendar(`
+  <td data-date="2026-11-29" id="d2" data-level="2"></td><td data-date="2026-11-28" id="d1" data-level="0"></td>
+  <td tabindex="0" data-ix="0" id="d3" data-date="2026-11-30" data-level="1"></td>
+  <td id="d4" data-date="2026-13-45" data-level="1"></td><td id="d5" data-date="2026-12-01" data-level="9"></td>
+  <tool-tip for="d1" class="sr-only">No contributions on November 28th.</tool-tip>
+  <tool-tip for="d2" class="sr-only">12 contributions on November 29th.</tool-tip>
+  <tool-tip for="d3" class="sr-only">1 contribution on November 30th.</tool-tip>`)
+assert.deepEqual(calendar, [['2026-11-28', 0, 0], ['2026-11-29', 12, 2], ['2026-11-30', 1, 1]])
+const year = activity(calendar)
+assert.equal(year.total, 13)
+assert.deepEqual(year.weeks.map(week => week.days), [[null, null, null, null, null, null, 0], [2, 1, null, null, null, null, null]])
+// A month gets its name only where three weeks of room follow: January has it here, the lone December week does not.
+const winter = activity(Array.from({ length: 35 }, (_, day) => [new Date(Date.UTC(2026, 11, 27 + day)).toISOString().slice(0, 10), 1, 1]))
+assert.deepEqual(winter.weeks.map(week => week.month), ['', 'Jan', '', '', ''])
+
+// Project tiles always fill whole rows of 12 columns; the group's name tile takes 3 of the first row.
+for (let count = 1; count <= 9; count++) {
+  const widths = spans(count)
+  assert.equal(widths.length, count)
+  assert.equal((3 + widths.reduce((sum, width) => sum + width, 0)) % 12, 0, count + ' tiles leave a gap')
+}
+
+// Home tiles fill whole rows in whatever order they are put: the usual three share
+// a row as they are, two of them stretch to fill it, and a full-width tile stands alone.
+assert.deepEqual(pack([5, 3, 4, 12]), [5, 3, 4, 12])
+assert.deepEqual(pack([5, 3, 12, 4]), [8, 4, 12, 12])
+assert.deepEqual(pack([6, 2, 4, 6], 6), [6, 2, 4, 6])
+for (const order of [[3, 4, 5], [12, 5, 4, 3], [4, 12, 3, 5], [3], []]) {
+  let row = 0
+  for (const width of pack(order)) { row += width; assert.ok(row <= 12); if (row === 12) row = 0 }
+  assert.equal(row, 0, 'tiles in the order ' + order + ' leave a hole')
+}
+
+// The dot portrait: 60 columns of sizes 0 to 7, with both empty and full cells.
+const dots = portraitDots(readFileSync(join(root, 'content', 'portrait-on-dark.svg'), 'utf8'))
+assert.ok(dots.length > 60 && dots.every(row => /^[0-7]{60}$/.test(row)))
+assert.ok(dots.join('').includes('0') && dots.join('').includes('7'))
+
+// The honeypot writes down every visit, hands a settings file with made-up values (new each
+// time) to anyone asking for .env, and leaves every other bait address to the site's own 404.
+const hits = []
+const log = console.log
+console.log = line => hits.push(JSON.parse(line))
+const site404 = { ASSETS: { fetch: async () => new Response('not found', { status: 404 }) } }
+const bait = async path => trap.fetch(new Request('https://eastfra.com' + path, { headers: { 'user-agent': 'scanner' } }), site404)
+const [first, second] = [await (await bait('/.env')).text(), await (await bait('/.env.production')).text()]
+const login = await bait('/wp-login.php')
+console.log = log
+assert.match(first, /^DB_PASSWORD=\w{20}$/m)
+assert.notEqual(first, second)
+assert.equal(login.status, 404)
+assert.deepEqual(hits.map(hit => hit.trap), ['/.env', '/.env.production', '/wp-login.php'])
+assert.equal(hits[0].agent, 'scanner')
+
+// What is playing: Last.fm's answer is cut down to a title, an artist and whether it is playing
+// now; an answer without a track (an error, an empty list) gives nothing.
+assert.deepEqual(
+  heard({ recenttracks: { track: [{ name: 'Vocalise', artist: { '#text': 'Sergei Rachmaninoff' }, '@attr': { nowplaying: 'true' } }, { name: 'An older one' }] } }),
+  { title: 'Vocalise', artist: 'Sergei Rachmaninoff', playing: true })
+assert.deepEqual(heard({ recenttracks: { track: { name: 'x'.repeat(500), artist: {} } } }), { title: 'x'.repeat(200), artist: '', playing: false })
+assert.deepEqual(heard({ error: 6, message: 'User not found' }), {})
+
+// The blog's store (src/blog.js), run on a real SQLite in memory. Only /notes/real-post/ exists.
+const db = new DatabaseSync(':memory:')
+const sql = { exec: (query, ...values) => { const found = db.prepare(query).all(...values); return { toArray: () => found } } }
+setup(sql)
+const blogEnv = { BLOG_ADMIN_KEY: 'the-test-key', ASSETS: { fetch: async request => new Response('', { status: new URL(request.url).pathname === '/notes/real-post/' ? 200 : 404 }) } }
+let clock = Date.UTC(2026, 11, 2)
+const blog = async (path, data, { ip = '203.0.113.1', origin = 'https://eastfra.com', key, env = blogEnv } = {}) => {
+  const headers = { 'content-type': 'application/json', 'cf-connecting-ip': ip }
+  if (origin) headers.origin = origin
+  if (key) headers.authorization = 'Bearer ' + key
+  const body = typeof data === 'string' ? data : JSON.stringify(data)
+  const reply = await handle(new Request('https://eastfra.com/api/' + path, { method: 'POST', headers, body }), sql, env, clock += 1000)
+  return [reply.status, await reply.json()]
+}
+const me = '11111111-2222-3333-4444-555555555555'
+const open = async () => (await blog('open', { post: 'real-post', visitor: me }))[1]
+const admin = async (action, key = 'the-test-key') => blog('admin', action, { key, origin: '' })
+
+// Views and likes: only for a post that exists, only from the site's own pages; a like can be taken back.
+assert.equal((await blog('open', { post: 'made-up', fresh: true }))[0], 404)
+assert.equal((await blog('open', { post: '../admin', fresh: true }))[0], 404)
+assert.deepEqual(await blog('open', { post: 'real-post', visitor: me, fresh: true }), [200, { views: 1, likes: 0, liked: false, comments: [] }])
+assert.equal((await open()).views, 1, 'a reload is not another view')
+assert.equal((await blog('like', { post: 'real-post', visitor: me }, { origin: 'https://elsewhere.example' }))[0], 403)
+assert.deepEqual(await blog('like', { post: 'real-post', visitor: me }), [200, { likes: 1, liked: true }])
+assert.deepEqual(await blog('like', { post: 'real-post', visitor: me }), [200, { likes: 0, liked: false }])
+assert.equal((await blog('like', { post: 'real-post', visitor: 'not-an-id' }))[0], 400)
+assert.equal((await blog('open', 'x'.repeat(9000)))[0], 400, 'an oversized request is not read')
+
+// A comment waits unseen until approved. A program that fills the hidden field hears "held"
+// and leaves nothing; one sent the moment the page opened is turned away.
+const words = { post: 'real-post', name: '  Ada\n Lovelace ', body: '<script>alert(1)</script>\n\n\n\nSecond line', took: 5000 }
+assert.deepEqual(await blog('comment', { ...words, topic: 'buy now' }), [200, { held: true }])
+assert.equal((await blog('comment', { ...words, took: 200 }))[0], 429)
+assert.equal((await blog('comment', { ...words, body: '   ' }))[0], 400)
+assert.deepEqual(await blog('comment', words), [200, { held: true }])
+assert.deepEqual((await open()).comments, [], 'nothing shows before approval')
+assert.equal((await admin({ do: 'list' }, 'a-wrong-key'))[0], 403)
+assert.equal((await blog('admin', { do: 'list' }, { origin: '' }))[0], 403)
+assert.equal((await blog('admin', { do: 'list' }, { key: 'undefined', origin: '', env: { ...blogEnv, BLOG_ADMIN_KEY: undefined } }))[0], 403, 'with no key set, nobody is let in')
+const [, { comments: [waiting, ...others] }] = await admin({ do: 'list' })
+assert.equal(others.length, 0, 'the hidden-field, too-quick and empty ones were not kept')
+assert.deepEqual([waiting.name, waiting.body, waiting.ok], ['Ada Lovelace', '<script>alert(1)</script>\n\nSecond line', 0])
+
+// An answer goes under a comment that is shown, never under one still waiting.
+assert.equal((await blog('comment', { ...words, body: 'An early answer', parent: waiting.id }))[0], 400)
+await admin({ do: 'approve', id: waiting.id })
+assert.deepEqual((await open()).comments.map(comment => [comment.name, comment.parent, comment.mine]), [['Ada Lovelace', null, false]])
+assert.deepEqual(await blog('comment', { ...words, name: 'Bob', body: 'An answer', parent: waiting.id }), [200, { held: true }])
+// The owner's answer shows at once, marked as theirs.
+await admin({ do: 'reply', id: waiting.id, body: 'Thank you.', name: 'William Fan' })
+assert.deepEqual((await open()).comments.map(comment => [comment.name, comment.parent, comment.mine]), [['Ada Lovelace', null, false], ['William Fan', waiting.id, true]])
+assert.deepEqual((await blog('', null, { origin: '' }))[0], 400)
+
+// One address gets three comments in ten minutes; another address is not held back by it.
+assert.equal((await blog('comment', { ...words, body: 'Third' }))[0], 200)
+assert.equal((await blog('comment', { ...words, body: 'Fourth' }))[0], 429)
+assert.equal((await blog('comment', { ...words, body: 'From elsewhere' }, { ip: '203.0.113.2' }))[0], 200)
+
+// The numbers beside the lists count approved comments only; deleting a comment takes its answers along.
+const counts = async () => (await handle(new Request('https://eastfra.com/api/counts'), sql, blogEnv)).json()
+assert.deepEqual(await counts(), { 'real-post': { views: 1, likes: 0, comments: 2 } })
+const [, { comments: left }] = await admin({ do: 'delete', id: waiting.id })
+assert.deepEqual(left.map(comment => comment.body).sort(), ['From elsewhere', 'Third'])
+assert.deepEqual(await counts(), { 'real-post': { views: 1, likes: 0, comments: 0 } })
+
+console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page, tags, share links and a feed entry; the editor saves what the build reads; home tiles fill their rows; the honeypot logs and answers; the song feed is read; comments wait for approval, likes and views are counted')
