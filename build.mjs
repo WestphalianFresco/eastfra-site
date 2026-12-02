@@ -1,12 +1,16 @@
 // Turns content/ into the pages in public/.   Run: node build.mjs
 // Blog posts are written with the editor:      Run: node write.mjs
 // No dependencies: pages are template strings, and every piece of text from
-// content/site.mjs goes through esc() on its way into the HTML.
+// content/site.json goes through esc() on its way into the HTML.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { site, groups, projects, smaller } from './content/site.mjs'
+import { readSite } from './content/site.mjs'
+
+// What the site says (content/site.json). Read again at the start of every
+// build, so the editor's next build shows what was just saved.
+let { site, groups, projects, smaller } = readSite()
 
 const root = dirname(fileURLToPath(import.meta.url))
 
@@ -415,7 +419,7 @@ ${homeSections(notes, github)}`,
 }
 
 // Where the song tile leads: the piece's own link if one is typed in
-// content/site.mjs, otherwise a YouTube Music search for it. site.js builds the
+// content/site.json, otherwise a YouTube Music search for it. site.js builds the
 // same search address for a live song.
 const songLink = song => song.url || 'https://music.youtube.com/search?q=' + encodeURIComponent(song.title + ' ' + song.artist)
 
@@ -687,6 +691,7 @@ const notFoundPage = {
 // ---------- build ----------
 
 export function build ({ out = join(root, 'public'), notesDir = join(root, 'content', 'notes') } = {}) {
+  ;({ site, groups, projects, smaller } = readSite())
   const notes = readNotes(notesDir)
   const css = readFileSync(join(root, 'public', 'styles.css'), 'utf8')
   // The browser's toolbar colour follows the page's ground colour.
