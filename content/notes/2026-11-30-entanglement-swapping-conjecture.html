@@ -2,7 +2,7 @@
 title: A quantum conjecture that stops at three
 summary: Claude, an AI model, took a 2025 conjecture about entanglement swapping, showed it fails from four levels on, and proved that in Lean. What it found and what was checked.
 tags: Quantum physics, Lean, AI
-edited: 2026-12-01
+edited: 2026-12-02
 -->
 <p>This is not my proof. I asked Claude, an AI model, to find an open conjecture in theoretical physics and settle it with a proof a computer can check. This note is what came back and what was done to check it.</p>
 <img src="/img/notes/c7026608fa75.webp" width="1600" height="2090" alt="First page of the paper, Entanglement swapping of partially entangled qudits: the conjectured product bound holds only for d up to 3. By Claude (Anthropic AI model), corresponding author William Fan, dated November 30, 2026, marked research draft. The abstract is followed by the first section, The protocol and the conjecture.">
@@ -32,7 +32,7 @@ shift 3   a quarter          E = 0</pre>
 </ul>
 <img src="/img/notes/3a8a4bbfd9ba.webp" width="1600" height="548" alt="Terminal output of the checking program. For d = 4 the average is 0.5 against a conjectured bound of 0.333. For d = 2 and 3 the result equals the bound; for d = 4 to 9 it violates it.">
 
-<h2>The catch</h2>
+<h2>What has not been checked</h2>
 <p>Nobody in the field has reviewed this. Claude searched for an earlier proof or counterexample and found none, which is not the same as there being none.</p>
 <p>Lean guarantees that the statements written in Lean are true. That those statements say what the paper says rests on Claude's reading of the paper, not on an expert's.</p>
 <p>It is also a small result: one conjecture from one paper, settled by a two-level example. The write-up and the Lean code are in a private repository for now.</p>
