@@ -17,11 +17,19 @@ const dateFormat = options => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC'
 const longDate = iso => dateFormat({ month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(iso + 'T00:00:00Z'))
 const monthYear = ym => dateFormat({ month: 'long', year: 'numeric' }).format(new Date(ym + '-01T00:00:00Z'))
 
+// A file's address with a fingerprint of its content, so a changed file is fetched again.
+const fingerprint = content => createHash('sha256').update(content).digest('hex').slice(0, 8)
+const stamped = file => '/' + file + '?v=' + fingerprint(readFileSync(join(root, 'public', file)))
+
+// The address form of a title or a tag: lower case, digits and hyphens.
+export const slugOf = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '')
+
 // A note is one file in content/notes/ named YYYY-MM-DD-some-slug.html. It
-// opens with a comment holding "title:" and optional "summary:" and "edited:"
-// (a YYYY-MM-DD date) lines; the rest of the file is the post's HTML and is
-// used as written. Every post needs a screenshot: its first <img> is also the
-// picture shown beside it in the lists. write.mjs is the editor for these files.
+// opens with a comment holding "title:" and optional "summary:", "tags:" (a
+// comma-separated list) and "edited:" (a YYYY-MM-DD date) lines; the rest of
+// the file is the post's HTML and is used as written. Every post needs a
+// screenshot: its first <img> is also the picture shown beside it in the
+// lists. write.mjs is the editor for these files.
 // ponytail: notes are HTML, not Markdown. Add a Markdown library here when
 // writing posts by hand in HTML gets old.
 export function readNotes (dir) {
@@ -40,10 +48,135 @@ export function readNotes (dir) {
       if (!image) throw new Error(file + ' needs a screenshot: add at least one <img>')
       const edited = (field('edited') || '').trim()
       if (edited && !/^\d{4}-\d{2}-\d{2}$/.test(edited)) throw new Error(file + ': "edited:" must be a YYYY-MM-DD date')
-      return { file, date: name[1], slug: name[2], title: title.trim(), summary: (field('summary') || '').trim(), edited, image, body }
+      // A tag's page address is made from its letters, so it needs some (ponytail: English letters and digits only).
+      const tags = [...new Set((field('tags') || '').split(',').map(tag => tag.trim()).filter(Boolean))]
+      for (const tag of tags) if (!slugOf(tag)) throw new Error(file + ': the tag "' + tag + '" needs some English letters or digits')
+      // About 220 words a minute, counted on the text without its tags.
+      const minutes = Math.max(1, Math.round(body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 220))
+      return { file, date: name[1], slug: name[2], title: title.trim(), summary: (field('summary') || '').trim(), edited, tags, minutes, image, body }
     })
     .filter(Boolean)
     .sort((a, b) => b.date.localeCompare(a.date))
+}
+
+// ---------- GitHub activity ----------
+
+// The public contribution calendar, read out of the page GitHub draws it on:
+// one <td data-date data-level> per day (the level, 0 to 4, is the shade GitHub
+// gives that day) and a <tool-tip> that says "9 contributions on ...".
+// Returns [date, count, level] for every day, oldest first.
+export function readCalendar (html) {
+  const days = new Map()
+  for (const [tag] of html.matchAll(/<td[^>]*data-date="\d{4}-\d{2}-\d{2}"[^>]*>/g)) {
+    const read = name => (tag.match(new RegExp('\\s' + name + '="([^"]+)"')) || [])[1]
+    days.set(read('id'), [read('data-date'), 0, Number(read('data-level')) || 0])
+  }
+  for (const [, id, text] of html.matchAll(/<tool-tip[^>]*\sfor="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g)) {
+    if (days.has(id)) days.get(id)[1] = Number((text.match(/^\s*(\d+) contribution/) || [0, 0])[1])
+  }
+  // This page is someone else's text and ends up in ours, so a day is kept only
+  // if it is a real date, a whole count and one of GitHub's five shades.
+  const sound = ([date, count, level]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date + 'T00:00:00Z')) &&
+    Number.isInteger(count) && count >= 0 && [0, 1, 2, 3, 4].includes(level)
+  return [...days.values()].filter(sound).sort((a, b) => a[0].localeCompare(b[0]))
+}
+
+// Asks GitHub for the calendar and saves it in content/github.json. The build
+// itself only reads that file, so it also works offline and inside the tests.
+// ponytail: this reads GitHub's HTML, which can change shape without notice. If
+// it does, the old numbers stay; move to the GraphQL API (needs a token) then.
+async function refreshGithub (file) {
+  try {
+    const user = site.github.split('/').pop()
+    const reply = await fetch('https://github.com/users/' + user + '/contributions', { signal: AbortSignal.timeout(15000) })
+    if (!reply.ok) throw new Error('GitHub answered ' + reply.status)
+    // GitHub's calendar runs on its own clock and can already show tomorrow as an empty day.
+    const today = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD, this computer's date
+    const days = readCalendar(await reply.text()).filter(day => day[0] <= today)
+    if (days.length < 360) throw new Error('only ' + days.length + ' days found in the calendar')
+    writeFileSync(file, JSON.stringify({ days }) + '\n')
+  } catch (error) {
+    console.warn('GitHub activity not refreshed, keeping the saved numbers: ' + error.message)
+  }
+}
+
+// The newest 16 weeks laid out the way GitHub draws them: a column per week with
+// Sunday at the top, each day holding GitHub's own shade for it (null for a day
+// GitHub has not listed), and a month's name over the first week that starts in
+// it. The total counts those weeks only.
+export function activity (days) {
+  const all = []
+  for (const [date, count, level] of days) {
+    const weekday = new Date(date + 'T00:00:00Z').getUTCDay()
+    if (!all.length || weekday === 0) all.push({ starts: date, month: '', days: new Array(7).fill(null), count: 0 })
+    all[all.length - 1].days[weekday] = level
+    all[all.length - 1].count += count
+  }
+  const weeks = all.slice(-16) // about four months: squares big enough to read
+  const monthOf = week => week.starts.slice(0, 7)
+  const firsts = weeks.filter((week, index) => index === 0 || monthOf(week) !== monthOf(weeks[index - 1]))
+  // A name needs about three weeks of room: a month cut short by the next name or by the edge goes without.
+  firsts.forEach((week, index) => {
+    const room = (firsts[index + 1] ? weeks.indexOf(firsts[index + 1]) : weeks.length) - weeks.indexOf(week)
+    if (room >= 3) week.month = dateFormat({ month: 'short' }).format(new Date(week.starts + 'T00:00:00Z'))
+  })
+  return { weeks, total: weeks.reduce((sum, week) => sum + week.count, 0) }
+}
+
+// The calendar's HTML. It is one grid that the stylesheet fills column by
+// column, eight cells to a column: first the weekday names, then for each week
+// its month's name (or nothing) and its seven days.
+function calendar (github) {
+  const cells = ['', '', 'Mon', '', 'Wed', '', 'Fri', ''].map(name => '<span>' + name + '</span>')
+  for (const week of github.weeks) {
+    cells.push('<span>' + week.month + '</span>', ...week.days.map(level => level === null ? '<i></i>' : '<i class="l' + level + '"></i>'))
+  }
+  return `<div class="cal" role="img" aria-label="${github.total} contributions in the last 16 weeks, drawn as a calendar with one square per day">${cells.join('')}</div>`
+}
+
+// ---------- the portrait in dots ----------
+
+// How much ink each character of the text portrait lays down, 0 to 1.
+const density = { '@': 1, B: 0.9, Q: 0.9, 8: 0.88, N: 0.88, g: 0.82, Z: 0.7, S: 0.68, U: 0.66, h: 0.66, V: 0.62, F: 0.6, y: 0.6, C: 0.56, T: 0.5, j: 0.5, '}': 0.5, '{': 0.5, 7: 0.45, '=': 0.42, l: 0.4, '|': 0.4, '(': 0.38, '/': 0.35, '\\': 0.35, '!': 0.34, ';': 0.3, '"': 0.24, '^': 0.22, '-': 0.2, _: 0.2, "'": 0.14, '`': 0.1 }
+
+// The text portrait (content/portrait-on-dark.svg: 49 rows of characters, each
+// about twice as tall as wide) becomes a grid of square cells holding a dot size
+// from 0 to 7. Returns the rows as strings of digits.
+export function portraitDots (svg, columns = 60) {
+  const cell = 9.6314 // width of one character in the drawing
+  const grid = Array.from({ length: 49 }, () => new Array(91).fill(0))
+  for (const [, x, y, text] of svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>(.*?)<\/text>/g)) {
+    const row = Math.round((Number(y) - 15) / 20); const first = Math.round(Number(x) / cell)
+    const chars = text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+    ;[...chars].forEach((char, index) => { if (grid[row] && first + index < 91) grid[row][first + index] = density[char] ?? 0.5 })
+  }
+  const rows = Math.round(columns * 980 / 876.5)
+  const at = (r, c) => grid[Math.max(0, Math.min(48, r))][Math.max(0, Math.min(90, c))]
+  const out = []
+  for (let r = 0; r < rows; r++) {
+    const fy = (r + 0.5) / rows * 49 - 0.5; const y0 = Math.floor(fy); const ty = fy - y0
+    let line = ''
+    for (let c = 0; c < columns; c++) {
+      const fx = (c + 0.5) / columns * 91 - 0.5; const x0 = Math.floor(fx); const tx = fx - x0
+      // Each cell is a blend of the four characters around it.
+      const value = (at(y0, x0) * (1 - tx) + at(y0, x0 + 1) * tx) * (1 - ty) + (at(y0 + 1, x0) * (1 - tx) + at(y0 + 1, x0 + 1) * tx) * ty
+      line += Math.round(value * 7)
+    }
+    out.push(line)
+  }
+  return out
+}
+
+// The same dots as a still picture: one path per dot size, each dot a zero-length
+// line with round ends. Shown until (and unless) the live version in site.js starts.
+function dotsSvg (rows, colour) {
+  const pitch = 10; const bySize = {}
+  rows.forEach((line, r) => [...line].forEach((digit, c) => {
+    if (digit !== '0') (bySize[digit] ||= []).push('M' + (c * pitch + 5) + ' ' + (r * pitch + 5) + 'h0')
+  }))
+  const paths = Object.entries(bySize).map(([size, dots]) =>
+    `<path stroke-width="${(pitch * 0.95 * Math.sqrt(size / 7)).toFixed(2)}" d="${dots.join('')}"/>`).join('')
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rows[0].length * pitch} ${rows.length * pitch}" fill="none" stroke="${colour}" stroke-linecap="round">${paths}</svg>\n`
 }
 
 // ---------- pieces ----------
@@ -56,46 +189,131 @@ function image (figure, sizes, lazy = true) {
     (lazy ? ' loading="lazy" decoding="async"' : '') + ' alt="' + esc(figure.alt) + '">'
 }
 
-function card (project, heading) {
-  const href = '/projects/' + project.slug + '/'
-  return `<li class="card">
-  <a class="shot logo" href="${href}" tabindex="-1" aria-hidden="true"><img src="/logos/${project.slug}.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
-  <${heading}><a href="${href}">${esc(project.question)}</a></${heading}>
-  <p class="meta"><b>${esc(project.name)}</b> · ${meta(project)}</p>
+// How many of the 12 columns each project tile of a group takes. The first row
+// shares its width with the group's name tile (3 columns).
+export function spans (count) {
+  if (count <= 0) return []
+  const first = count === 1 ? [9] : count === 3 ? [3, 3, 3] : [5, 4]
+  const out = [...first]
+  for (let left = count - first.length; left > 0; left -= 3) out.push(...(left >= 3 ? [4, 4, 4] : left === 2 ? [6, 6] : [12]))
+  return out
+}
+
+// One project tile. Its four parts (logo, question, name with date, tools) are
+// direct children on purpose: the stylesheet lines each part up with the same
+// part of the tiles beside it.
+function card (project, span) {
+  return `<li class="tile ink proj s${span}" data-in>
+  <div class="logo"><img src="/logos/${project.slug}.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
+  <h3><a href="/projects/${project.slug}/">${esc(project.question)}</a></h3>
+  <p class="row"><b>${esc(project.name)}</b><span>${meta(project)}</span></p>
   ${stack(project)}
 </li>`
 }
 
-// The "Built with" row of a project as highlighted tags.
+// The "Built with" row of a project as tags.
 const stack = project => '<ul class="stack">' + project.rows.find(([label]) => label === 'Built with')[1]
   .split(', ').map(skill => '<li>' + esc(skill) + '</li>').join('') + '</ul>'
 
 const meta = project => esc(project.kind ? project.kind + ', ' : 'Started ') + monthYear(project.started)
 
-// Every project, under its group heading. Used on the home and projects pages.
-const projectGroups = () => groups.map(([key, label]) => `<section class="section" aria-labelledby="${key}-heading">
-  <h2 id="${key}-heading">${esc(label)}</h2>
+// One group: its name tile, then its projects.
+function projectGroup ([key, label]) {
+  const mine = projects.filter(project => project.group === key)
+  const widths = spans(mine.length)
+  return `<section class="bento group" aria-labelledby="${key}-heading">
+  <div class="tile mark name s3" data-in><p class="quiet">${mine.length} ${mine.length === 1 ? 'project' : 'projects'}</p><h2 id="${key}-heading">${esc(label)}</h2></div>
   <ul class="cards">
-${projects.filter(project => project.group === key).map(project => card(project, 'h3')).join('\n')}
+${mine.map((project, index) => card(project, widths[index])).join('\n')}
   </ul>
-</section>`).join('\n\n')
+</section>`
+}
+
+// Every group, for the projects page.
+const projectGroups = () => groups.map(projectGroup).join('\n\n')
 
 const dates = note => `<time datetime="${note.date}">${longDate(note.date)}</time>` +
-  (note.edited ? ` · Edited <time datetime="${note.edited}">${longDate(note.edited)}</time>` : '')
+  (note.edited ? `. Edited <time datetime="${note.edited}">${longDate(note.edited)}</time>` : '')
 
+// A post's tags as links to each tag's own list. `current` is the tag whose page this is.
+const tagLinks = (tags, current) => tags.length
+  ? '<ul class="tags">' + tags.map(tag => `<li><a href="/notes/tags/${slugOf(tag)}/"${slugOf(tag) === current ? ' aria-current="page"' : ''}>${esc(tag)}</a></li>`).join('') + '</ul>'
+  : ''
+
+// Every tag in use with how many posts carry it, most used first. Two spellings
+// with the same address ("Lean", "lean") are one tag, named as first written.
+export function tagsOf (notes) {
+  const all = new Map()
+  for (const note of notes) {
+    for (const tag of note.tags) {
+      const slug = slugOf(tag)
+      if (!all.has(slug)) all.set(slug, { slug, name: tag, notes: [] })
+      all.get(slug).notes.push(note)
+    }
+  }
+  return [...all.values()].sort((a, b) => b.notes.length - a.notes.length || a.name.localeCompare(b.name))
+}
+
+// The empty span is filled by blog.js with the post's views, likes and comments.
 function noteList (notes, emptyText) {
   if (!notes.length) return '<p class="empty">' + esc(emptyText) + '</p>'
   return '<ul class="posts">\n' + notes.map(note =>
-    `<li><a class="shot" href="/notes/${note.slug}/" tabindex="-1" aria-hidden="true"><img src="${esc(note.image)}" alt="" loading="lazy" decoding="async"></a><div><a href="/notes/${note.slug}/">${esc(note.title)}</a><p class="meta">${dates(note)}</p></div></li>`
+    `<li data-in><a class="shot" href="/notes/${note.slug}/" tabindex="-1" aria-hidden="true"><img src="${esc(note.image)}" alt="" loading="lazy" decoding="async"></a><div><a class="title" href="/notes/${note.slug}/">${esc(note.title)}</a><p class="quiet">${dates(note)}</p><p class="quiet">${note.minutes} min read<span data-count="${note.slug}"></span></p>${tagLinks(note.tags)}</div></li>`
   ).join('\n') + '\n</ul>'
+}
+
+// How wide each tile of a run is, in columns. Tiles are given by weight (how
+// much room each would like). They fill rows in order, a new row starting when
+// the next tile does not fit, and every row is stretched to the full width, so
+// tiles can be put in any order and never leave a hole.
+export function pack (weights, columns = 12) {
+  const rows = [[]]
+  const sum = row => row.reduce((total, weight) => total + weight, 0)
+  for (const weight of weights.map(weight => Math.min(weight, columns))) {
+    if (rows.at(-1).length && sum(rows.at(-1)) + weight > columns) rows.push([])
+    rows.at(-1).push(weight)
+  }
+  return rows.flatMap(row => {
+    const wide = row.map(weight => Math.round(weight * columns / sum(row)))
+    if (wide.length) wide[wide.length - 1] += columns - sum(wide) // what rounding left over goes to the last tile
+    return wide
+  })
+}
+
+// The home page's blog tile: the newest post with its picture, then up to three more titles.
+function blogTile (notes, spans) {
+  const [latest, ...older] = notes
+  const more = older.slice(0, 3).map(note => `<li><a href="/notes/${note.slug}/">${esc(note.title)}</a></li>`).join('')
+  return `<section class="tile post ${spans}" aria-labelledby="blog-heading" data-in>
+  <h2 class="label" id="blog-heading">Blog</h2>
+  ${latest
+    ? `<div class="latest">
+    <a class="shot" href="/notes/${latest.slug}/" tabindex="-1" aria-hidden="true"><img src="${esc(latest.image)}" alt="" loading="lazy" decoding="async"></a>
+    <div>
+      <h3><a class="title" href="/notes/${latest.slug}/">${esc(latest.title)}</a></h3>
+      <p class="quiet">${dates(latest)}</p>
+    </div>
+  </div>`
+    : '<p class="empty">Nothing posted yet.</p>'}
+  ${more ? '<ul class="older">' + more + '</ul>' : ''}
+  ${notes.length > 1 ? '<p class="all"><a href="/notes/">All ' + notes.length + ' posts</a></p>' : ''}
+</section>`
 }
 
 // ---------- the page shell ----------
 
-function layout ({ path, title, description, section, body, head = '', styles, ground }) {
-  const nav = [['Blog', '/notes/', 'notes'], ['Projects', '/projects/', 'projects']]
-    .map(([label, href, key]) => `<a href="${href}"${section === key ? ' aria-current="page"' : ''}>${label}</a>`).join('\n      ')
+function layout ({ path, title, description, section, body, head = '', tail = '', ground, notes, github, files }) {
+  const links = [['Blog', '/notes/', 'notes'], ['Projects', '/projects/', 'projects'], ['GitHub', site.github], ['LinkedIn', site.linkedin]]
+  const nav = links.map(([label, href, key], index) =>
+    `<a href="${href}" data-pane="${index}"${key && section === key ? ' aria-current="page"' : ''}>${label}</a>`).join('\n        ')
   const canonical = path === '/404' ? '' : `<link rel="canonical" href="${site.url}${path}">\n`
+  // What each menu link shows beside it while the menu is open.
+  const panes = [
+    notes[0] ? `<img src="${esc(notes[0].image)}" alt="" loading="lazy" decoding="async">` : '',
+    '<div class="logos">' + projects.map(project => `<img src="/logos/${project.slug}.svg" width="512" height="512" alt="" loading="lazy" decoding="async">`).join('') + '</div>',
+    calendar(github),
+    `<img class="dots" src="${files.portrait}" alt="" loading="lazy" decoding="async">`,
+  ].map((pane, index) => `<div class="pane pane-${index}">${pane}</div>`).join('\n        ')
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -104,34 +322,41 @@ function layout ({ path, title, description, section, body, head = '', styles, g
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${canonical}${path === '/404' ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="${ground}">
-<link rel="preload" href="/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=${styles}">
+<link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${files.styles}">
+<script src="${files.first}"></script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="${esc(site.name)}: blog" href="/feed.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:url" content="${site.url}${path === '/404' ? '/' : path}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${site.url}/og-light.png">
+<meta property="og:image" content="${site.url}/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="William F., in dark blue condensed lettering on rice white, beside a portrait drawn in text characters.">
+<meta property="og:image:alt" content="William F., in wide dark blue capitals on rice white, beside a portrait drawn in dots.">
 <meta name="twitter:card" content="summary_large_image">
 ${head}</head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 
-<header class="wrap">
-  <div class="mast">
-    <a href="/">${esc(site.name)}</a>
+<header class="mast" data-in>
+  <div class="mast-row">
+    <a class="mast-name" href="/">${esc(site.name)}</a>
+    <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu<i aria-hidden="true"></i></button>
+  </div>
+  <div class="menu" id="menu">
     <nav aria-label="Primary">
-      ${nav}
-      <a href="${site.github}">GitHub</a>
-      <a href="${site.linkedin}">LinkedIn</a>
+        ${nav}
     </nav>
+    <div class="panes" aria-hidden="true">
+        ${panes}
+    </div>
   </div>
 </header>
 
@@ -140,21 +365,35 @@ ${body}
 </main>
 
 <footer class="wrap">
-  <p class="foot"><a href="/">${esc(site.name)}</a></p>
+  <div class="foot" data-in>
+    <div class="foot-top">
+      <a class="foot-name" href="/">${esc(site.name)}</a>
+      <nav aria-label="Footer">
+        ${[...links, ['RSS', '/feed.xml']].map(([label, href]) => `<a href="${href}">${label}</a>`).join('\n        ')}
+      </nav>
+    </div>
+    <img class="plate" src="/img/alpine-valley-1600.webp" srcset="/img/alpine-valley-1000.webp 1000w, /img/alpine-valley-1600.webp 1600w, /img/alpine-valley-2400.webp 2400w" sizes="(min-width: 84rem) 80rem, 96vw" width="2400" height="1677" loading="lazy" decoding="async" alt="An engraved alpine valley: a river between steep rocks, a walled town on a ridge, and travellers with pack mules on the road.">
+    <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
+  </div>
 </footer>
 
-</body>
+<script src="/vendor/gsap-3.15.1.min.js" defer></script>
+<script src="/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+<script src="/vendor/SplitText-3.15.1.min.js" defer></script>
+<script src="/vendor/lenis-1.3.30.min.js" defer></script>
+<script src="${files.site}" type="module"></script>
+${tail}</body>
 </html>
 `
 }
 
 // ---------- pages ----------
 
-function homePage (notes, portrait) {
+function homePage (notes, github, dots, files) {
   const person = {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
-    mainEntity: { '@type': 'Person', name: site.name, url: site.url + '/', image: site.url + '/og-light.png', sameAs: [site.github, site.linkedin] },
+    mainEntity: { '@type': 'Person', name: site.name, url: site.url + '/', image: site.url + '/og-card.png', sameAs: [site.github, site.linkedin] },
   }
   return {
     path: '/',
@@ -162,23 +401,82 @@ function homePage (notes, portrait) {
     description: 'Blog and projects by William F.: a renovation cost estimator, a token speedometer, a survey agent, a whale migration game and forecasting studies.',
     // "<" is escaped so nothing in the data can close the script element early.
     head: '<script type="application/ld+json">\n' + JSON.stringify(person, null, 2).replace(/</g, '\\u003c') + '\n</script>\n',
-    body: `<section class="intro">
-  <div>
+    body: `<div class="bento">
+  <div class="tile hello s8" data-in>
     <h1>${esc(site.hello)}</h1>
-    <p class="now"><b>Now:</b> ${esc(site.now)}</p>
   </div>
-  <figure class="portrait" role="img" aria-label="Portrait of William F. drawn in text characters">
-${portrait}  </figure>
-</section>
+  <figure class="tile ink face s4" data-in data-dots="${dots.join(' ')}" role="img" aria-label="Portrait of William F. drawn in dots">
+    <img src="${files.portrait}" width="${dots[0].length * 10}" height="${dots.length * 10}" alt="">
+  </figure>
+</div>
 
-<section class="section" aria-labelledby="blog-heading">
-  <h2 id="blog-heading">Blog</h2>
-  ${noteList(notes.slice(0, 5), 'Nothing posted yet.')}
-  ${notes.length > 5 ? '<p class="more"><a href="/notes/">All ' + notes.length + ' posts</a></p>' : ''}
-</section>
-
-${projectGroups()}`,
+${homeSections(notes, github)}`,
   }
+}
+
+// Where the song tile leads: the piece's own link if one is typed in
+// content/site.mjs, otherwise a YouTube Music search for it. site.js builds the
+// same search address for a live song.
+const songLink = song => song.url || 'https://music.youtube.com/search?q=' + encodeURIComponent(song.title + ' ' + song.artist)
+
+// The tiles that site.home can list, each with the room it would like on a
+// wide screen and on a middle-sized one (see pack), and its HTML once its
+// width is known.
+const homeTiles = (notes, github) => ({
+  github: {
+    wide: 5,
+    mid: 6,
+    html: spans => `<section class="tile ink pulse ${spans}" aria-labelledby="github-heading" data-in>
+  <div class="head"><h2 class="label" id="github-heading">GitHub activity</h2><p class="quiet"><a href="${site.github}">@${esc(site.github.split('/').pop())}</a></p></div>
+  ${calendar(github)}
+  <div class="head">
+    <p class="quiet"><b>${github.total}</b> contributions in the last 16 weeks</p>
+    <p class="legend quiet" aria-hidden="true">Less<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>More</p>
+  </div>
+</section>`,
+  },
+  listening: {
+    wide: 3,
+    mid: 2,
+    html: spans => `<section class="tile mark tune ${spans}" aria-labelledby="tune-heading" data-in>
+  <h2 class="label" id="tune-heading">On repeat</h2>
+  <div>
+    <p class="piece"><a href="${esc(songLink(site.listening))}">${esc(site.listening.title)}</a></p>
+    <p class="by">${esc(site.listening.artist)}</p>
+  </div>
+</section>`,
+  },
+  working: {
+    wide: 4,
+    mid: 4,
+    html: spans => `<section class="tile doing ${spans}" aria-labelledby="doing-heading" data-in>
+  <h2 class="label" id="doing-heading">Currently working on</h2>
+  <p class="task">${esc(site.now)}</p>
+</section>`,
+  },
+  blog: { wide: 12, mid: 6, html: spans => blogTile(notes, spans) },
+})
+
+// The home page under the greeting, in the order site.home gives: tiles that
+// follow one another share rows, and a project group is a block of its own.
+function homeSections (notes, github) {
+  const tiles = homeTiles(notes, github)
+  const blocks = []
+  let run = []
+  const closeRun = () => {
+    if (!run.length) return
+    const wide = pack(run.map(tile => tile.wide))
+    const mid = pack(run.map(tile => tile.mid), 6)
+    blocks.push('<div class="bento">\n' + run.map((tile, index) => tile.html('s' + wide[index] + ' m' + mid[index])).join('\n') + '\n</div>')
+    run = []
+  }
+  for (const key of site.home) {
+    const group = groups.find(([name]) => name === key)
+    if (tiles[key]) run.push(tiles[key])
+    else if (group) { closeRun(); blocks.push(projectGroup(group)) } else throw new Error('site.home lists "' + key + '", which is neither a tile nor a project group')
+  }
+  closeRun()
+  return blocks.join('\n\n')
 }
 
 function projectsPage () {
@@ -188,15 +486,15 @@ function projectsPage () {
     title: 'Projects | William F.',
     description: 'Personal projects and hackathon projects by William F.',
     body: `<header class="page-head">
-  <h1>Projects</h1>
+  <h1 class="caps" data-in>Projects</h1>
 </header>
 
 ${projectGroups()}
 
 <section class="section" aria-labelledby="smaller-heading">
-  <h2 id="smaller-heading">Smaller things</h2>
+  <h2 id="smaller-heading" data-in>Smaller things</h2>
   <ul class="smaller">
-${smaller.map(item => `    <li><a href="${item.url}">${esc(item.name)}</a><p>${esc(item.text)}</p></li>`).join('\n')}
+${smaller.map(item => `    <li class="tile" data-in><a href="${item.url}">${esc(item.name)}</a><p>${esc(item.text)}</p></li>`).join('\n')}
   </ul>
 </section>`,
   }
@@ -217,17 +515,17 @@ function projectPage (project, index) {
     description: project.what,
     body: `<article>
   <header class="page-head">
-    <p class="crumb"><a href="/projects/">Projects</a></p>
-    <h1>${esc(project.question)}</h1>
-    <p class="lede"><b>${esc(project.name)}.</b> ${esc(project.what)}</p>
-    <p class="meta">${meta(project)}</p>
+    <p class="crumb" data-in><a href="/projects/">Projects</a></p>
+    <h1 data-in>${esc(project.question)}</h1>
+    <p class="lede" data-in><b>${esc(project.name)}.</b> ${esc(project.what)}</p>
+    <p class="quiet" data-in>${meta(project)}</p>
   </header>
   <div class="body">
-    <figure${project.figure.bare ? ' class="bare"' : ''}>
+    <figure${project.figure.bare ? ' class="bare"' : ''} data-in>
       ${image(project.figure, '(min-width: 52rem) 42rem, 92vw', false)}
       <figcaption>${esc(project.figure.caption)}</figcaption>
     </figure>
-    <div class="sheet">
+    <div class="tile sheet" data-in>
     <dl>
 ${rows}
     </dl>${links}
@@ -235,44 +533,147 @@ ${rows}
   </div>
 </article>
 
-<nav class="pager" aria-label="More projects">
+<nav class="pager" aria-label="More projects" data-in>
   ${previous ? `<a rel="prev" href="/projects/${previous.slug}/"><span>Previous</span>${esc(previous.name)}</a>` : '<span></span>'}
   ${next ? `<a rel="next" href="/projects/${next.slug}/"><span>Next</span>${esc(next.name)}</a>` : '<span></span>'}
 </nav>`,
   }
 }
 
-function notesPage (notes) {
+// The row of tags over a list of posts: "All", then every tag with its count.
+const tagFilter = (notes, current) => {
+  const tags = tagsOf(notes)
+  if (!tags.length) return ''
+  return `<ul class="tags filter" aria-label="Posts by tag" data-in><li><a href="/notes/"${current ? '' : ' aria-current="page"'}>All <span>${notes.length}</span></a></li>` +
+    tags.map(tag => `<li><a href="/notes/tags/${tag.slug}/"${tag.slug === current ? ' aria-current="page"' : ''}>${esc(tag.name)} <span>${tag.notes.length}</span></a></li>`).join('') + '</ul>\n\n'
+}
+
+function notesPage (notes, files) {
   return {
     path: '/notes/',
     section: 'notes',
     title: 'Blog | William F.',
     description: 'Blog posts by William F.',
+    tail: blogScript(files),
     body: `<header class="page-head">
-  <h1>Blog</h1>
+  <h1 class="caps" data-in>Blog</h1>
 </header>
 
-${noteList(notes, 'Nothing posted yet.')}`,
+${tagFilter(notes)}${noteList(notes, 'Nothing posted yet.')}`,
   }
 }
 
-function notePage (note) {
+// One tag's posts. The address is /notes/tags/<the tag in address form>/.
+function tagPage (tag, notes, files) {
+  return {
+    path: '/notes/tags/' + tag.slug + '/',
+    section: 'notes',
+    title: tag.name + ' | Blog | William F.',
+    description: 'Blog posts by William F. tagged ' + tag.name + '.',
+    tail: blogScript(files),
+    body: `<header class="page-head">
+  <p class="crumb" data-in><a href="/notes/">Blog</a></p>
+  <h1 class="caps" data-in>${esc(tag.name)}</h1>
+</header>
+
+${tagFilter(notes, tag.slug)}${noteList(tag.notes, 'Nothing posted yet.')}`,
+  }
+}
+
+// blog.js is the part of the blog that talks to the server: likes, views,
+// comments, copy and share. Only the blog's pages load it.
+const blogScript = files => `<script src="${files.blog}" type="module"></script>\n`
+
+// Where each share link sends a post. Copy and the phone's own share sheet are
+// buttons that blog.js brings to life; these three are plain links.
+const shareLinks = (address, title) => [
+  ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(address)],
+  ['X', 'https://x.com/intent/post?text=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(address)],
+  ['Threads', 'https://www.threads.com/intent/post?text=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(address)],
+]
+
+function notePage (note, index, notes, files) {
+  const address = site.url + '/notes/' + note.slug + '/'
+  const newer = notes[index - 1]
+  const older = notes[index + 1]
   return {
     path: '/notes/' + note.slug + '/',
     section: 'notes',
     title: note.title + ' | William F.',
     description: note.summary || note.title,
+    tail: blogScript(files),
     body: `<article class="note">
   <header class="page-head">
-    <p class="crumb"><a href="/notes/">Blog</a></p>
-    <h1>${esc(note.title)}</h1>
-    <p class="meta">${dates(note)}</p>
+    <p class="crumb" data-in><a href="/notes/">Blog</a></p>
+    <h1 data-in>${esc(note.title)}</h1>
+    <p class="quiet" data-in>${dates(note)}</p>
+    <p class="quiet" data-in>${note.minutes} min read<span data-views></span></p>${note.tags.length ? '\n    <div data-in>' + tagLinks(note.tags) + '</div>' : ''}
   </header>
-  <div class="prose">
+  <div class="prose" data-in>
 ${note.body}
   </div>
-</article>`,
+  <div class="acts" data-in>
+    <button class="like" type="button" aria-pressed="false" aria-label="Like this post" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5 4.3 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.7.7.7-.7a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/></svg><span>0</span></button>
+    <ul class="share" aria-label="Share this post">
+      <li><button type="button" data-share="copy" hidden>Copy link</button></li>
+      <li><button type="button" data-share="sheet" hidden>Share</button></li>
+      ${shareLinks(address, note.title).map(([label, href]) => `<li><a href="${esc(href)}" target="_blank" rel="noopener">${label}</a></li>`).join('\n      ')}
+    </ul>
+  </div>
+</article>
+${newer || older
+  ? `
+<nav class="pager" aria-label="More posts" data-in>
+  ${newer ? `<a rel="prev" href="/notes/${newer.slug}/"><span>Newer</span>${esc(newer.title)}</a>` : '<span></span>'}
+  ${older ? `<a rel="next" href="/notes/${older.slug}/"><span>Older</span>${esc(older.title)}</a>` : '<span></span>'}
+</nav>
+`
+  : ''}
+<section class="talk" id="comments" aria-labelledby="talk-heading" data-post="${note.slug}">
+  <h2 id="talk-heading">Comments</h2>
+  <p class="quiet" data-none>No comments yet.</p>
+  <ol class="said"></ol>
+  <form class="say" hidden>
+    <p class="quiet" data-replying hidden>Replying to <b></b>. <button type="button" data-cancel>Cancel</button></p>
+    <label>Name<input name="name" maxlength="40" required autocomplete="name"></label>
+    <label class="trap" aria-hidden="true">Topic<input name="topic" tabindex="-1" autocomplete="off"></label>
+    <label>Comment<textarea name="body" maxlength="2000" rows="4" required data-lenis-prevent></textarea></label>
+    <div class="send"><button type="submit">Send</button><p class="quiet" role="status"></p></div>
+    <p class="quiet">Comments are read by me first and show up here once approved. Plain text only.</p>
+  </form>
+  <noscript><p class="quiet">Comments, likes and view counts need JavaScript.</p></noscript>
+</section>`,
   }
+}
+
+// The blog as a feed (Atom), for feed readers: every post in full. Addresses
+// inside a post that start with "/" are made whole, since a reader shows the
+// post away from this site. The feed's date is the newest post's, so building
+// twice gives the same file.
+function feed (notes) {
+  const stamp = date => date + 'T00:00:00Z'
+  const whole = html => html.replace(/(\s(?:src|href)=")\//g, '$1' + site.url + '/')
+  const entries = notes.map(note => `  <entry>
+    <title>${esc(note.title)}</title>
+    <link href="${site.url}/notes/${note.slug}/"/>
+    <id>${site.url}/notes/${note.slug}/</id>
+    <published>${stamp(note.date)}</published>
+    <updated>${stamp(note.edited || note.date)}</updated>${note.summary ? '\n    <summary>' + esc(note.summary) + '</summary>' : ''}${note.tags.map(tag => '\n    <category term="' + esc(tag) + '"/>').join('')}
+    <content type="html">${esc(whole(note.body))}</content>
+  </entry>`)
+  const newest = notes.map(note => note.edited || note.date).sort().pop() || '2026-01-01'
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>${esc(site.name)}</title>
+  <subtitle>Blog posts by ${esc(site.name)}</subtitle>
+  <link href="${site.url}/feed.xml" rel="self"/>
+  <link href="${site.url}/notes/"/>
+  <id>${site.url}/notes/</id>
+  <updated>${stamp(newest)}</updated>
+  <author><name>${esc(site.name)}</name></author>
+${entries.join('\n')}
+</feed>
+`
 }
 
 const notFoundPage = {
@@ -280,8 +681,8 @@ const notFoundPage = {
   title: 'Page not found | William F.',
   description: 'Nothing lives at this address.',
   body: `<div class="lost">
-  <h1>Where did that page go?</h1>
-  <p><a href="/">Go to the front page</a></p>
+  <h1 data-in>Where did that page go?</h1>
+  <p data-in><a href="/">Go to the front page</a></p>
 </div>`,
 }
 
@@ -289,29 +690,35 @@ const notFoundPage = {
 
 export function build ({ out = join(root, 'public'), notesDir = join(root, 'content', 'notes') } = {}) {
   const notes = readNotes(notesDir)
-  const portrait = readFileSync(join(root, 'content', site.darkGround ? 'portrait-on-dark.svg' : 'portrait-on-light.svg'), 'utf8')
-  // The stylesheet is cached for a year, so its address carries a fingerprint of its content.
   const css = readFileSync(join(root, 'public', 'styles.css'), 'utf8')
-  const styles = createHash('sha256').update(css).digest('hex').slice(0, 8)
   // The browser's toolbar colour follows the page's ground colour.
   const ground = css.match(/--paper:\s*(#[0-9a-f]{6})/i)[1]
+  const github = activity(JSON.parse(readFileSync(join(root, 'content', 'github.json'), 'utf8')).days)
+  const dots = portraitDots(readFileSync(join(root, 'content', 'portrait-on-dark.svg'), 'utf8'))
 
-  const pages = [
-    homePage(notes, portrait),
-    projectsPage(),
-    ...projects.map(projectPage),
-    notesPage(notes),
-    ...notes.map(notePage),
-    notFoundPage,
-  ]
   const written = []
   const write = (file, text) => {
     mkdirSync(dirname(join(out, file)), { recursive: true })
     writeFileSync(join(out, file), text)
     written.push(file)
   }
+  // The still portrait is drawn in the ground colour, for the dark tiles it sits on.
+  const portrait = dotsSvg(dots, ground)
+  write('portrait.svg', portrait)
+  const files = { styles: stamped('styles.css'), first: stamped('first.js'), site: stamped('site.js'), blog: stamped('blog.js'), portrait: '/portrait.svg?v=' + fingerprint(portrait) }
+  write('feed.xml', feed(notes))
+
+  const pages = [
+    homePage(notes, github, dots, files),
+    projectsPage(),
+    ...projects.map(projectPage),
+    notesPage(notes, files),
+    ...tagsOf(notes).map(tag => tagPage(tag, notes, files)),
+    ...notes.map((note, index) => notePage(note, index, notes, files)),
+    notFoundPage,
+  ]
   for (const page of pages) {
-    write(page.path === '/404' ? '404.html' : page.path.slice(1) + 'index.html', layout({ ...page, styles, ground }))
+    write(page.path === '/404' ? '404.html' : page.path.slice(1) + 'index.html', layout({ ...page, ground, notes, github, files }))
   }
   const urls = pages.filter(page => page.path !== '/404').map(page => '  <url><loc>' + site.url + page.path + '</loc></url>')
   write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n')
@@ -319,6 +726,7 @@ export function build ({ out = join(root, 'public'), notesDir = join(root, 'cont
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await refreshGithub(join(root, 'content', 'github.json'))
   const written = build()
   console.log('built ' + written.length + ' files: ' + written.join(', '))
 }

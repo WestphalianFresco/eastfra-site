@@ -1,169 +1,412 @@
 /* eastfra.com
-   Three colours: a ground, an ink and a marking colour. The two quieter
-   tones are mixed from those, so changing the three values below recolours
-   the whole site. The marking colour is a highlighter: it sits behind
-   section headings and under links, and is never used for text itself.
-   DIN-style lettering throughout. */
+   Colours: a rice-white ground and Sanzo Wada's combination no. 139 (Deep
+   Indigo, Salvia Blue, Neutral Gray). The quieter tones are mixed from those,
+   so changing the four values below recolours the site. Two files have the
+   ink colour drawn into them and must be remade with it: the logos in
+   /logos (their hollow strokes) and the footer engraving in /img.
+   Type: wide black capitals for names of places (the greeting, section
+   names), an italic serif for the things people wrote or asked (project
+   questions, post titles), Inter for everything else. */
 
 @font-face {
-  font-family: "Sofia Sans";
-  src: url("/fonts/sofia-sans.woff2") format("woff2");
-  font-weight: 1 1000;
-  font-style: normal;
+  font-family: "Archivo";
+  src: url("/fonts/archivo-expanded-black.woff2") format("woff2");
+  font-weight: 900;
+  font-stretch: 125%;
   font-display: swap;
 }
 @font-face {
-  font-family: "Sofia Sans Extra Condensed";
-  src: url("/fonts/sofia-sans-extra-condensed.woff2") format("woff2");
-  font-weight: 1 1000;
-  font-style: normal;
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
   font-display: swap;
 }
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* How strongly a dark tile glows under the pointer. Registered so it can ease. */
+@property --glow { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 
 :root {
   color-scheme: light;
   --paper: #f5f0e3; /* rice white */
-  --ink: #12354e;   /* Dark Tyrian Blue, Wada no. 141 */
-  --mark: #afd472;  /* Yellow Green, Wada no. 141 */
-  --soft: color-mix(in oklab, var(--ink) 78%, var(--paper));
-  --rule: color-mix(in oklab, var(--ink) 22%, transparent);
-  --text: "Sofia Sans", "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
-  --display: "Sofia Sans Extra Condensed", "DIN Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --ink: #051230;   /* Deep Indigo, Wada no. 139 */
+  --mark: #97acc8;  /* Salvia Blue, Wada no. 139 */
+  --mist: #b6bfc1;  /* Neutral Gray, Wada no. 139 */
+  --tile: color-mix(in oklab, var(--ink) 7%, var(--paper));
+  --soft: color-mix(in oklab, var(--ink) 70%, var(--paper));
+  --rule: color-mix(in oklab, var(--ink) 18%, transparent);
+  --on-ink: color-mix(in oklab, var(--paper) 66%, var(--ink));      /* quiet text on a dark tile */
+  --on-ink-rule: color-mix(in oklab, var(--paper) 16%, var(--ink));
+  --well: color-mix(in oklab, var(--paper) 9%, var(--ink));         /* a dent in a dark tile */
+  --text: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --display: "Archivo", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --voice: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --mono: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
-  --gap: clamp(1.5rem, 4vw, 4rem);
+  --radius: 1.4rem;
+  --gutter: 0.75rem;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1); /* fast start, long soft landing */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 1.125rem/1.5 var(--text);
+  font: 400 1.0625rem/1.5 var(--text);
   -webkit-font-smoothing: antialiased;
 }
 ::selection { background: var(--ink); color: var(--paper); }
-img { display: block; max-width: 100%; height: auto; }
-a { color: inherit; text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
-a:hover { text-decoration-color: var(--mark); text-decoration-thickness: 0.14em; }
+img, svg, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+[hidden] { display: none !important; }
+p, h1, h2, h3, ul, dl, dd, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-p { margin: 0; }
-h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 800; letter-spacing: -0.005em; }
+.ink :focus-visible, .mast :focus-visible { outline-color: var(--mark); }
 
-.wrap { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+/* A link in running text: the underline draws itself in from the left. */
+.quiet a, .crumb a, .all a, .links a, .lost a, .prose a, .smaller a, .credit a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 0.08em no-repeat;
+  padding-bottom: 0.12em;
+  transition: background-size 0.5s var(--ease);
+}
+.quiet a:hover, .crumb a:hover, .all a:hover, .links a:hover, .lost a:hover, .prose a:hover, .smaller a:hover, .credit a:hover { background-size: 0 0.08em; background-position: 100% 100%; }
+
+/* The two display voices */
+.caps, .hello h1, .name h2, .foot-name, .section h2 {
+  font-family: var(--display); font-weight: 900; font-stretch: 125%;
+  text-transform: uppercase; letter-spacing: -0.035em;
+}
+.proj h3, .post h3, .page-head h1, .posts .title, .lost h1, .menu nav a, .prose h2, .prose h3 {
+  font-family: var(--voice); font-style: italic; font-weight: 400; letter-spacing: -0.01em;
+}
+.page-head h1.caps { font-family: var(--display); font-style: normal; font-weight: 900; letter-spacing: -0.035em; }
+
+.wrap { max-width: 84rem; margin-inline: auto; padding-inline: clamp(0.75rem, 2.5vw, 2rem); }
+.mast + main { padding-top: 4.6rem; } /* room for the bar, which floats over the page */
 .skip { position: absolute; left: -999rem; }
-.skip:focus { left: 1rem; top: 1rem; padding: 0.5rem 0.75rem; background: var(--ink); color: var(--paper); z-index: 1; }
+.skip:focus { left: 1rem; top: 1rem; padding: 0.5rem 0.75rem; background: var(--ink); color: var(--paper); z-index: 20; border-radius: 0.5rem; }
 
-/* Masthead */
-.mast { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; padding-block: 1.1rem; border-bottom: 1px solid var(--rule); font-weight: 600; }
-.mast a { text-decoration: none; }
-.mast a:hover, .mast a[aria-current] { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 0.14em; }
-.mast nav { display: flex; flex-wrap: wrap; gap: 0.25rem clamp(1rem, 3vw, 2rem); }
-
-/* Shared small text */
-.lede { font-size: clamp(1.3rem, 2.3vw, 1.75rem); line-height: 1.25; font-weight: 500; max-width: 44ch; text-wrap: balance; }
-.meta { font-size: 0.92rem; color: var(--soft); }
+.label { font: 600 0.875rem/1.5 var(--text); letter-spacing: 0; text-transform: none; }
+.quiet { font-size: 0.875rem; color: var(--soft); }
 .empty { color: var(--soft); }
+.ink .label, .ink .quiet, .ink dt { color: var(--on-ink); }
 
-/* Home: the greeting and the portrait */
-.intro { display: flex; justify-content: space-between; align-items: center; gap: var(--gap); padding-block: clamp(2rem, 5vw, 3.5rem); }
-.intro h1 { font-size: clamp(3.25rem, 9vw, 6.5rem); line-height: 0.9; }
-.now { margin-top: 1.1rem; max-width: 44ch; }
-.portrait { margin: 0; flex: 0 0 clamp(7rem, 18vw, 13rem); }
-/* Drawn as SVG text: every run of characters is placed by column and set to
-   its exact width, so the face keeps its proportions in whatever monospace
-   font the device has. */
-.portrait svg { display: block; width: 100%; height: auto; fill: var(--ink); font-family: var(--mono); user-select: none; }
+/* ---------- The bar that opens into the menu ---------- */
+.mast {
+  position: fixed; z-index: 10; top: 0.75rem; left: 50%; translate: -50% 0;
+  width: min(26rem, calc(100vw - 1.5rem));
+  border-radius: 1.75rem; overflow: hidden;
+  background: var(--ink); color: var(--paper);
+  box-shadow: 0 0 0 1px var(--on-ink-rule), 0 0.5rem 1.6rem color-mix(in oklab, var(--ink) 22%, transparent); /* an edge, for when it floats over a dark tile */
+  view-transition-name: mast;
+}
+.mast-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.45rem 0.5rem 0.45rem 1.2rem; font-weight: 600; }
+.mast-toggle { display: flex; align-items: center; gap: 0.6rem; padding: 0.42rem 0.95rem; border: 0; border-radius: 999px; background: var(--well); color: inherit; font: inherit; cursor: pointer; }
+.mast-toggle i { position: relative; width: 16px; height: 8px; }
+.mast-toggle i::before, .mast-toggle i::after { content: ""; position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: rotate 0.6s var(--ease), top 0.6s var(--ease); }
+.mast-toggle i::before { top: 0; } .mast-toggle i::after { top: 6px; }
+.mast-toggle[aria-expanded="true"] i::before { top: 3px; rotate: 45deg; }
+.mast-toggle[aria-expanded="true"] i::after { top: 3px; rotate: -45deg; }
+.menu { display: none; }
+.mast.open { width: min(46rem, calc(100vw - 1.5rem)); }
+.mast.open .menu { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.2rem; padding: 0.9rem 1.2rem 1.2rem; }
+.menu nav { display: grid; align-content: end; gap: 0.1rem; }
+.menu nav a { width: fit-content; font-size: clamp(2.1rem, 5vw, 3rem); line-height: 1.08; color: var(--on-ink); transition: color 0.4s var(--ease), translate 0.6s var(--ease); }
+.menu nav a:hover, .menu nav a:focus-visible, .menu nav a.on { color: var(--paper); translate: 0.4rem 0; }
+.panes { position: relative; aspect-ratio: 4 / 3; border-radius: 1rem; overflow: hidden; background: var(--well); }
+.pane { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
+.pane-0 img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.2rem; padding: 1rem; }
+.pane-2 { padding: 1.1rem; }
+.pane-2 .cal { width: 100%; margin: 0; padding: 0; }
+.pane-3 .dots { position: absolute; inset: 8% 0 0; width: 100%; height: 92%; object-fit: contain; object-position: bottom; }
+/* Without the script the button cannot open anything, so the links sit in the bar. */
+html:not(.js) .mast { display: flex; flex-wrap: wrap; align-items: center; width: min(40rem, calc(100vw - 1.5rem)); padding-right: 1.2rem; }
+html:not(.js) .mast-toggle, html:not(.js) .panes { display: none; }
+html:not(.js) .menu { display: block; margin-left: auto; }
+html:not(.js) .menu nav { display: flex; gap: 1.1rem; }
+html:not(.js) .menu nav a { font: 600 1rem/1.5 var(--text); letter-spacing: 0; color: var(--paper); }
 
-/* Blog posts: a screenshot, the title, the date */
-.posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
-.posts li { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 1.25rem; align-items: center; }
-.posts div > a { font: 800 clamp(1.6rem, 3vw, 2.25rem)/1 var(--display); text-decoration: none; text-wrap: balance; }
-.posts div > a:hover { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 0.06em; }
-.posts .shot img { object-position: top left; }
-.posts .meta { margin-top: 0.4rem; }
-.more { margin-top: 1.25rem; font-weight: 600; }
+/* ---------- Tiles ---------- */
+.bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+.bento + .bento, .page-head + .bento { margin-top: var(--gutter); }
+.cards { display: contents; }
+.tile { position: relative; overflow: hidden; display: flex; flex-direction: column; border-radius: var(--radius); padding: 1.4rem; background: var(--tile); }
+/* A dark tile carries a soft light that follows the pointer (site.js moves --mx and --my). */
+.tile.ink {
+  color: var(--paper);
+  background: radial-gradient(24rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--mark) var(--glow), transparent), transparent 72%), var(--ink);
+  transition: --glow 0.7s var(--ease);
+}
+.tile.ink:hover { --glow: 24%; }
+.tile.mark { background: var(--mark); }
+.s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s6 { grid-column: span 6; }
+.s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s9 { grid-column: span 9; } .s12 { grid-column: span 12; }
 
-/* A section with a heading */
-.section { border-top: 1px solid var(--rule); margin-top: clamp(2.25rem, 4vw, 3.5rem); padding-top: clamp(1.5rem, 3vw, 2.25rem); }
-.intro + .section { margin-top: 0; }
-.section h2 { width: fit-content; font-size: clamp(2.25rem, 4vw, 3.25rem); line-height: 1; margin-bottom: 1.25rem; padding-inline: 0.12em; margin-left: -0.12em; background: linear-gradient(transparent 58%, var(--mark) 58%); }
+/* The greeting */
+.hello { min-height: clamp(17rem, 33vw, 27rem); justify-content: flex-end; }
+.hello h1 { font-size: clamp(2.5rem, 8.4vw, 8.2rem); line-height: 0.98; text-wrap: balance; } /* tall enough that a comma's tail clears the capitals on the next line */
 
-/* Project cards: the logo, the question, one small line, the stack */
-.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 2rem clamp(1rem, 2.5vw, 2rem); }
-.shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--rule); background: color-mix(in oklab, var(--ink) 6%, var(--paper)); }
-.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-/* The logo files have this ground colour drawn into them: change both together. */
-.shot.logo { background: #12354e; }
-.shot.logo img { object-fit: contain; object-position: center; }
-.card h3 { margin-top: 0.8rem; font-size: clamp(1.6rem, 2.4vw, 2rem); line-height: 1; text-wrap: balance; }
-.card h3 a { text-decoration: none; }
-.card h3 a:hover { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 0.06em; }
-.card .meta { margin-top: 0.4rem; }
-.card .meta b { color: var(--ink); }
-.stack { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.stack li { padding: 0.1em 0.45em; background: var(--mark); font-size: 0.85rem; font-weight: 600; line-height: 1.45; }
-.sheet .stack { margin-top: 0.1em; }
+/* The portrait */
+.face { padding: 0; align-items: center; justify-content: flex-end; min-height: 17rem; }
+.face img { width: 84%; margin-top: 8%; }
+.face canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.face.live img { visibility: hidden; }
 
-/* The top of every page except the home page */
-.page-head { padding-block: clamp(2rem, 5vw, 4rem) clamp(1.75rem, 4vw, 3rem); }
+/* GitHub activity: the contribution calendar, laid out the way GitHub lays it out.
+   It is one grid filled column by column, eight cells to a column: the weekday
+   names first, then for every week its month's name (or nothing) and seven days.
+   Each day wears the shade GitHub itself gives it, from l0 (nothing) to l4. */
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem 1rem; }
+.head > * { white-space: nowrap; }
+.pulse b { font-weight: 600; color: var(--paper); }
+.cal { display: grid; grid-auto-flow: column; grid-template-rows: auto repeat(7, auto); grid-template-columns: max-content; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin-block: auto; padding-block: 1.1rem; font-size: 0.72rem; line-height: 1; color: var(--on-ink); }
+.pulse .cal { gap: 5px; grid-auto-columns: minmax(0, 1.5rem); } /* squares stop growing at 1.5rem however wide the tile */
+.cal span { white-space: nowrap; } /* a month's name runs on over the weeks after it */
+.cal span:nth-child(-n + 8) { align-self: center; padding-right: 0.3rem; line-height: 0; } /* the weekday names: no height, so the rows stay as tall as the squares */
+.cal i, .legend i { aspect-ratio: 1; border-radius: 22%; }
+.l0 { background: color-mix(in oklab, var(--paper) 13%, var(--ink)); }
+.l1 { background: color-mix(in oklab, var(--mark) 40%, var(--ink)); }
+.l2 { background: color-mix(in oklab, var(--mark) 62%, var(--ink)); }
+.l3 { background: color-mix(in oklab, var(--mark) 84%, var(--ink)); }
+.l4 { background: color-mix(in oklab, var(--paper) 35%, var(--mark)); }
+.legend { display: flex; align-items: center; gap: 3px; }
+.legend i { width: 0.7rem; }
+.legend i:first-of-type { margin-left: 0.35rem; }
+.legend i:last-of-type { margin-right: 0.35rem; }
+
+/* The newest post: its picture beside its title */
+.shot { display: block; overflow: hidden; border-radius: 0.8rem; background: #fff; }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: scale 1.2s var(--ease); }
+a.shot:hover img, .post:has(.title:hover) .shot img, .posts > li:has(.title:hover) .shot img { scale: 1.05; }
+/* The tile runs the full width: the newest post on the left, earlier ones listed on the right. */
+.post { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 2.5rem; align-content: start; }
+.post > .label { grid-column: 1 / -1; }
+.post:not(:has(.older)) .latest { grid-column: 1 / -1; }
+.latest { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.4rem; align-items: center; margin-top: 1rem; }
+.post .shot { aspect-ratio: 4 / 3; }
+.post h3 { font-size: clamp(1.8rem, 3.2vw, 3rem); line-height: 1; text-wrap: balance; }
+.post h3 + .quiet { margin-top: 0.6rem; }
+.older { grid-column: 2; grid-row: 2; align-self: center; margin-top: 1rem; border-top: 1px solid var(--rule); }
+.older li { padding-block: 0.55rem; border-bottom: 1px solid var(--rule); font-weight: 600; }
+.all { grid-column: 2; padding-top: 0.9rem; font-weight: 600; }
+
+/* What is playing: its label on top, the piece at the foot. The words are the
+   typed piece until site.js hears a live one from /listening.json. */
+.tune { container-type: inline-size; justify-content: space-between; gap: 2rem; }
+.tune .label { display: flex; align-items: center; gap: 0.5rem; }
+.piece { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font: italic 400 clamp(1.5rem, 11cqi, 2.1rem)/1.02 var(--voice); letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.by { margin-top: 0.6rem; font-size: 0.875rem; font-weight: 500; }
+/* The whole tile is the link to the piece; its title is underlined while the pointer is over the tile. */
+.piece a::after { content: ""; position: absolute; inset: 0; }
+.piece a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 0.06em no-repeat; transition: background-size 0.5s var(--ease); }
+.tune:hover .piece a, .piece a:focus-visible { background-size: 100% 0.06em; }
+/* three bars that rise and fall while a song is playing */
+.tune.playing .label::before {
+  content: ""; width: 0.85rem; height: 0.8rem;
+  background: linear-gradient(var(--ink) 0 0) 0 100% / 0.19rem 55% no-repeat, linear-gradient(var(--ink) 0 0) 50% 100% / 0.19rem 100% no-repeat, linear-gradient(var(--ink) 0 0) 100% 100% / 0.19rem 40% no-repeat;
+  animation: bars 0.8s ease-in-out infinite alternate;
+}
+@keyframes bars { to { background-size: 0.19rem 100%, 0.19rem 35%, 0.19rem 85%; } }
+
+/* What I am working on: a breathing dot beside the label, the words at the foot. */
+.doing { justify-content: space-between; gap: 2rem; }
+.doing .label { display: flex; align-items: center; gap: 0.6rem; }
+.doing .label::before { content: ""; flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--ink); animation: breathe 1.8s ease-in-out infinite alternate; }
+@keyframes breathe { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--ink) 30%, transparent); } to { box-shadow: 0 0 0 0.45rem color-mix(in oklab, var(--ink) 0%, transparent); } }
+.task { font: italic 400 clamp(1.4rem, 1.9vw, 1.9rem)/1.08 var(--voice); letter-spacing: -0.01em; text-wrap: balance; }
+
+/* A group's name, then its projects.
+   Every project tile has the same four bands: logo, question, name with date,
+   tools. A tile does not size those bands itself. It takes four rows of the
+   grid it sits in (subgrid), so tiles side by side share them: across a row
+   every question starts on the same line, and so does each band under it,
+   however long the texts are and however many projects are added. Nothing
+   here is set per tile or per project. */
+.group > .name, .proj { grid-row: span 4; }
+.name { container-type: inline-size; justify-content: space-between; }
+.name .quiet { font-weight: 600; color: color-mix(in oklab, var(--ink) 82%, var(--mark)); }
+.name h2 { font-size: clamp(1.2rem, 10cqi, 2.6rem); line-height: 0.94; }
+.proj { display: grid; grid-template-rows: subgrid; row-gap: 0; padding: 0 0 1.3rem; }
+.proj .logo { display: grid; place-items: center; min-height: 11rem; }
+.proj .logo img { width: min(46%, 11rem); transition: scale 1.1s var(--ease), rotate 1.1s var(--ease); }
+.proj:hover .logo img { scale: 1.09; rotate: -3deg; }
+.proj h3, .proj .row, .proj .stack { margin-inline: 1.4rem; }
+.proj h3 { font-size: clamp(1.6rem, 2.2vw, 2.15rem); line-height: 1; text-wrap: balance; }
+.proj h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole tile is the link */
+/* The name on the left and the date on the right; where both do not fit, the date takes the next line. */
+.proj .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: 0.7rem; font-size: 0.875rem; color: var(--on-ink); }
+.proj .row b { color: var(--paper); font-weight: 600; white-space: nowrap; }
+.stack { display: flex; flex-wrap: wrap; align-content: start; gap: 0.3rem; margin-top: 0.75rem; }
+.stack li { padding: 0.12rem 0.55rem; border-radius: 999px; background: color-mix(in oklab, var(--ink) 10%, transparent); font-size: 0.78rem; font-weight: 500; }
+.ink .stack li { background: var(--well); color: var(--on-ink); }
+
+/* ---------- The other pages ---------- */
+.page-head { padding-block: clamp(1.75rem, 4.5vw, 3.25rem) clamp(1.5rem, 3vw, 2.5rem); }
 .crumb { margin-bottom: 0.9rem; font-weight: 600; }
-.page-head h1 { font-size: clamp(3.1rem, 10vw, 8rem); line-height: 0.88; text-wrap: balance; }
-.page-head .lede { margin-top: 1.25rem; }
-.page-head .meta { margin-top: 0.6rem; }
+.page-head h1 { max-width: 16ch; font-size: clamp(2.9rem, 7.6vw, 6.6rem); line-height: 0.94; text-wrap: balance; view-transition-name: title; }
+.page-head h1.caps { max-width: none; font-size: clamp(2.8rem, 11vw, 10rem); line-height: 0.84; }
+.lede { margin-top: 1.25rem; max-width: 44ch; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.3; font-weight: 500; text-wrap: balance; }
+.page-head .quiet { margin-top: 0.6rem; }
+.page-head .quiet + .quiet, .posts .quiet + .quiet { margin-top: 0.15rem; }
 
 /* A project page: the figure beside its sheet */
-.body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap); align-items: start; }
-figure { margin: 0; }
-figure img { width: 100%; border: 1px solid var(--rule); }
+.body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gutter); align-items: start; }
+.body figure img { width: 100%; border-radius: var(--radius); border: 1px solid var(--rule); }
 figure.bare img { border: 0; }
-@media (min-width: 52.01rem) { .body > figure { position: sticky; top: 1.5rem; } }
-figcaption { margin-top: 0.6rem; font-size: 0.92rem; line-height: 1.4; color: var(--soft); max-width: 60ch; }
-.sheet dl { margin: 0; }
-.sheet dl > div { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 1rem; padding-block: 0.8rem; border-top: 1px solid var(--rule); }
+figcaption { margin-top: 0.6rem; padding-inline: 0.4rem; font-size: 0.875rem; line-height: 1.4; color: var(--soft); max-width: 60ch; }
+.sheet dl > div { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 1rem; padding-block: 0.85rem; border-top: 1px solid var(--rule); }
 .sheet dl > div:first-child { border-top: 0; padding-top: 0; }
-.sheet dt { color: var(--soft); font-size: 0.95rem; padding-top: 0.12em; }
-.sheet dd { margin: 0; }
+.sheet dt { color: var(--soft); font-size: 0.9rem; padding-top: 0.12em; }
 .sheet .catch dd { font-weight: 700; }
-.links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 0.4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-weight: 600; }
-
-/* Previous and next project */
-.pager { display: flex; justify-content: space-between; gap: 2rem; margin-top: clamp(3rem, 6vw, 5rem); padding-top: 1.5rem; border-top: 1px solid var(--rule); font-size: 1.25rem; font-weight: 700; }
-.pager a { text-decoration: none; }
-.pager a:hover { text-decoration: underline; text-decoration-color: var(--mark); }
-.pager span { display: block; font-size: 0.92rem; font-weight: 400; color: var(--soft); }
+.sheet .stack { margin-top: 0.1em; }
+.links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-weight: 600; }
+.pager { display: flex; justify-content: space-between; gap: 2rem; margin-top: clamp(2.5rem, 5vw, 4rem); font-size: 1.25rem; font-weight: 700; }
+.pager span { display: block; font-size: 0.875rem; font-weight: 400; color: var(--soft); }
 .pager a[rel="next"] { margin-left: auto; text-align: right; }
+.pager a { transition: translate 0.6s var(--ease); }
+.pager a[rel="next"]:hover { translate: 0.4rem 0; }
+.pager a[rel="prev"]:hover { translate: -0.4rem 0; }
 
 /* Smaller things on the projects page */
-.smaller { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gap); }
-.smaller li { border-top: 1px solid var(--rule); padding-block: 1rem; }
-.smaller a { font-weight: 700; font-size: 1.25rem; }
-.smaller p { margin-top: 0.3rem; color: var(--soft); max-width: 48ch; }
+.section { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.section h2 { margin-bottom: 1rem; font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1; }
+.smaller { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }
+.smaller a { width: fit-content; font-weight: 700; font-size: 1.25rem; }
+.smaller p { margin-top: 0.4rem; color: var(--soft); max-width: 48ch; }
+
+/* The list of posts */
+.posts { display: grid; gap: var(--gutter); }
+.posts > li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.4rem; align-items: center; padding: 1rem; border-radius: var(--radius); background: var(--tile); }
+.posts .shot { aspect-ratio: 16 / 10; }
+.posts .title { display: block; font-size: clamp(1.8rem, 3.4vw, 2.9rem); line-height: 1; text-wrap: balance; }
+.posts .quiet { margin-top: 0.6rem; }
 
 /* The text of a note */
-.prose { max-width: 40rem; font-size: 1.2rem; line-height: 1.6; }
+.prose { max-width: 40rem; font-size: 1.15rem; line-height: 1.65; }
 .prose > * + * { margin-top: 1.1em; }
-.prose h2 { margin-top: 1.8em; font-size: 2.25rem; line-height: 1; }
-.prose h3 { margin-top: 1.6em; font-size: 1.75rem; line-height: 1; }
+.prose h2 { margin-top: 1.7em; font-size: 2.4rem; line-height: 1.05; }
+.prose h3 { margin-top: 1.5em; font-size: 1.9rem; line-height: 1.05; }
+.prose ul { list-style: disc; padding-left: 1.2em; }
 .prose code { font-family: var(--mono); font-size: 0.9em; }
-.prose pre { overflow: auto; padding: 1rem; border: 1px solid var(--rule); font: 0.95rem/1.5 var(--mono); }
-.prose img { border: 1px solid var(--rule); }
+.prose pre { overflow: auto; padding: 1rem; border-radius: 0.8rem; background: var(--tile); font: 0.95rem/1.5 var(--mono); }
+.prose img { border-radius: 0.8rem; border: 1px solid var(--rule); }
 .prose blockquote { margin-inline: 0; padding-left: 1rem; border-left: 3px solid var(--mark); }
 
-/* Footer */
-.foot { margin-top: clamp(3rem, 7vw, 6rem); padding-block: 1.25rem 2.5rem; border-top: 1px solid var(--rule); font-weight: 600; }
-.foot a { text-decoration: none; }
+/* Tags: on a post, beside each post in a list, and as the row that filters a list. */
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.8rem; }
+.tags a { display: block; padding: 0.16rem 0.7rem; border-radius: 999px; background: color-mix(in oklab, var(--ink) 9%, transparent); font-size: 0.82rem; font-weight: 600; transition: background-color 0.4s var(--ease), color 0.4s var(--ease); }
+.tags a:hover, .tags a[aria-current] { background: var(--ink); color: var(--paper); }
+.tags.filter { margin: 0 0 var(--gutter); }
+.tags.filter a { padding: 0.35rem 0.95rem; font-size: 0.95rem; }
+.tags.filter span { font-weight: 500; opacity: 0.6; }
+
+/* Under a post: the like button, then where to share it. blog.js shows the
+   buttons that need it; the three share links work without it. */
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; max-width: 40rem; margin-top: 2.2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+.acts button, .acts a, .say button, .reply { border: 0; border-radius: 999px; padding: 0.4rem 0.95rem; background: color-mix(in oklab, var(--ink) 9%, transparent); color: inherit; font: 600 0.9rem/1.5 var(--text); cursor: pointer; transition: background-color 0.4s var(--ease), color 0.4s var(--ease), scale 0.4s var(--ease); }
+.acts button:hover, .acts a:hover, .reply:hover, .say [data-cancel]:hover { background: var(--ink); color: var(--paper); }
+.like { display: inline-flex; align-items: center; gap: 0.45rem; }
+.like svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; transition: scale 0.5s var(--ease); }
+.like[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.like[aria-pressed="true"] svg { fill: currentColor; scale: 1.15; }
+.like:active { scale: 0.94; }
+.share { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-left: auto; }
+
+/* Comments under a post. An answer hangs under its comment, one level deep. */
+.talk { max-width: 40rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+.talk h2 { margin-bottom: 1rem; font: italic 400 2.4rem/1.05 var(--voice); letter-spacing: -0.01em; }
+.said, .replies { display: grid; gap: var(--gutter); margin: 0; padding: 0; list-style: none; }
+.said > li { padding: 1.1rem 1.2rem; border-radius: var(--radius); background: var(--tile); }
+.replies { margin-top: 0.9rem; padding-left: 1rem; border-left: 3px solid var(--mark); }
+.who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
+.badge { padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--mark); font-size: 0.75rem; font-weight: 600; }
+.words { margin-top: 0.35rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reply { margin-top: 0.6rem; padding: 0.2rem 0.75rem; font-size: 0.82rem; }
+.say { display: grid; gap: 0.9rem; margin-top: 1.4rem; }
+.say label { display: grid; gap: 0.3rem; font-size: 0.875rem; font-weight: 600; }
+.say input, .say textarea { width: 100%; padding: 0.6rem 0.8rem; border: 1px solid var(--rule); border-radius: 0.8rem; background: color-mix(in oklab, var(--paper) 55%, white); color: var(--ink); font: 400 1.0625rem/1.5 var(--text); resize: vertical; }
+.say .trap { position: absolute; left: -999rem; } /* the field no person sees (src/blog.js) */
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.say [type="submit"] { padding: 0.5rem 1.3rem; background: var(--ink); color: var(--paper); }
+.say [type="submit"]:disabled { opacity: 0.5; }
+.say [data-cancel] { padding: 0.05rem 0.6rem; font-size: 0.82rem; }
+
+/* ---------- Footer: the engraving ---------- */
+footer.wrap { margin-top: var(--gutter); padding-bottom: clamp(0.75rem, 2.5vw, 2rem); }
+.foot { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--tile); }
+.foot-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; padding: 1.5rem 1.8rem 0; }
+.foot-name { font-size: 1.45rem; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0.25rem clamp(1rem, 2.5vw, 2.2rem); font-weight: 600; }
+.foot nav a { transition: translate 0.6s var(--ease); }
+.foot nav a:hover { translate: 0 -0.2rem; }
+/* The sky of the picture fades out, so it is pulled up under the links. */
+.plate { width: 100%; margin-top: -7%; }
+.credit { position: relative; padding: 0.4rem 1.8rem 1.2rem; font-size: 0.8rem; color: var(--soft); }
 
 /* Not-found page */
-.lost { min-height: 55vh; display: grid; align-content: center; gap: 1.5rem; padding-block: 3rem; container-type: inline-size; }
-.lost h1 { font-size: clamp(4rem, 19cqi, 13rem); line-height: 0.86; padding-bottom: 0.1em; }
-.lost p { font-size: 1.35rem; max-width: 34ch; }
+.lost { min-height: 60vh; display: grid; align-content: center; gap: 2.4rem; padding-block: 3rem; }
+.lost h1 { font-size: clamp(3.4rem, 12vw, 10rem); line-height: 0.9; }
+.lost p { font-size: 1.35rem; font-weight: 600; }
 
-@media (max-width: 52rem) {
+/* ---------- Motion ---------- */
+/* Going from one page of the site to another, the browser fades the old page up
+   and out and the new one in; first.js lets a title travel between the two. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.3s cubic-bezier(0.4, 0, 1, 1) both leave; }
+::view-transition-new(root) { animation: 0.75s var(--ease) both arrive; }
+@keyframes leave { to { opacity: 0; transform: translateY(-1.2rem) scale(0.985); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(2.2rem); } }
+::view-transition-group(title) { animation-duration: 0.75s; animation-timing-function: var(--ease); }
+
+/* On a fresh visit site.js brings the pieces in one after another, so they start
+   unseen. first.js sets .js; site.js sets .ready when it takes over. If site.js
+   never arrives, the pieces show themselves after four seconds. */
+.js:not(.arrived):not(.ready) [data-in] { opacity: 0; animation: appear 0.6s 4s forwards; }
+@keyframes appear { to { opacity: 1; } }
+
+/* What the smooth scrolling (Lenis) asks of the page */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 62rem) {
+  .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .s3 { grid-column: span 2; }
+  .s4 { grid-column: span 3; }
+  .s5, .s6, .s7, .s8, .s9, .s12 { grid-column: span 6; }
+  .hello { grid-column: span 4; }
+  .face { grid-column: span 2; }
+  .group > .name { grid-column: span 6; grid-row: auto; min-height: 9rem; }
+  .post { grid-template-columns: minmax(0, 1fr); }
+  .older, .all { grid-column: 1; grid-row: auto; }
+  .m2 { grid-column: span 2; } .m3 { grid-column: span 3; } .m4 { grid-column: span 4; } .m5 { grid-column: span 5; } .m6 { grid-column: span 6; }
   .body, .smaller { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 30rem) {
+@media (max-width: 40rem) {
+  .s3, .s4, .hello, .face, .m2, .m3, .m4, .m5 { grid-column: span 6; }
+  .share { margin-left: 0; }
+  .face { aspect-ratio: 1; }
+  /* One project per row here, so there is no neighbour to line up with: the logo sits left of the text. */
+  .proj { grid-row: auto; grid-template: auto auto auto / 34% minmax(0, 1fr); align-content: center; min-height: 9rem; padding-block: 1.2rem 1.1rem; }
+  .proj .logo { grid-area: 1 / 1 / span 3; min-height: 0; }
+  .proj .logo img { width: 66%; }
+  .proj h3, .proj .row, .proj .stack { grid-column: 2; margin-inline: 0 1.2rem; }
+  .latest { grid-template-columns: minmax(0, 1fr); }
+  .post .shot { aspect-ratio: 16 / 8.4; }
+  .pulse .cal { gap: 3px; }
+  .mast.open .menu { grid-template-columns: minmax(0, 1fr); }
+  .panes { display: none; }
+  .posts > li { grid-template-columns: minmax(0, 1fr); }
   .sheet dl > div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
-  .posts li { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: 0.9rem; }
+  .plate { margin-top: 0; }
 }

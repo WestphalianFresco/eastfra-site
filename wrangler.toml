@@ -1,17 +1,53 @@
 name = "eastfra-site"
+main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
 # The pages in public/ are generated from content/ before every deploy.
 [build]
 command = "node build.mjs"
 
-# Static files only: no Worker script runs, so requests do not count against
-# the Workers daily limit. Cloudflare itself sends http to https (SSL/TLS >
-# Edge Certificates > Always Use HTTPS) and www to the bare domain (Rules >
-# Redirect Rules).
+# The pages are static files: serving them runs no script and does not count
+# against the Workers daily limit. The one script, src/worker.js, runs only for
+# the addresses below: /listening.json (the song tile asks it once per visit to
+# the home page), /api/ (the blog's likes, views and comments: once per visit
+# to a post or a list of posts) and the honeypot's bait (what scanners ask every
+# site for). If the free 100,000 runs a day are ever used up, those addresses
+# answer 429: the song tile keeps its typed piece, the blog says comments are
+# not available, and the real pages are not affected. Cloudflare itself sends
+# http to https (SSL/TLS > Edge Certificates > Always Use HTTPS) and www to the
+# bare domain (Rules > Redirect Rules).
 [assets]
 directory = "./public"
 not_found_handling = "404-page"
+binding = "ASSETS"
+run_worker_first = [
+  "/listening.json",
+  "/api/*",
+  "/.env*", "/*/.env*", "/.git*", "/.aws*", "/.ssh*", "/.DS_Store",
+  "/wp-*", "/xmlrpc.php", "/phpmyadmin*", "/phpinfo*", "/admin*",
+  "/backup*", "/server-status", "/actuator*", "/vendor/phpunit*"
+]
+
+# Keeps what the honeypot writes with console.log (Workers Logs).
+[observability]
+enabled = true
+
+# Where the blog keeps its likes, views and comments: a Durable Object with its
+# own SQLite file (class Blog in src/blog.js). Approving and deleting comments
+# needs a key that is a secret and is never written here:
+# npx wrangler secret put BLOG_ADMIN_KEY
+[[durable_objects.bindings]]
+name = "BLOG"
+class_name = "Blog"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Blog"]
+
+# The Last.fm account whose plays the song tile shows (a public name). Its API
+# key is a secret and is never written here: npx wrangler secret put LASTFM_KEY
+[vars]
+LASTFM_USER = ""
 
 [[routes]]
 pattern = "eastfra.com"

@@ -7,46 +7,60 @@
 <meta name="description" content="Claude, an AI model, took a 2025 conjecture about entanglement swapping, showed it fails from four levels on, and proved that in Lean. What it found and what was checked.">
 <link rel="canonical" href="https://eastfra.com/notes/entanglement-swapping-conjecture/">
 <meta name="theme-color" content="#f5f0e3">
-<link rel="preload" href="/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=b2f4c2b0">
+<link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=0a462e17">
+<script src="/first.js?v=e39e3be4"></script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="William F.: blog" href="/feed.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="William F.">
 <meta property="og:url" content="https://eastfra.com/notes/entanglement-swapping-conjecture/">
 <meta property="og:title" content="A quantum conjecture that stops at three | William F.">
 <meta property="og:description" content="Claude, an AI model, took a 2025 conjecture about entanglement swapping, showed it fails from four levels on, and proved that in Lean. What it found and what was checked.">
-<meta property="og:image" content="https://eastfra.com/og-light.png">
+<meta property="og:image" content="https://eastfra.com/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="William F., in dark blue condensed lettering on rice white, beside a portrait drawn in text characters.">
+<meta property="og:image:alt" content="William F., in wide dark blue capitals on rice white, beside a portrait drawn in dots.">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 
-<header class="wrap">
-  <div class="mast">
-    <a href="/">William F.</a>
+<header class="mast" data-in>
+  <div class="mast-row">
+    <a class="mast-name" href="/">William F.</a>
+    <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu<i aria-hidden="true"></i></button>
+  </div>
+  <div class="menu" id="menu">
     <nav aria-label="Primary">
-      <a href="/notes/" aria-current="page">Blog</a>
-      <a href="/projects/">Projects</a>
-      <a href="https://github.com/WestphalianFresco">GitHub</a>
-      <a href="https://www.linkedin.com/">LinkedIn</a>
+        <a href="/notes/" data-pane="0" aria-current="page">Blog</a>
+        <a href="/projects/" data-pane="1">Projects</a>
+        <a href="https://github.com/WestphalianFresco" data-pane="2">GitHub</a>
+        <a href="https://www.linkedin.com/" data-pane="3">LinkedIn</a>
     </nav>
+    <div class="panes" aria-hidden="true">
+        <div class="pane pane-0"><img src="/img/fasal-pulse-1120.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="pane pane-1"><div class="logos"><img src="/logos/gainz.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/bid-estimator.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/llm-speedometer.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/daru-forecast.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/seasonal-chinese-menu.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/fasal-pulse.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/long-way-home.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/success-metrics.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div></div>
+        <div class="pane pane-2"><div class="cal" role="img" aria-label="476 contributions in the last 16 weeks, drawn as a calendar with one square per day"><span></span><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Aug</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><span>Sep</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l2"></i><i class="l1"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span>Oct</span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span>Nov</span><i class="l0"></i><i class="l1"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l4"></i><i class="l1"></i><i class="l0"></i><i></i><i></i><i></i></div></div>
+        <div class="pane pane-3"><img class="dots" src="/portrait.svg?v=4449dc07" alt="" loading="lazy" decoding="async"></div>
+    </div>
   </div>
 </header>
 
 <main class="wrap" id="main">
 <article class="note">
   <header class="page-head">
-    <p class="crumb"><a href="/notes/">Blog</a></p>
-    <h1>A quantum conjecture that stops at three</h1>
-    <p class="meta"><time datetime="2026-11-30">November 30, 2026</time> · Edited <time datetime="2026-12-01">December 1, 2026</time></p>
+    <p class="crumb" data-in><a href="/notes/">Blog</a></p>
+    <h1 data-in>A quantum conjecture that stops at three</h1>
+    <p class="quiet" data-in><time datetime="2026-11-30">November 30, 2026</time>. Edited <time datetime="2026-12-01">December 1, 2026</time></p>
+    <p class="quiet" data-in>3 min read<span data-views></span></p>
+    <div data-in><ul class="tags"><li><a href="/notes/tags/quantum-physics/">Quantum physics</a></li><li><a href="/notes/tags/lean/">Lean</a></li><li><a href="/notes/tags/ai/">AI</a></li></ul></div>
   </header>
-  <div class="prose">
+  <div class="prose" data-in>
 <p>This is not my proof. I asked Claude, an AI model, to find an open conjecture in theoretical physics and settle it with a proof a computer can check. This note is what came back and what was done to check it.</p>
 <img src="/img/notes/c7026608fa75.webp" width="1600" height="2090" alt="First page of the paper, Entanglement swapping of partially entangled qudits: the conjectured product bound holds only for d up to 3. By Claude (Anthropic AI model), corresponding author William F., dated November 30, 2026, marked research draft. The abstract is followed by the first section, The protocol and the conjecture.">
 
@@ -80,12 +94,61 @@ shift 3   a quarter          E = 0</pre>
 <p>Lean guarantees that the statements written in Lean are true. That those statements say what the paper says rests on Claude's reading of the paper, not on an expert's.</p>
 <p>It is also a small result: one conjecture from one paper, settled by a two-level example. The write-up and the Lean code are in a private repository for now.</p>
   </div>
+  <div class="acts" data-in>
+    <button class="like" type="button" aria-pressed="false" aria-label="Like this post" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5 4.3 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.7.7.7-.7a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/></svg><span>0</span></button>
+    <ul class="share" aria-label="Share this post">
+      <li><button type="button" data-share="copy" hidden>Copy link</button></li>
+      <li><button type="button" data-share="sheet" hidden>Share</button></li>
+      <li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Feastfra.com%2Fnotes%2Fentanglement-swapping-conjecture%2F" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://x.com/intent/post?text=A%20quantum%20conjecture%20that%20stops%20at%20three&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fentanglement-swapping-conjecture%2F" target="_blank" rel="noopener">X</a></li>
+      <li><a href="https://www.threads.com/intent/post?text=A%20quantum%20conjecture%20that%20stops%20at%20three&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fentanglement-swapping-conjecture%2F" target="_blank" rel="noopener">Threads</a></li>
+    </ul>
+  </div>
 </article>
+
+<nav class="pager" aria-label="More posts" data-in>
+  <a rel="prev" href="/notes/three-re-invent-announcements-i-needed-a-month-ago/"><span>Newer</span>Three re:Invent announcements I needed a month ago</a>
+  <span></span>
+</nav>
+
+<section class="talk" id="comments" aria-labelledby="talk-heading" data-post="entanglement-swapping-conjecture">
+  <h2 id="talk-heading">Comments</h2>
+  <p class="quiet" data-none>No comments yet.</p>
+  <ol class="said"></ol>
+  <form class="say" hidden>
+    <p class="quiet" data-replying hidden>Replying to <b></b>. <button type="button" data-cancel>Cancel</button></p>
+    <label>Name<input name="name" maxlength="40" required autocomplete="name"></label>
+    <label class="trap" aria-hidden="true">Topic<input name="topic" tabindex="-1" autocomplete="off"></label>
+    <label>Comment<textarea name="body" maxlength="2000" rows="4" required data-lenis-prevent></textarea></label>
+    <div class="send"><button type="submit">Send</button><p class="quiet" role="status"></p></div>
+    <p class="quiet">Comments are read by me first and show up here once approved. Plain text only.</p>
+  </form>
+  <noscript><p class="quiet">Comments, likes and view counts need JavaScript.</p></noscript>
+</section>
 </main>
 
 <footer class="wrap">
-  <p class="foot"><a href="/">William F.</a></p>
+  <div class="foot" data-in>
+    <div class="foot-top">
+      <a class="foot-name" href="/">William F.</a>
+      <nav aria-label="Footer">
+        <a href="/notes/">Blog</a>
+        <a href="/projects/">Projects</a>
+        <a href="https://github.com/WestphalianFresco">GitHub</a>
+        <a href="https://www.linkedin.com/">LinkedIn</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+    <img class="plate" src="/img/alpine-valley-1600.webp" srcset="/img/alpine-valley-1000.webp 1000w, /img/alpine-valley-1600.webp 1600w, /img/alpine-valley-2400.webp 2400w" sizes="(min-width: 84rem) 80rem, 96vw" width="2400" height="1677" loading="lazy" decoding="async" alt="An engraved alpine valley: a river between steep rocks, a walled town on a ridge, and travellers with pack mules on the road.">
+    <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
+  </div>
 </footer>
 
+<script src="/vendor/gsap-3.15.1.min.js" defer></script>
+<script src="/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+<script src="/vendor/SplitText-3.15.1.min.js" defer></script>
+<script src="/vendor/lenis-1.3.30.min.js" defer></script>
+<script src="/site.js?v=664b6a8d" type="module"></script>
+<script src="/blog.js?v=67ee9d16" type="module"></script>
 </body>
 </html>

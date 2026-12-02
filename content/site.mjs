@@ -4,13 +4,21 @@
 export const site = {
   url: 'https://eastfra.com',
   name: 'William F.',
-  hello: "Hi, I'm William.",
+  hello: 'I am William.',
   github: 'https://github.com/WestphalianFresco',
   linkedin: 'https://www.linkedin.com/',
   // Set to true if the ground colour in styles.css becomes a dark one.
   darkGround: false,
-  // The one line under the greeting. Edit it by hand.
-  now: 'Rebuilding this site and auditing llm-speedometer.',
+  // The home page under the greeting, top to bottom. The first four are tiles
+  // (tiles next to each other in this list share a row); the rest are the
+  // project groups below, by their key.
+  home: ['github', 'listening', 'working', 'blog', 'personal', 'hackathon'],
+  // The words on the "Currently working on" tile. Edit it by hand.
+  now: 'Rebuilding this site, auditing llm-speedometer and learning non-relational databases.',
+  // The piece on the song tile whenever there is no live answer from Last.fm
+  // (see src/worker.js). Edit it by hand. The tile links to a YouTube Music
+  // search for the piece; add url: 'https://…' here to send it somewhere else.
+  listening: { title: 'Piano Concerto No. 2 in C minor', artist: 'Sergei Rachmaninoff' },
 }
 
 // Project groups, in the order they appear: [key, heading].

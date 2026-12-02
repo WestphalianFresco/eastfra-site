@@ -7,115 +7,145 @@
 <meta name="description" content="Personal projects and hackathon projects by William F.">
 <link rel="canonical" href="https://eastfra.com/projects/">
 <meta name="theme-color" content="#f5f0e3">
-<link rel="preload" href="/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=b2f4c2b0">
+<link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=0a462e17">
+<script src="/first.js?v=e39e3be4"></script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="William F.: blog" href="/feed.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="William F.">
 <meta property="og:url" content="https://eastfra.com/projects/">
 <meta property="og:title" content="Projects | William F.">
 <meta property="og:description" content="Personal projects and hackathon projects by William F.">
-<meta property="og:image" content="https://eastfra.com/og-light.png">
+<meta property="og:image" content="https://eastfra.com/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="William F., in dark blue condensed lettering on rice white, beside a portrait drawn in text characters.">
+<meta property="og:image:alt" content="William F., in wide dark blue capitals on rice white, beside a portrait drawn in dots.">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 
-<header class="wrap">
-  <div class="mast">
-    <a href="/">William F.</a>
+<header class="mast" data-in>
+  <div class="mast-row">
+    <a class="mast-name" href="/">William F.</a>
+    <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu<i aria-hidden="true"></i></button>
+  </div>
+  <div class="menu" id="menu">
     <nav aria-label="Primary">
-      <a href="/notes/">Blog</a>
-      <a href="/projects/" aria-current="page">Projects</a>
-      <a href="https://github.com/WestphalianFresco">GitHub</a>
-      <a href="https://www.linkedin.com/">LinkedIn</a>
+        <a href="/notes/" data-pane="0">Blog</a>
+        <a href="/projects/" data-pane="1" aria-current="page">Projects</a>
+        <a href="https://github.com/WestphalianFresco" data-pane="2">GitHub</a>
+        <a href="https://www.linkedin.com/" data-pane="3">LinkedIn</a>
     </nav>
+    <div class="panes" aria-hidden="true">
+        <div class="pane pane-0"><img src="/img/fasal-pulse-1120.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="pane pane-1"><div class="logos"><img src="/logos/gainz.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/bid-estimator.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/llm-speedometer.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/daru-forecast.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/seasonal-chinese-menu.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/fasal-pulse.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/long-way-home.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/success-metrics.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div></div>
+        <div class="pane pane-2"><div class="cal" role="img" aria-label="476 contributions in the last 16 weeks, drawn as a calendar with one square per day"><span></span><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Aug</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><span>Sep</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l2"></i><i class="l1"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span>Oct</span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span>Nov</span><i class="l0"></i><i class="l1"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l4"></i><i class="l1"></i><i class="l0"></i><i></i><i></i><i></i></div></div>
+        <div class="pane pane-3"><img class="dots" src="/portrait.svg?v=4449dc07" alt="" loading="lazy" decoding="async"></div>
+    </div>
   </div>
 </header>
 
 <main class="wrap" id="main">
 <header class="page-head">
-  <h1>Projects</h1>
+  <h1 class="caps" data-in>Projects</h1>
 </header>
 
-<section class="section" aria-labelledby="personal-heading">
-  <h2 id="personal-heading">Personal projects</h2>
+<section class="bento group" aria-labelledby="personal-heading">
+  <div class="tile mark name s3" data-in><p class="quiet">5 projects</p><h2 id="personal-heading">Personal projects</h2></div>
   <ul class="cards">
-<li class="card">
-  <a class="shot logo" href="/projects/gainz/" tabindex="-1" aria-hidden="true"><img src="/logos/gainz.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
+<li class="tile ink proj s5" data-in>
+  <div class="logo"><img src="/logos/gainz.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
   <h3><a href="/projects/gainz/">Fitness plus nutrition, all in one</a></h3>
-  <p class="meta"><b>Gainz</b> · Team project, October 2026</p>
+  <p class="row"><b>Gainz</b><span>Team project, October 2026</span></p>
   <ul class="stack"><li>SwiftUI</li><li>Swift Charts</li><li>MapKit</li><li>Claude API</li></ul>
 </li>
-<li class="card">
-  <a class="shot logo" href="/projects/bid-estimator/" tabindex="-1" aria-hidden="true"><img src="/logos/bid-estimator.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
+<li class="tile ink proj s4" data-in>
+  <div class="logo"><img src="/logos/bid-estimator.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
   <h3><a href="/projects/bid-estimator/">Roughly what will this job cost?</a></h3>
-  <p class="meta"><b>bid-estimator</b> · Started August 2026</p>
+  <p class="row"><b>bid-estimator</b><span>Started August 2026</span></p>
   <ul class="stack"><li>Next.js</li><li>TypeScript</li><li>Claude API</li><li>Zod</li><li>Vitest</li></ul>
 </li>
-<li class="card">
-  <a class="shot logo" href="/projects/llm-speedometer/" tabindex="-1" aria-hidden="true"><img src="/logos/llm-speedometer.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
+<li class="tile ink proj s4" data-in>
+  <div class="logo"><img src="/logos/llm-speedometer.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
   <h3><a href="/projects/llm-speedometer/">How fast am I burning through tokens?</a></h3>
-  <p class="meta"><b>llm-speedometer</b> · Started August 2026</p>
+  <p class="row"><b>llm-speedometer</b><span>Started August 2026</span></p>
   <ul class="stack"><li>Tauri</li><li>Rust</li><li>JavaScript</li><li>Stream Deck SDK</li></ul>
 </li>
-<li class="card">
-  <a class="shot logo" href="/projects/daru-forecast/" tabindex="-1" aria-hidden="true"><img src="/logos/daru-forecast.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
+<li class="tile ink proj s4" data-in>
+  <div class="logo"><img src="/logos/daru-forecast.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
   <h3><a href="/projects/daru-forecast/">When is a restaurant quiet?</a></h3>
-  <p class="meta"><b>Daru Forecast</b> · Private repository, November 2026</p>
+  <p class="row"><b>Daru Forecast</b><span>Private repository, November 2026</span></p>
   <ul class="stack"><li>Python</li><li>PyTorch</li><li>LSTM</li></ul>
 </li>
-<li class="card">
-  <a class="shot logo" href="/projects/seasonal-chinese-menu/" tabindex="-1" aria-hidden="true"><img src="/logos/seasonal-chinese-menu.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
+<li class="tile ink proj s4" data-in>
+  <div class="logo"><img src="/logos/seasonal-chinese-menu.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
   <h3><a href="/projects/seasonal-chinese-menu/">What should I order this week?</a></h3>
-  <p class="meta"><b>Seasonal Chinese Menu</b> · Private repository, November 2026</p>
+  <p class="row"><b>Seasonal Chinese Menu</b><span>Private repository, November 2026</span></p>
   <ul class="stack"><li>Python</li><li>PyTorch</li><li>LSTM</li></ul>
 </li>
   </ul>
 </section>
 
-<section class="section" aria-labelledby="hackathon-heading">
-  <h2 id="hackathon-heading">Hackathons</h2>
+<section class="bento group" aria-labelledby="hackathon-heading">
+  <div class="tile mark name s3" data-in><p class="quiet">3 projects</p><h2 id="hackathon-heading">Hackathons</h2></div>
   <ul class="cards">
-<li class="card">
-  <a class="shot logo" href="/projects/fasal-pulse/" tabindex="-1" aria-hidden="true"><img src="/logos/fasal-pulse.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
+<li class="tile ink proj s3" data-in>
+  <div class="logo"><img src="/logos/fasal-pulse.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
   <h3><a href="/projects/fasal-pulse/">Is this worth interrupting a farmer for?</a></h3>
-  <p class="meta"><b>Fasal Pulse</b> · Team project, November 2026</p>
+  <p class="row"><b>Fasal Pulse</b><span>Team project, November 2026</span></p>
   <ul class="stack"><li>Python</li><li>FastAPI</li><li>Streamlit</li><li>Amazon Bedrock</li><li>Terraform</li></ul>
 </li>
-<li class="card">
-  <a class="shot logo" href="/projects/long-way-home/" tabindex="-1" aria-hidden="true"><img src="/logos/long-way-home.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
+<li class="tile ink proj s3" data-in>
+  <div class="logo"><img src="/logos/long-way-home.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
   <h3><a href="/projects/long-way-home/">Can a whale still make it home?</a></h3>
-  <p class="meta"><b>Long Way Home</b> · Technica, October 2026</p>
+  <p class="row"><b>Long Way Home</b><span>Technica, October 2026</span></p>
   <ul class="stack"><li>Godot 4</li><li>GDScript</li><li>GeoJSON</li></ul>
 </li>
-<li class="card">
-  <a class="shot logo" href="/projects/success-metrics/" tabindex="-1" aria-hidden="true"><img src="/logos/success-metrics.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></a>
+<li class="tile ink proj s3" data-in>
+  <div class="logo"><img src="/logos/success-metrics.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
   <h3><a href="/projects/success-metrics/">What makes a student successful?</a></h3>
-  <p class="meta"><b>Success Metrics</b> · hackUMBC, September 2026</p>
+  <p class="row"><b>Success Metrics</b><span>hackUMBC, September 2026</span></p>
   <ul class="stack"><li>Python</li><li>pandas</li><li>Streamlit</li><li>statsmodels</li><li>Vercel</li></ul>
 </li>
   </ul>
 </section>
 
 <section class="section" aria-labelledby="smaller-heading">
-  <h2 id="smaller-heading">Smaller things</h2>
+  <h2 id="smaller-heading" data-in>Smaller things</h2>
   <ul class="smaller">
-    <li><a href="https://github.com/WestphalianFresco/WestphalianFresco">Terminal profile card</a><p>A GitHub profile drawn as a terminal, redrawn every day.</p></li>
-    <li><a href="https://github.com/WestphalianFresco/openclaw-guide">OpenClaw guide</a><p>Running a self-hosted AI agent on AWS Lightsail, for non-coders.</p></li>
+    <li class="tile" data-in><a href="https://github.com/WestphalianFresco/WestphalianFresco">Terminal profile card</a><p>A GitHub profile drawn as a terminal, redrawn every day.</p></li>
+    <li class="tile" data-in><a href="https://github.com/WestphalianFresco/openclaw-guide">OpenClaw guide</a><p>Running a self-hosted AI agent on AWS Lightsail, for non-coders.</p></li>
   </ul>
 </section>
 </main>
 
 <footer class="wrap">
-  <p class="foot"><a href="/">William F.</a></p>
+  <div class="foot" data-in>
+    <div class="foot-top">
+      <a class="foot-name" href="/">William F.</a>
+      <nav aria-label="Footer">
+        <a href="/notes/">Blog</a>
+        <a href="/projects/">Projects</a>
+        <a href="https://github.com/WestphalianFresco">GitHub</a>
+        <a href="https://www.linkedin.com/">LinkedIn</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+    <img class="plate" src="/img/alpine-valley-1600.webp" srcset="/img/alpine-valley-1000.webp 1000w, /img/alpine-valley-1600.webp 1600w, /img/alpine-valley-2400.webp 2400w" sizes="(min-width: 84rem) 80rem, 96vw" width="2400" height="1677" loading="lazy" decoding="async" alt="An engraved alpine valley: a river between steep rocks, a walled town on a ridge, and travellers with pack mules on the road.">
+    <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
+  </div>
 </footer>
 
+<script src="/vendor/gsap-3.15.1.min.js" defer></script>
+<script src="/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+<script src="/vendor/SplitText-3.15.1.min.js" defer></script>
+<script src="/vendor/lenis-1.3.30.min.js" defer></script>
+<script src="/site.js?v=664b6a8d" type="module"></script>
 </body>
 </html>
