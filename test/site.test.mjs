@@ -10,7 +10,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { activity, build, pack, portraitDots, readCalendar, readNotes, spans } from '../build.mjs'
-import { save } from '../write.mjs'
+import { mergeSite, save, standInLogo } from '../write.mjs'
+import { readSite } from '../content/site.mjs'
 import trap, { heard } from '../src/worker.js'
 import { handle, setup } from '../src/blog.js'
 
@@ -120,6 +121,35 @@ for (let count = 1; count <= 9; count++) {
   assert.equal((3 + widths.reduce((sum, width) => sum + width, 0)) % 12, 0, count + ' tiles leave a gap')
 }
 
+// The master view: what it sends becomes the next content file. Order and group follow the
+// rows as dragged, empty optional lines drop out, the parts it does not edit stay, and
+// content that would break a page is refused with a sentence.
+const now = readSite()
+const sent = () => JSON.parse(JSON.stringify({ site: now.site, projects: now.projects }))
+const moved = sent()
+moved.site.home = ['blog', 'hackathon', 'github', 'personal', 'working', 'listening']
+moved.site.hello = '  Hello   again. '
+moved.site.listening = { title: 'Vocalise', artist: 'Sergei Rachmaninoff', url: '' }
+moved.projects.reverse()
+moved.projects[0].group = 'personal'
+moved.projects[0].rows.push(['My part', '   '])
+moved.projects[0].extra = 'not a field'
+const merged = mergeSite(now, moved)
+assert.deepEqual(merged.site.home, moved.site.home)
+assert.deepEqual([merged.site.hello, merged.site.url, merged.site.listening], ['Hello again.', now.site.url, { title: 'Vocalise', artist: 'Sergei Rachmaninoff' }])
+assert.deepEqual(merged.projects.map(project => project.slug), now.projects.map(project => project.slug).reverse())
+assert.equal(merged.projects[0].group, 'personal')
+assert.ok(!merged.projects[0].rows.some(row => row[0] === 'My part' && !row[1].trim()) && !('extra' in merged.projects[0]))
+assert.deepEqual(merged.smaller, now.smaller)
+const broken = change => { const next = sent(); change(next); return () => mergeSite(now, next) }
+assert.throws(broken(next => { next.projects[0].group = 'elsewhere' }), /group that does not exist/)
+assert.throws(broken(next => { next.projects[1].slug = next.projects[0].slug }), /share the address name/)
+assert.throws(broken(next => { next.projects[0].figure = null }), /needs a screenshot/)
+assert.throws(broken(next => { next.projects[0].links = [['Code', 'javascript:alert(1)']] }), /web address/)
+assert.throws(broken(next => { next.site.home.push('sidebar') }), /neither a tile nor a project group/)
+assert.throws(broken(next => { next.site.hello = '' }), /site.hello/)
+assert.ok(standInLogo('<b>eta').includes('>B</text>') && !standInLogo('<b>eta').includes('<b>'))
+
 // Home tiles fill whole rows in whatever order they are put: the usual three share
 // a row as they are, two of them stretch to fill it, and a full-width tile stands alone.
 assert.deepEqual(pack([5, 3, 4, 12]), [5, 3, 4, 12])
@@ -226,4 +256,4 @@ const [, { comments: left }] = await admin({ do: 'delete', id: waiting.id })
 assert.deepEqual(left.map(comment => comment.body).sort(), ['From elsewhere', 'Third'])
 assert.deepEqual(await counts(), { 'real-post': { views: 1, likes: 0, comments: 0 } })
 
-console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page, tags, share links and a feed entry; the editor saves what the build reads; home tiles fill their rows; the honeypot logs and answers; the song feed is read; comments wait for approval, likes and views are counted')
+console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page, tags, share links and a feed entry; the editor saves what the build reads; changes from the master view are checked; home tiles fill their rows; the honeypot logs and answers; the song feed is read; comments wait for approval, likes and views are counted')

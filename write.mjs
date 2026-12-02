@@ -2,7 +2,9 @@
 // Opens a writing page in the browser: a title, a text space, screenshots by
 // paste or drop, Save (local preview) and Publish (deploy, commit, push).
 // Its second page, /comments, is where comments left on the live site are
-// read, approved, answered and deleted.
+// read, approved, answered and deleted. Its third, /master, edits the rest of
+// the site: the home page's words and order, and the projects (edit, add,
+// drag into another order or group).
 // It only listens on this Mac, and every request that changes something must
 // carry the token that is printed into the page, so no other website open in
 // the browser can save or publish through it.
@@ -13,7 +15,7 @@ import { createServer } from 'node:http'
 import { dirname, extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, readNotes, slugOf } from './build.mjs'
-import { site } from './content/site.mjs'
+import { checkSite, readSite, siteFile } from './content/site.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const pub = join(root, 'public')
@@ -82,11 +84,11 @@ function saveImage (bytes) {
 
 // ponytail: runs the steps one after another and blocks the editor while it
 // does (about half a minute). Fine for one writer; make it async if that hurts.
-function publish (title) {
+function publish (message) {
   const steps = [
     ['npx', ['--yes', 'wrangler@4', 'deploy']],
     ['git', ['add', 'content', 'public']],
-    ['git', ['commit', '-m', 'Blog: ' + (title || 'update')]],
+    ['git', ['commit', '-m', message]],
     ['git', ['push']],
   ]
   let log = ''
@@ -141,6 +143,7 @@ const page = () => `<!doctype html>
     <button id="save" disabled>Save</button>
     <a id="view" target="_blank" hidden>Preview</a>
     <a href="/comments">Comments</a>
+    <a href="/master">Master</a>
     <button id="publish">Publish</button>
   </div>
   <input class="field" id="title" placeholder="Title" aria-label="Title">
@@ -332,6 +335,7 @@ function adminKey () {
 // Sends one request to the site: list, approve, delete or reply.
 async function moderate ({ do: what, id, body }) {
   if (!['list', 'approve', 'delete', 'reply'].includes(what)) throw new Error('Unknown request.')
+  const { site } = readSite()
   const address = (process.env.BLOG_SITE || site.url) + '/api/admin'
   const reply = await fetch(address, {
     method: 'POST',
@@ -368,7 +372,7 @@ const commentsPage = () => `<!doctype html>
   #log { min-height: 1.5em; color: var(--soft); }
 </style>
 <main class="wrap">
-  <div class="bar"><a href="/write">Write</a><span>Comments</span><span class="space"></span><button id="reload">Check again</button></div>
+  <div class="bar"><a href="/write">Write</a><span>Comments</span><a href="/master">Master</a><span class="space"></span><button id="reload">Check again</button></div>
   <h1>Comments</h1>
   <p id="log" aria-live="polite">Asking the site.</p>
   <h2 id="waiting-head">Waiting</h2>
@@ -378,7 +382,7 @@ const commentsPage = () => `<!doctype html>
 </main>
 <script>
 const token = '${token}'
-const site = ${JSON.stringify(site.url)}
+const site = ${JSON.stringify(readSite().site.url)}
 const $ = id => document.getElementById(id)
 const log = text => { $('log').textContent = text }
 const piece = (tag, text, name) => { const made = document.createElement(tag); if (text !== undefined) made.textContent = text; if (name) made.className = name; return made }
@@ -437,6 +441,389 @@ load()
 </html>
 `
 
+// ---------- the master view ----------
+
+// What the master view sent, made into the next content/site.json. Only the
+// parts the view edits are taken from it, field by field; the rest of the file
+// stays as it is. checkSite has the last word.
+export function mergeSite (current, incoming) {
+  const line = value => String(value ?? '').replace(/\s+/g, ' ').trim()
+  const pairs = list => (Array.isArray(list) ? list : []).map(pair => [line(pair && pair[0]), line(pair && pair[1])]).filter(pair => pair[0] && pair[1])
+  const from = (incoming && incoming.site) || {}
+  const song = from.listening || {}
+  const site = {
+    ...current.site,
+    hello: line(from.hello),
+    now: line(from.now),
+    listening: { title: line(song.title), artist: line(song.artist), ...(line(song.url) ? { url: line(song.url) } : {}) },
+    home: (Array.isArray(from.home) ? from.home : []).map(line),
+  }
+  const projects = (Array.isArray(incoming && incoming.projects) ? incoming.projects : []).map(project => {
+    const figure = project.figure || {}
+    return {
+      slug: line(project.slug),
+      name: line(project.name),
+      group: line(project.group),
+      question: line(project.question),
+      started: line(project.started),
+      ...(line(project.kind) ? { kind: line(project.kind) } : {}),
+      what: line(project.what),
+      figure: {
+        base: line(figure.base), widths: (Array.isArray(figure.widths) ? figure.widths : []).map(Number), width: Number(figure.width), height: Number(figure.height),
+        ...(figure.bare ? { bare: true } : {}), alt: line(figure.alt), caption: line(figure.caption),
+      },
+      rows: pairs(project.rows),
+      links: pairs(project.links),
+    }
+  })
+  return checkSite({ ...current, site, projects })
+}
+
+// A stand-in card picture for a new project, in the look of the drawn logos: a
+// silver ring around the project's first letter. Replace it in the master view
+// with a drawn one (an SVG file) when there is one.
+export const standInLogo = name => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>${((name.match(/[A-Za-z0-9]/) || ['?'])[0]).toUpperCase()}</title>
+<defs><linearGradient id="m" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512"><stop offset="0" stop-color="#ffffff"/><stop offset="0.16" stop-color="#c4cad1"/><stop offset="0.36" stop-color="#ffffff"/><stop offset="0.5" stop-color="#a3abb5"/><stop offset="0.66" stop-color="#ffffff"/><stop offset="0.84" stop-color="#cdd2d8"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+<circle cx="256" cy="256" r="176" fill="none" stroke="url(#m)" stroke-width="14"/>
+<text x="256" y="262" text-anchor="middle" dominant-baseline="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="200" fill="none" stroke="url(#m)" stroke-width="9" stroke-linejoin="round">${((name.match(/[A-Za-z0-9]/) || ['?'])[0]).toUpperCase()}</text>
+</svg>
+`
+
+// Saves the content and rebuilds the pages. If the new content cannot be
+// built, the file is put back as it was and the site rebuilt from that.
+function saveSite (incoming) {
+  const before = readFileSync(siteFile, 'utf8')
+  const next = mergeSite(JSON.parse(before), incoming)
+  for (const project of next.projects) {
+    for (const width of project.figure.widths) {
+      if (!existsSync(join(pub, 'img', project.figure.base + '-' + width + '.webp'))) throw new Error('The screenshot of "' + project.name + '" is not on this Mac. Add it again.')
+    }
+    const logo = join(pub, 'logos', project.slug + '.svg')
+    if (!existsSync(logo)) writeFileSync(logo, standInLogo(project.name))
+  }
+  writeFileSync(siteFile, JSON.stringify(next, null, 2) + '\n')
+  try { build() } catch (error) {
+    writeFileSync(siteFile, before)
+    build()
+    throw error
+  }
+  return forMaster()
+}
+
+// A project's screenshot arrives from the page as WebP, once per width, under
+// a new name each time (the live site keeps /img for a year).
+function saveFigure (bytes, base, width) {
+  if (!/^[a-z0-9-]{1,80}$/.test(base) || !(Number.isInteger(width) && width >= 100 && width <= 2400)) throw new Error('That picture has a broken name.')
+  const isWebp = bytes.length > 12 && bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP'
+  if (!isWebp) throw new Error('Pictures must arrive as WebP. Use Chrome for the master view.')
+  const file = join(pub, 'img', base + '-' + width + '.webp')
+  if (existsSync(file)) throw new Error('There is already a picture with that name.')
+  writeFileSync(file, bytes)
+}
+
+// A drawn logo for a project's card: an SVG file with nothing in it that runs.
+function saveLogo (bytes, slug) {
+  if (!/^[a-z0-9-]{1,60}$/.test(slug)) throw new Error('Unknown project.')
+  const text = bytes.toString('utf8')
+  if (!/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/.test(text)) throw new Error('The logo has to be an SVG file.')
+  if (/<script|<foreignObject|\son[a-z]+\s*=|javascript:/i.test(text)) throw new Error('That SVG carries script. Export it as a plain drawing.')
+  writeFileSync(join(pub, 'logos', slug + '.svg'), text)
+}
+
+const forMaster = () => { const { site, groups, projects } = readSite(); return { site, groups, projects } }
+
+const masterPage = () => `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master | eastfra.com</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding-block: 0.75rem; background: var(--paper); border-bottom: 1px solid var(--rule); font-weight: 600; }
+  .bar .space { flex: 1; }
+  button, input, select, textarea { font: inherit; color: inherit; background: none; border: 1px solid var(--rule); border-radius: 0; padding: 0.3rem 0.65rem; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled), #publish { background: var(--mark); }
+  button:disabled { opacity: 0.45; }
+  h1 { margin-block: 1.5rem 0.25rem; font: 900 clamp(2rem, 5vw, 3.5rem)/1 var(--display); }
+  h2 { margin-block: 2.2rem 0.75rem; font: 900 1.5rem/1 var(--display); text-transform: uppercase; }
+  h3 { margin-block: 1.2rem 0.5rem; font-size: 1rem; }
+  #log { min-height: 1.5em; white-space: pre-wrap; color: var(--soft); }
+  .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; align-items: start; padding-bottom: 4rem; }
+  label { display: grid; gap: 0.2rem; margin-top: 0.7rem; font-size: 0.85rem; font-weight: 600; }
+  label input, label select, label textarea { width: 100%; font-weight: 400; font-size: 1rem; background: color-mix(in oklab, var(--paper) 55%, white); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .check { display: flex; align-items: center; gap: 0.5rem; }
+  .check input { width: auto; }
+  .sort { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; min-height: 2.6rem; }
+  .sort li { display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0.7rem; border-radius: 0.7rem; background: var(--tile); cursor: grab; }
+  .sort li::before { content: "⋮⋮"; color: var(--soft); letter-spacing: -0.2em; }
+  .sort li.moving { opacity: 0.4; }
+  .sort li.on { outline: 3px solid var(--ink); }
+  .sort img { width: 2.2rem; height: 2.2rem; border-radius: 0.5rem; background: var(--ink); }
+  .sort small { display: block; color: var(--soft); }
+  #editor { position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow: auto; padding: 1.2rem 1.4rem 1.5rem; border-radius: 1.2rem; background: var(--tile); }
+  #editor h2 { margin-top: 0; }
+  .pics { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.75rem; align-items: center; margin-top: 0.9rem; }
+  .pics img { width: 100%; border-radius: 0.6rem; border: 1px solid var(--rule); }
+  .pics img.logo { background: var(--ink); border: 0; }
+  dialog { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); width: min(32rem, 90vw); }
+  dialog input { width: 100%; margin-block: 0.6rem 1rem; }
+  @media (max-width: 62rem) { .cols { grid-template-columns: minmax(0, 1fr); } #editor { position: static; } }
+</style>
+<main class="wrap">
+  <div class="bar"><a href="/write">Write</a><a href="/comments">Comments</a><span>Master</span><span class="space"></span><button id="save" disabled>Save</button><a href="/" target="_blank">Preview</a><button id="publish">Publish</button></div>
+  <h1>Master</h1>
+  <p id="log" aria-live="polite">Change anything, drag things into another order, then Save. Nothing is live until you press Publish.</p>
+  <div class="cols">
+    <div>
+      <h2>Home page</h2>
+      <label>Greeting<input id="hello"></label>
+      <label>Currently working on<input id="now"></label>
+      <div class="two"><label>On repeat: the piece<input id="song"></label><label>By<input id="artist"></label></div>
+      <label>On repeat: link (empty = a YouTube Music search for the piece)<input id="songurl" placeholder="https://"></label>
+      <h3>Order under the greeting (drag)</h3>
+      <ol class="sort" id="home" data-kind="home"></ol>
+      <h2>Projects</h2>
+      <p class="quiet">Drag a project up or down, or into the other group. Click one to edit it.</p>
+      <div id="groups"></div>
+      <p><button id="add" type="button">Add a project</button></p>
+    </div>
+    <form id="editor" hidden>
+      <h2 id="p-title"></h2>
+      <label>Name<input id="p-name"></label>
+      <label>The question on its card<input id="p-question"></label>
+      <label>What it is, in one sentence<input id="p-what"></label>
+      <div class="two"><label>Started<input id="p-started" type="month"></label><label>Kind (optional, replaces "Started")<input id="p-kind" placeholder="Team project"></label></div>
+      <label>You give it<input id="p-give"></label>
+      <label>You get<input id="p-get"></label>
+      <label>My part (optional)<input id="p-part"></label>
+      <label>Built with (commas between them)<input id="p-built"></label>
+      <label>Links, one per line: Label | https://address<textarea id="p-links" rows="2"></textarea></label>
+      <div class="pics"><img id="p-shot" alt=""><div><button id="p-shot-pick" type="button">Change the screenshot</button><input id="p-shot-file" type="file" accept="image/*" hidden></div></div>
+      <label>What the screenshot shows, for people who cannot see it<textarea id="p-alt" rows="2"></textarea></label>
+      <label>Caption under the screenshot<input id="p-caption"></label>
+      <label class="check"><input id="p-bare" type="checkbox">The screenshot has its own edge (no border around it)</label>
+      <div class="pics"><img class="logo" id="p-logo" alt=""><div><button id="p-logo-pick" type="button">Change the logo (SVG)</button><input id="p-logo-file" type="file" accept=".svg,image/svg+xml" hidden><p class="quiet">A new project gets a ring with its first letter until a logo is drawn.</p></div></div>
+    </form>
+  </div>
+</main>
+<dialog id="ask"><form method="dialog"><label><span id="ask-label"></span><input id="ask-input"></label><button value="ok">OK</button> <button value="">Cancel</button></form></dialog>
+<script>
+const token = '${token}'
+let data = ${JSON.stringify(forMaster()).replace(/</g, '\\u003c')}
+const TILES = { github: 'GitHub activity', listening: 'On repeat', working: 'Currently working on', blog: 'Blog' }
+const $ = id => document.getElementById(id)
+const log = text => { $('log').textContent = text }
+const piece = (tag, text, name) => { const made = document.createElement(tag); if (text !== undefined) made.textContent = text; if (name) made.className = name; return made }
+let current = null   // the project in the form
+let saved = ''       // what was last saved, to know whether Save has anything to do
+
+async function post (path, body) {
+  const response = await fetch(path, { method: 'POST', headers: { 'x-token': token }, body })
+  const result = await response.json()
+  if (!response.ok) throw new Error(result.error)
+  return result
+}
+
+// ---------- the page from the data ----------
+const groupName = key => (data.groups.find(group => group[0] === key) || [key, key])[1]
+function projectRow (project) {
+  const item = piece('li')
+  item.draggable = true
+  item.dataset.slug = project.slug
+  const logo = piece('img')
+  logo.src = '/logos/' + project.slug + '.svg'
+  logo.alt = ''
+  const words = piece('span', project.name)
+  words.append(piece('small', project.question))
+  item.append(logo, words)
+  item.addEventListener('click', () => edit(project))
+  return item
+}
+function draw () {
+  $('hello').value = data.site.hello
+  $('now').value = data.site.now
+  $('song').value = data.site.listening.title
+  $('artist').value = data.site.listening.artist
+  $('songurl').value = data.site.listening.url || ''
+  $('home').replaceChildren(...data.site.home.map(key => { const item = piece('li', TILES[key] || groupName(key)); item.draggable = true; item.dataset.key = key; return item }))
+  $('groups').replaceChildren(...data.groups.flatMap(([key, label]) => {
+    const list = piece('ol', undefined, 'sort')
+    list.dataset.kind = 'projects'
+    list.dataset.group = key
+    list.append(...data.projects.filter(project => project.group === key).map(projectRow))
+    return [piece('h3', label), list]
+  }))
+  mark()
+}
+const mark = () => document.querySelectorAll('[data-slug]').forEach(item => item.classList.toggle('on', Boolean(current) && item.dataset.slug === current.slug))
+
+// ---------- the data from the page ----------
+const rowOf = (project, label) => (project.rows.find(row => row[0] === label) || ['', ''])[1]
+function collect () {
+  data.site.hello = $('hello').value
+  data.site.now = $('now').value
+  data.site.listening = { title: $('song').value, artist: $('artist').value, url: $('songurl').value.trim() }
+  data.site.home = [...$('home').children].map(item => item.dataset.key)
+  // The order and group of every project is where its row now sits.
+  const bySlug = new Map(data.projects.map(project => [project.slug, project]))
+  data.projects = [...document.querySelectorAll('[data-kind=projects]')].flatMap(list =>
+    [...list.children].map(item => Object.assign(bySlug.get(item.dataset.slug), { group: list.dataset.group })))
+  if (current) {
+    const known = ['You give it', 'You get', 'My part', 'Built with']
+    Object.assign(current, { name: $('p-name').value, question: $('p-question').value, what: $('p-what').value, started: $('p-started').value, kind: $('p-kind').value })
+    current.rows = [['You give it', $('p-give').value], ['You get', $('p-get').value], ['My part', $('p-part').value], ...current.rows.filter(row => !known.includes(row[0])), ['Built with', $('p-built').value]]
+    current.links = $('p-links').value.split('\\n').map(line => line.split('|').map(part => part.trim())).filter(parts => parts.length === 2)
+    if (current.figure) Object.assign(current.figure, { alt: $('p-alt').value, caption: $('p-caption').value, bare: $('p-bare').checked })
+  }
+  return JSON.stringify({ site: data.site, projects: data.projects })
+}
+const touched = () => { $('save').disabled = collect() === saved }
+
+// ---------- one project in the form ----------
+function edit (project) {
+  collect()
+  current = project
+  $('editor').hidden = false
+  $('p-title').textContent = project.name || 'New project'
+  $('p-name').value = project.name
+  $('p-question').value = project.question
+  $('p-what').value = project.what
+  $('p-started').value = project.started
+  $('p-kind').value = project.kind || ''
+  $('p-give').value = rowOf(project, 'You give it')
+  $('p-get').value = rowOf(project, 'You get')
+  $('p-part').value = rowOf(project, 'My part')
+  $('p-built').value = rowOf(project, 'Built with')
+  $('p-links').value = project.links.map(link => link.join(' | ')).join('\\n')
+  const figure = project.figure
+  $('p-shot').src = figure ? '/img/' + figure.base + '-' + figure.widths[0] + '.webp' : ''
+  $('p-alt').value = figure ? figure.alt : ''
+  $('p-caption').value = figure ? figure.caption : ''
+  $('p-bare').checked = Boolean(figure && figure.bare)
+  $('p-logo').src = '/logos/' + project.slug + '.svg?' + Date.now()
+  mark()
+}
+
+// A small question box (the page never uses the browser's own pop-ups).
+function ask (label, value = '') {
+  $('ask-label').textContent = label
+  $('ask-input').value = value
+  $('ask').showModal()
+  return new Promise(done => { $('ask').onclose = () => done($('ask').returnValue === 'ok' ? $('ask-input').value.trim() : null) })
+}
+
+$('add').addEventListener('click', async () => {
+  const name = await ask('What is the project called?')
+  if (!name) return
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
+  if (!slug) return log('The name needs some English letters or digits; the page address is made from it.')
+  if (data.projects.some(project => project.slug === slug)) return log('There is already a project with that name.')
+  collect()
+  const project = { slug, name, group: data.groups[0][0], question: '', started: new Date().toLocaleDateString('en-CA').slice(0, 7), what: '', figure: null, rows: [], links: [] }
+  data.projects.push(project)
+  draw()
+  edit(project)
+  touched()
+  log('Fill in the form and add a screenshot, then Save. The page address will be /projects/' + slug + '/.')
+})
+
+// A screenshot is redrawn in the browser at two widths and stored as WebP:
+// small to load, and nothing of the original file comes along.
+$('p-shot-pick').addEventListener('click', () => $('p-shot-file').click())
+$('p-shot-file').addEventListener('change', async () => {
+  const file = $('p-shot-file').files[0]
+  $('p-shot-file').value = ''
+  if (!file || !current) return
+  try {
+    const picture = await createImageBitmap(file)
+    const full = Math.min(1600, picture.width)
+    const widths = full > 800 ? [800, full] : [full]
+    const base = current.slug + '-' + [...crypto.getRandomValues(new Uint8Array(3))].map(byte => byte.toString(16).padStart(2, '0')).join('')
+    for (const width of widths) {
+      const canvas = Object.assign(document.createElement('canvas'), { width, height: Math.round(picture.height * width / picture.width) })
+      canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height)
+      await post('/master/figure?base=' + base + '&width=' + width, await new Promise(done => canvas.toBlob(done, 'image/webp', 0.9)))
+    }
+    collect()
+    current.figure = { base, widths, width: full, height: Math.round(picture.height * full / picture.width), alt: $('p-alt').value, caption: $('p-caption').value, bare: $('p-bare').checked }
+    $('p-shot').src = '/img/' + base + '-' + widths[0] + '.webp'
+    touched()
+    log('Screenshot added. Describe it in the two fields under it, then Save.')
+  } catch (error) { log('Screenshot not added: ' + error.message) }
+})
+$('p-logo-pick').addEventListener('click', () => $('p-logo-file').click())
+$('p-logo-file').addEventListener('change', async () => {
+  const file = $('p-logo-file').files[0]
+  $('p-logo-file').value = ''
+  if (!file || !current) return
+  try {
+    await post('/master/logo?slug=' + current.slug, file)
+    $('p-logo').src = '/logos/' + current.slug + '.svg?' + Date.now()
+    draw()
+    log('Logo replaced.')
+  } catch (error) { log('Logo not replaced: ' + error.message) }
+})
+
+// ---------- dragging ----------
+// A row can be dropped anywhere in a list of its own kind: projects into
+// either group, home sections among themselves.
+let dragged = null
+document.addEventListener('dragstart', event => {
+  const item = event.target.closest && event.target.closest('.sort > li')
+  if (!item) return
+  dragged = item
+  event.dataTransfer.effectAllowed = 'move'
+  item.classList.add('moving')
+})
+document.addEventListener('dragover', event => {
+  const list = event.target.closest && event.target.closest('.sort')
+  if (!dragged || !list || list.dataset.kind !== dragged.parentElement.dataset.kind) return
+  event.preventDefault()
+  const next = [...list.children].find(item => item !== dragged && event.clientY < item.getBoundingClientRect().top + item.offsetHeight / 2)
+  list.insertBefore(dragged, next || null)
+})
+document.addEventListener('dragend', () => {
+  if (dragged) dragged.classList.remove('moving')
+  dragged = null
+  touched()
+})
+
+// ---------- save and publish ----------
+async function save () {
+  data = await post('/master/save', collect())
+  const slug = current && current.slug
+  current = null
+  draw()
+  saved = collect()
+  if (slug) edit(data.projects.find(project => project.slug === slug))
+  saved = collect()
+  touched()
+  log('Saved. Preview shows it as it will look. It is not live until you press Publish.')
+}
+document.addEventListener('input', touched)
+$('save').addEventListener('click', () => save().catch(error => log('Not saved: ' + error.message)))
+$('publish').addEventListener('click', async () => {
+  try {
+    if (collect() !== saved) await save()
+    log('Publishing. This takes about half a minute.')
+    $('publish').disabled = true
+    log((await post('/publish', JSON.stringify({ master: true }))).log)
+  } catch (error) { log('Not published: ' + error.message) }
+  $('publish').disabled = false
+})
+addEventListener('beforeunload', event => { if (collect() !== saved) event.preventDefault() })
+draw()
+saved = collect()
+// /master#gainz opens with that project in the form.
+const asked = data.projects.find(project => project.slug === location.hash.slice(1))
+if (asked) { edit(asked); saved = collect() }
+</script>
+</html>
+`
+
 // ---------- the server ----------
 
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' }
@@ -471,10 +858,11 @@ async function handle (req, res) {
   // Only answer when addressed as this Mac, and only change things for a
   // request that carries the page's token.
   if (!['127.0.0.1:' + port, 'localhost:' + port].includes(req.headers.host)) return send(res, 403, 'text/plain', 'Forbidden')
-  const { pathname } = new URL(req.url, 'http://127.0.0.1')
+  const { pathname, searchParams } = new URL(req.url, 'http://127.0.0.1')
   if (req.method === 'GET') {
     if (pathname === '/write') return send(res, 200, types['.html'], page())
     if (pathname === '/comments') return send(res, 200, types['.html'], commentsPage())
+    if (pathname === '/master') return send(res, 200, types['.html'], masterPage())
     return sendFile(res, pathname)
   }
   if (req.method !== 'POST' || req.headers['x-token'] !== token) return json(res, 403, { error: 'Forbidden' })
@@ -485,9 +873,19 @@ async function handle (req, res) {
       build()
       return json(res, 200, { file, notes: forEditor() })
     }
+    if (pathname === '/master/save') return json(res, 200, saveSite(JSON.parse(await readBody(req, 2e6))))
+    if (pathname === '/master/figure') {
+      saveFigure(await readBody(req, 15e6), searchParams.get('base') || '', Number(searchParams.get('width')))
+      return json(res, 200, { ok: true })
+    }
+    if (pathname === '/master/logo') {
+      saveLogo(await readBody(req, 3e5), searchParams.get('slug') || '')
+      return json(res, 200, { ok: true })
+    }
     if (pathname === '/publish') {
-      const { title } = JSON.parse(await readBody(req, 1e4))
-      return json(res, 200, publish(String(title || '').replace(/\s+/g, ' ').trim().slice(0, 80)))
+      const { title, master } = JSON.parse(await readBody(req, 1e4))
+      if (master) return json(res, 200, publish('Site: changes from the master view'))
+      return json(res, 200, publish('Blog: ' + (String(title || '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'update')))
     }
     if (pathname === '/moderate') return json(res, 200, await moderate(JSON.parse(await readBody(req, 1e4))))
     json(res, 404, { error: 'Not found' })
