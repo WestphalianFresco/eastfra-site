@@ -171,7 +171,7 @@ function clean () {
   // no paragraph around it yet) is gathered into paragraphs.
   let paragraph = null
   for (const node of [...copy.childNodes]) {
-    if (node.nodeType === 1 && /^(P|H2|H3|UL|OL|PRE|BLOCKQUOTE|IMG|DIV)$/.test(node.tagName)) { paragraph = null; continue }
+    if (node.nodeType === 1 && /^(P|H2|H3|UL|OL|PRE|BLOCKQUOTE|IMG|FIGURE|DIV)$/.test(node.tagName)) { paragraph = null; continue }
     if (!paragraph) {
       if (!node.textContent.trim()) continue
       paragraph = document.createElement('p')
