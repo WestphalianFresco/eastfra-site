@@ -581,8 +581,8 @@ const masterPage = () => `<!doctype html>
       <h2>Home page</h2>
       <label>Greeting<input id="hello"></label>
       <label>Currently working on<input id="now"></label>
-      <div class="two"><label>On repeat: the piece<input id="song"></label><label>By<input id="artist"></label></div>
-      <label>On repeat: link (empty = a YouTube Music search for the piece)<input id="songurl" placeholder="https://"></label>
+      <div class="two"><label>Music on repeat: the piece<input id="song"></label><label>By<input id="artist"></label></div>
+      <label>Music on repeat: link (empty = a YouTube Music search for the piece)<input id="songurl" placeholder="https://"></label>
       <h3>Order under the greeting (drag)</h3>
       <ol class="sort" id="home" data-kind="home"></ol>
       <h2>Projects</h2>
@@ -613,7 +613,7 @@ const masterPage = () => `<!doctype html>
 <script>
 const token = '${token}'
 let data = ${JSON.stringify(forMaster()).replace(/</g, '\\u003c')}
-const TILES = { github: 'GitHub activity', listening: 'On repeat', working: 'Currently working on', blog: 'Blog' }
+const TILES = { github: 'GitHub activity', listening: 'Music on repeat', working: 'Currently working on', blog: 'Blog' }
 const $ = id => document.getElementById(id)
 const log = text => { $('log').textContent = text }
 const piece = (tag, text, name) => { const made = document.createElement(tag); if (text !== undefined) made.textContent = text; if (name) made.className = name; return made }
