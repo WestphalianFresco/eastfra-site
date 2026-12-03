@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Speedometer: every dial, and why it is there | William F.</title>
+<meta name="description" content="A full tour of the gauge cluster I built for Claude Code, Codex and local models: what each dial, button and plugin shows, and the reason behind each choice.">
+<link rel="canonical" href="https://eastfra.com/notes/llm-speedometer-every-dial-and-why-it-is-there/">
+<meta name="theme-color" content="#f5f0e3">
+<link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=62a6076f">
+<script src="/first.js?v=e39e3be4"></script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="William F.: blog" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="William F.">
+<meta property="og:url" content="https://eastfra.com/notes/llm-speedometer-every-dial-and-why-it-is-there/">
+<meta property="og:title" content="LLM Speedometer: every dial, and why it is there | William F.">
+<meta property="og:description" content="A full tour of the gauge cluster I built for Claude Code, Codex and local models: what each dial, button and plugin shows, and the reason behind each choice.">
+<meta property="og:image" content="https://eastfra.com/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="William F., in wide dark blue capitals on rice white, beside a portrait drawn in dots.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="mast" data-in>
+  <div class="mast-row">
+    <a class="mast-name" href="/">William F.</a>
+    <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu<i aria-hidden="true"></i></button>
+  </div>
+  <div class="menu" id="menu">
+    <nav aria-label="Primary">
+        <a href="/notes/" data-pane="0" aria-current="page">Blog</a>
+        <a href="/projects/" data-pane="1">Projects</a>
+        <a href="https://github.com/WestphalianFresco" data-pane="2">GitHub</a>
+        <a href="https://www.linkedin.com/" data-pane="3">LinkedIn</a>
+    </nav>
+    <div class="panes" aria-hidden="true">
+        <div class="pane pane-0"><img src="/img/notes/a39e0bd234d9.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="pane pane-1"><div class="logos"><img src="/logos/gainz.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/bid-estimator.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/llm-speedometer.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/daru-forecast.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/seasonal-chinese-menu.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/fasal-pulse.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/long-way-home.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/success-metrics.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div></div>
+        <div class="pane pane-2"><div class="cal" role="img" aria-label="482 contributions in the last 16 weeks, drawn as a calendar with one square per day"><span></span><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Aug</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><span>Sep</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l2"></i><i class="l1"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span>Oct</span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span>Nov</span><i class="l0"></i><i class="l1"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l4"></i><i class="l1"></i><i class="l1"></i><i></i><i></i><i></i></div></div>
+        <div class="pane pane-3"><img class="dots" src="/portrait.svg?v=4449dc07" alt="" loading="lazy" decoding="async"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+<article class="note">
+  <header class="page-head">
+    <p class="crumb" data-in><a href="/notes/">Blog</a></p>
+    <h1 data-in>LLM Speedometer: every dial, and why it is there</h1>
+    <p class="quiet" data-in><time datetime="2026-12-02">December 2, 2026</time></p>
+    <p class="quiet" data-in>12 min read<span data-views></span></p>
+    <div data-in><ul class="tags"><li><a href="/notes/tags/claude-code/">Claude Code</a></li><li><a href="/notes/tags/design/">Design</a></li><li><a href="/notes/tags/ai/">AI</a></li></ul></div>
+  </header>
+  <div class="prose" data-in>
+<p>How fast am I burning through tokens? <a href="/projects/llm-speedometer/">LLM Speedometer</a> answers that with a car dashboard. It is a small window that stays on top of my screen: a tachometer for how fast the model is writing, two fuel gauges for the quota I have left, and an odometer for every token so far. Version 0.5.1 came out on December 1, 2026. This is the full tour, with the reason behind each part.</p>
+<figure><img src="/img/notes/a39e0bd234d9.webp" width="1600" height="1200" alt="The LLM Speedometer window on a dark card. Three dials: a fuel gauge at 60% for the five-hour quota, a tachometer at 5.1k tokens per minute, and a fuel gauge at 93% for the week with a smaller inner arc marked Fable 62%. Below them, a trip counter and an odometer on rolling wheels, a list of three open sessions, and two reset countdowns."><figcaption>The Classic face. Every picture in this post is drawn with example numbers, not my account.</figcaption></figure>
+
+<h2>The highlights</h2>
+<ul>
+<li>Three dials you can read without stopping: output rate, the 5-hour tank and the weekly tank.</li>
+<li>It reads what Claude Code and Codex already write to disk. There is no account to make and no password to type.</li>
+<li>A real gearbox for choosing a model, with a clutch pedal and an H-pattern lever.</li>
+<li>Seven dashboard faces, swapped the way a watch swaps its face.</li>
+<li>The same reading on Claude Code's prompt line and on a Stream Deck.</li>
+<li>Under 8 MB on a Mac and under 5 MB on Windows. No telemetry.</li>
+<li>Free and open source.</li>
+</ul>
+
+<h2>Why a dashboard</h2>
+<p>Claude Code will tell me how much quota is left if I stop and type <code>/usage</code>. The answer is a percentage, and I have to interrupt my work to get it. I wanted the answer on screen the whole time, in a form I can already read out of the corner of my eye. A car dashboard is that form. Nobody stops driving to check the fuel.</p>
+<p>So the window has no frame, stays above other windows, and is built to be read in a glance. The needles sit on springs, so a change catches the eye. The printed numbers under them are exact.</p>
+
+<h2>Turn the key</h2>
+<figure><img src="/img/notes/a22f1d39e1c3.webp" width="1600" height="1200" loading="lazy" alt="The start screen: a key fob with a closed gold padlock and the word Locked, a provider chooser showing Anthropic, and the line Signed in as you@example.com. Press unlock."><figcaption>The start screen. One press unlocks it.</figcaption></figure>
+<p>The app opens on a key fob. It looks at the machine, lists only the providers it finds there, puts the one used most recently first, and waits for one press. The padlock opens the way a real one does: the shackle lifts clear, then swings on the leg that stays captive. Then every needle sweeps to full and settles back, like a car checking its own cluster at startup.</p>
+<p>The app never asks for a password or a key. It uses the sign-in that Claude Code or Codex already has on the machine. If there is none, the button opens the provider's own sign-in page in the browser.</p>
+
+<h2>Three dials</h2>
+<p><strong>Output rate</strong>, in the middle. Output tokens per minute over the last ten minutes, on a dial that runs to 20,000. It counts only what the model writes. Cache traffic is left out, because a single turn can write 340,000 cache tokens, and with those included the needle swung into six figures and told me nothing.</p>
+<p><strong>Tank / 5H and Tank / Week</strong>, left and right. These show the quota that is left, not the quota used. A fuel gauge empties as you drive, and that is the only way the picture reads correctly. The arc changes colour under 30% and again under 15%, where a low-fuel lamp lights.</p>
+<p><strong>The inner arc</strong> on the weekly tank is a cap for one model. Anthropic reports a separate weekly limit for one model, and it runs out much sooner than the all-model week. It is a limit you can hit while the big dial still looks half full, so it gets an arc of its own.</p>
+
+<h2>Odometer and week</h2>
+<p>TRIP is the current session and ODO is every token this machine has recorded, on nine wheels each. Both count input, cache writes and output. Cache reads are left out: they run about 15 times everything else combined and would drown the number. The wheels roll like real ones. A wheel going from 7 to 2 passes 8, 9, 0 and 1, and each wheel starts a beat after the one on its right, so a carry ripples to the left.</p>
+<p>Under the wheels, WEEK shows two numbers that come from two different places, and the app says so. "Used" is counted from the transcripts on this machine, so it is exact for this machine. "Left" is an estimate: the official percentage, set against a window size the app learned from how many tokens it took to move that percentage. The estimate stays hidden until at least 8% of the week is used. Below that the percentages are whole numbers, and dividing by them only turns rounding into a figure with nothing in it.</p>
+<p>There is no dollar figure on a subscription. An early version showed "$138.70 wk", the list price of that week's tokens, and it read like a charge on an account that pays a flat monthly fee. Now a cost line appears only for extra usage that was really billed. Without a subscription the list price is the bill, so it is shown.</p>
+<p>The footer has both reset countdowns, each with its label. It used to show one bare countdown, and everybody read it as the 5-hour one even when it was the weekly one.</p>
+
+<h2>Honest numbers</h2>
+<p>Codex writes its own rate limits into its session files, so that tank needs no network at all. Anthropic's quota sits behind an endpoint that throttles hard. The app asks at most once every 15 minutes, backs off when it is refused, and between answers moves the needle forward from the last official figure using what it has counted locally. The dashboard says which of the two it is showing. I would rather show an estimate that is labelled as one than a number that looks exact and is not.</p>
+<p>Two bugs taught me to distrust easy counts. A transcript repeats a response's usage on every line of that response, so a turn that thinks, speaks and calls a tool was being counted three times. And the last seven days are not the same thing as this week's window: the trailing count read 7.17 million tokens for a week that had really used 4.80 million. Now a response is counted once, and the week starts at the reset time the provider reports.</p>
+
+<h2>The gearbox</h2>
+<figure><img src="/img/notes/02761ad5df85.webp" width="1600" height="1200" loading="lazy" alt="The gearbox screen: a clutch pedal on the left and an H-pattern gate on the right with gears 1 to 4 and Reverse, each gear labelled with a model. The lever sits in second gear. A line below reads: Click the clutch pedal to shift, or hold Space."><figcaption>The model picker. One gear per model, and Reverse goes back to the last one.</figcaption></figure>
+<p>A dropdown would have been easier to build. The model picker is a gearbox instead: each model is a gear in an H-pattern gate, and there is a clutch.</p>
+<p>The clutch is not decoration. The lever will not leave a gear with the pedal up, and forcing it grinds. To shift, put the clutch down, drag the lever up its slot, across the middle and down into the gear you want, and let go. The lever follows the gate, not the pointer, so it will not cut the corner. The gear takes at the bite point, as the pedal comes back up.</p>
+<p>A foot holds a clutch while a hand shifts, but a mouse is only one hand. So a click latches the pedal down, and letting go of the lever in a gear lets it up again. On a keyboard, Space is the pedal, and it stays a real one: hold it and shift at the same time.</p>
+<p>The pedal, each notch of the gate, the gear going in and the grind all have their own sound. None is a recording. Each is a short burst of noise through a resonant filter, which is what a struck piece of metal is.</p>
+<p>The careful part is what happens when a gear engages. The page never sends a model name. It sends a provider and a gear number, and the backend looks both up in its own list. Only Claude Code's gears write anything: one line, the model, in Claude Code's settings file, which the next session picks up. Every other provider's gears are display only, and the plate says so instead of pretending. The lever also follows the model in use, so if I change the model somewhere else, it moves to match.</p>
+<p>The first time the gearbox opens, a card explains the three steps. It never shows again unless I press the question mark. A clutch should not have to be guessed at, and it is not worth explaining twice.</p>
+
+<h2>Seven faces</h2>
+<figure><img src="/img/notes/8404cd4e7989.webp" width="1600" height="1224" loading="lazy" alt="Six alternative layouts of the gauge cluster, each showing the same readings: Four dials in a row; Supercar with one large yellow tachometer; Glass cockpit with two dials around a screen of bars; Grand tourer with a digital sweep and segmented bars; Flight deck with two vertical tapes on a screwed-down panel; and Locomotive in brass and cream."><figcaption>The six other faces. Same numbers, different panel.</figcaption></figure>
+<p>A sports watch lets you change its face without changing the watch. The cluster works the same way, under Settings, Appearance, Dashboard. Besides Classic there are Four dials, Supercar, Glass cockpit, Grand tourer, Flight deck and Locomotive.</p>
+<p>Each face is only a table of dials that says which reading goes where, so every face shows the same numbers. All of them fit the same box, so nothing below the cluster moves when the face changes. Faces with room give the one-model cap a gauge of its own. They are general kinds of instrument panel, and no maker's name or badge appears on any of them.</p>
+
+<h2>Small things</h2>
+<p><strong>The mascot.</strong> A small face in the corner takes its mood from the numbers. It is asleep when nothing has been generated for ten minutes, busy while tokens move, worried when three quarters of a tank is gone, and in tears when 90% is gone. It draws a new expression every eleven seconds, so it looks alive and not like a status light. Poke it while it sleeps and it wakes up startled.</p>
+<p><strong>REV and Refresh.</strong> REV blips the tachometer against its limiter with a recorded engine, and Refresh plays an engine start. Both can be turned down or off. Coming off the limiter, the needle used to fall straight through zero and climb back to the real number. The fall now uses a second damping figure, worked out to be the point where the spring stops overshooting, not picked by eye.</p>
+<p><strong>Sessions.</strong> A strip beside the odometer lists the Claude Code windows that are open: a dot for busy, shell or idle, the project name, and how long ago it last moved. The count in its header covers only the windows on the model the gauges are measuring.</p>
+<figure><img src="/img/notes/50c26c3399e9.webp" width="1600" height="440" loading="lazy" alt="The collapsed window: a dark pill showing the mascot's face, 60%, 5.1k per minute, an expand button and a close button."><figcaption>Collapsed to the pill.</figcaption></figure>
+<p><strong>The pill and the tray.</strong> One button collapses the window to a pill that keeps the mascot, the 5-hour tank and the rate. Minimise and close both send the app to the tray, where hovering shows the week's remaining quota and the live rate. The collapse and expand buttons each show the shape the window is about to take.</p>
+<p><strong>Settings.</strong> Light, dark or automatic theme, opacity down to 55%, always on top, start at login, and a switch for the sessions strip.</p>
+
+<h2>Three providers</h2>
+<ul>
+<li><strong>Claude Code.</strong> Output rate, odometer, both tanks and the one-model cap. The gearbox can set the model.</li>
+<li><strong>Codex CLI.</strong> Output rate, odometer and the weekly tank. ChatGPT plans report one weekly window, so the 5-hour dial reads N/A instead of guessing.</li>
+<li><strong>Ollama.</strong> A local model has no quota and no bill, so both tanks read N/A, and the cost line shows tokens per second and what the same tokens would list for at a hosted model.</li>
+</ul>
+<p>Ollama keeps no record of token counts. The numbers exist only inside each reply. So the app runs a small relay on the same machine, at 127.0.0.1:11435, that passes every byte through untouched and reads the counts off the end of each reply. Only traffic sent through the relay is counted.</p>
+<p>The odometer is kept separately for each provider, and nothing is added across them. The first version also listed every provider and a fixed set of models, most of which a given machine does not have. Now the app scans first and offers only what it finds. For Ollama that means one gear per installed model.</p>
+
+<h2>Inside Claude Code</h2>
+<p>The plugin puts the gauges where I am already looking. It adds a dim tail to the hint line under the prompt, for example <code>WK 89% left · resets in 10h 31m · 96 tok/min</code>. Typing <code>/speedometer</code> opens a pane with a bar for each quota window, the reset countdown, the rate and this session's TRIP. The pane closes by itself when I send my next message.</p>
+<p>The plugin needs no Keychain access and makes no network call. It uses the quota figures Claude Code already receives with every reply. It only observes: it cannot block a tool call or a prompt, and if one of its hooks fails, the session carries on.</p>
+<p>One detail took a bug to find. With several terminals open, an idle one kept showing its own last figure: 82% in one window beside 74% in another, for the same account. Now every reading carries the time it was measured and the freshest one wins, so all the windows agree within a tick.</p>
+
+<h2>On a Stream Deck</h2>
+<p>The running app serves its reading on a port that only this machine can reach, behind a random token that changes at every launch. A Stream Deck plugin uses it to draw three keys: the weekly tank, the 5-hour tank and the output rate.</p>
+<p>The reason for the bridge is that a second display should never mean a second round of questions to Anthropic on the same account. When the app is closed, the keys read the file the Claude Code plugin writes, so they stay live with no window open. Settings shows one line that says where the chain from app to key is broken, and a button that hands the plugin to Stream Deck's own installer.</p>
+
+<h2>What it will not do</h2>
+<ul>
+<li>Send telemetry. The only network calls are the optional usage lookup to Anthropic and a check of this project's GitHub releases for updates.</li>
+<li>Ask for a password or a key.</li>
+<li>Send another service's token anywhere. Claude Code keeps the tokens of connected tools next to its own, and the app takes only Claude's.</li>
+<li>Change another program's files, with one exception: the model line in Claude Code's settings, and only when a gear is engaged. It keeps a backup the first time.</li>
+<li>Install an update on its own. A newer build downloads in the background and waits until I click Restart to update.</li>
+</ul>
+
+<h2>How it is built</h2>
+<p>The first version, on August 23, 2026, was an Electron app. In November I moved it to Tauri: a Rust backend under the same page, drawn by the system's own webview. That is why the download is under 8 MB.</p>
+<p>The needles are painted at half the frame rate, because each move redraws the dial under it. The motion is still computed every frame and only drawn every other one. The tests run on macOS and Windows for every pull request. A release is built and uploaded by GitHub Actions when I push a version tag, and each update is signed with the app's own key, so an installed copy can check it before installing.</p>
+<p>I built it with Claude Code, the same tool it measures, so the gauges were moving the whole time they were being made.</p>
+
+<h2>Not there yet</h2>
+<ul>
+<li>The builds are not signed by Apple or Microsoft. macOS wants a right-click and Open the first time, and Windows SmartScreen warns once.</li>
+<li>There is no reader for Gemini CLI yet.</li>
+<li>Codex's model is read, not set.</li>
+<li>Ollama is counted only through the relay, and only while the app is running.</li>
+<li>"Left" in tokens is an estimate. The provider publishes a percentage and nothing else.</li>
+</ul>
+
+<h2>Get it</h2>
+<p>LLM Speedometer is free and open source under the MIT licence.</p>
+<ul>
+<li>Download version 0.5.1 for macOS, Apple silicon or Intel, or for Windows from the <a href="https://github.com/WestphalianFresco/llm-speedometer/releases/latest">latest release</a>.</li>
+<li>Sign in to Claude Code or Codex on the same machine as usual. The app finds it.</li>
+<li>For the prompt line, run this inside Claude Code: <code>/plugin install llm-speedometer --marketplace WestphalianFresco/llm-speedometer</code></li>
+<li>The code is <a href="https://github.com/WestphalianFresco/llm-speedometer">on GitHub</a>. Bug fixes are welcome.</li>
+</ul>
+  </div>
+  <div class="acts" data-in>
+    <button class="like" type="button" aria-pressed="false" aria-label="Like this post" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5 4.3 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.7.7.7-.7a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/></svg><span>0</span></button>
+    <ul class="share" aria-label="Share this post">
+      <li><button type="button" data-share="copy" hidden>Copy link</button></li>
+      <li><button type="button" data-share="sheet" hidden>Share</button></li>
+      <li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Feastfra.com%2Fnotes%2Fllm-speedometer-every-dial-and-why-it-is-there%2F" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://x.com/intent/post?text=LLM%20Speedometer%3A%20every%20dial%2C%20and%20why%20it%20is%20there&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fllm-speedometer-every-dial-and-why-it-is-there%2F" target="_blank" rel="noopener">X</a></li>
+      <li><a href="https://www.threads.com/intent/post?text=LLM%20Speedometer%3A%20every%20dial%2C%20and%20why%20it%20is%20there&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fllm-speedometer-every-dial-and-why-it-is-there%2F" target="_blank" rel="noopener">Threads</a></li>
+    </ul>
+  </div>
+  <nav class="pager" aria-label="More posts" data-in>
+    <span></span>
+    <a rel="next" href="/notes/three-re-invent-announcements-i-needed-a-month-ago/"><span>Older</span>Three re:Invent announcements I needed a month ago</a>
+  </nav>
+<section class="talk" id="comments" aria-labelledby="talk-heading" data-post="llm-speedometer-every-dial-and-why-it-is-there">
+  <h2 id="talk-heading">Comments</h2>
+  <p class="quiet" data-none>No comments yet.</p>
+  <ol class="said"></ol>
+  <form class="say" hidden>
+    <p class="quiet" data-replying hidden>Replying to <b></b>. <button type="button" data-cancel>Cancel</button></p>
+    <label>Name<input name="name" maxlength="40" required autocomplete="name"></label>
+    <label class="trap" aria-hidden="true">Topic<input name="topic" tabindex="-1" autocomplete="off"></label>
+    <label>Comment<textarea name="body" maxlength="2000" rows="4" required data-lenis-prevent></textarea></label>
+    <div class="send"><button type="submit">Send</button><p class="quiet" role="status"></p></div>
+    <p class="quiet">Comments are read by me first and show up here once approved. Plain text only.</p>
+  </form>
+  <noscript><p class="quiet">Comments, likes and view counts need JavaScript.</p></noscript>
+</section>
+</article>
+</main>
+
+<footer class="wrap">
+  <div class="foot" data-in>
+    <div class="foot-top">
+      <a class="foot-name" href="/">William F.</a>
+      <nav aria-label="Footer">
+        <a href="/notes/">Blog</a>
+        <a href="/projects/">Projects</a>
+        <a href="https://github.com/WestphalianFresco">GitHub</a>
+        <a href="https://www.linkedin.com/">LinkedIn</a>
+        <a href="/feed.xml">RSS</a>
+      </nav>
+    </div>
+    <img class="plate" src="/img/alpine-valley-1600.webp" srcset="/img/alpine-valley-1000.webp 1000w, /img/alpine-valley-1600.webp 1600w, /img/alpine-valley-2400.webp 2400w" sizes="(min-width: 84rem) 80rem, 96vw" width="2400" height="1677" loading="lazy" decoding="async" alt="An engraved alpine valley: a river between steep rocks, a walled town on a ridge, and travellers with pack mules on the road.">
+    <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
+  </div>
+</footer>
+
+<script src="/vendor/gsap-3.15.1.min.js" defer></script>
+<script src="/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+<script src="/vendor/SplitText-3.15.1.min.js" defer></script>
+<script src="/vendor/lenis-1.3.30.min.js" defer></script>
+<script src="/site.js?v=664b6a8d" type="module"></script>
+<script src="/blog.js?v=67ee9d16" type="module"></script>
+</body>
+</html>
