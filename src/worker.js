@@ -25,7 +25,15 @@ async function blog (request, url, env, ctx) {
   // Deployed without the store (see wrangler.toml): the pages say that comments are not available.
   if (!env.BLOG) return new Response('{"error":"Comments are not set up yet."}', { status: 503, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
   const store = env.BLOG.get(env.BLOG.idFromName('blog'))
-  if (request.method !== 'GET' || url.pathname !== '/api/counts') return store.fetch(request)
+  if (request.method !== 'GET' || url.pathname !== '/api/counts') {
+    // Roughly where the visitor is, for the owner's list of commenters. It is
+    // set here on every request, so nobody can send a place of their own, and
+    // spelled in plain letters because a header cannot carry every alphabet.
+    const from = request.cf || {}
+    const asked = new Request(request)
+    asked.headers.set('x-place', encodeURIComponent([from.city, from.region, from.country].filter(Boolean).join(', ')))
+    return store.fetch(asked)
+  }
   const kept = url.origin + '/api/counts' // one saved answer whatever is added after a "?"
   const saved = await caches.default.match(kept)
   if (saved) return saved

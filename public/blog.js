@@ -13,17 +13,24 @@ async function send (path, data) {
   return answer
 }
 
+// Whether the visitor accepted being remembered (the banner; first.js keeps the
+// answer). Read each time something is sent, so a yes counts from that moment.
+const agreed = () => { try { return localStorage.getItem('consent') === 'yes' } catch { return false } }
+
 // A made-up id kept in this browser, so a like can be taken back and counted
-// once. It says nothing about who the visitor is.
-function visitor () {
-  try {
-    let id = localStorage.getItem('visitor')
-    if (!/^[0-9a-f-]{36}$/.test(id || '')) {
-      id = crypto.randomUUID()
-      localStorage.setItem('visitor', id)
-    }
-    return id
-  } catch { return crypto.randomUUID() } // storage is off: a like lasts for this page only
+// once. It says nothing about who the visitor is. It is only made when it is
+// needed (make): by a like, or once the visitor has accepted.
+let id = ''
+function visitor (make) {
+  if (!id) {
+    try { id = localStorage.getItem('visitor') || '' } catch { /* storage is off */ }
+    if (!/^[0-9a-f-]{36}$/.test(id)) id = ''
+  }
+  if (!id && make) {
+    id = crypto.randomUUID()
+    try { localStorage.setItem('visitor', id) } catch { /* storage is off: a like lasts for this page only */ }
+  }
+  return id
 }
 
 // ---------- Lists of posts: views, likes and comments beside each ----------
@@ -60,7 +67,6 @@ for (const button of $$('[data-share]')) {
 const talk = $('.talk')
 if (talk) {
   const post = talk.dataset.post
-  const me = visitor()
   const like = $('.like')
   const list = $('.said', talk)
   const form = $('.say', talk)
@@ -131,7 +137,7 @@ if (talk) {
   }
   like.addEventListener('click', async () => {
     like.disabled = true
-    try { showLike(await send('like', { post, visitor: me })) } catch { /* over the limit: the button stays as it was */ }
+    try { showLike(await send('like', { post, visitor: visitor(true) })) } catch { /* over the limit: the button stays as it was */ }
     like.disabled = false
   })
 
@@ -143,7 +149,7 @@ if (talk) {
     status.textContent = 'Sending.'
     try {
       const fields = form.elements
-      await send('comment', { post, parent, name: fields.name.value, body: fields.body.value, topic: fields.topic.value, took: Date.now() - shownAt })
+      await send('comment', { post, parent, name: fields.name.value, email: fields.email.value, body: fields.body.value, topic: fields.topic.value, took: Date.now() - shownAt, visitor: visitor(agreed()), consent: agreed() })
       try { localStorage.setItem('name', fields.name.value) } catch { /* storage is off */ }
       fields.body.value = ''
       replyTo(null)
@@ -152,7 +158,7 @@ if (talk) {
     button.disabled = false
   })
 
-  send('open', { post, visitor: me, fresh }).then(state => {
+  send('open', { post, visitor: visitor(agreed()), consent: agreed(), fresh }).then(state => {
     if (state.views) $('[data-views]').textContent = ' · ' + plural(state.views, 'view')
     showLike(state)
     showComments(state.comments)

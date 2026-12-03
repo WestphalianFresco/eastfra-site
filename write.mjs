@@ -392,11 +392,11 @@ async function ask (action) {
   const response = await fetch('/moderate', { method: 'POST', headers: { 'x-token': token }, body: JSON.stringify(action) })
   const result = await response.json()
   if (!response.ok) throw new Error(result.error)
-  return result.comments
+  return result
 }
 
 // What a visitor wrote goes on the page as text, never as HTML.
-function entry (comment, run) {
+function entry (comment, run, visitors) {
   const item = piece('li', undefined, comment.parent ? 'under' : '')
   const head = piece('p')
   const post = piece('a', comment.post)
@@ -420,21 +420,31 @@ function entry (comment, run) {
     made.dataset.sure = '1'
     made.textContent = comment.parent ? 'Delete for good?' : 'Delete it and its answers for good?'
   })
-  item.append(head, piece('p', comment.body, 'text'), row)
+  // Who wrote it, as far as the site knows. A visitor who accepted the banner has a
+  // number, and with it a place, a device and what else they did on the site.
+  const visitor = visitors.find(each => each.n === comment.visitor)
+  const who = comment.mine ? [] : [
+    visitor ? 'Visitor ' + visitor.n : 'Did not accept tracking',
+    visitor && visitor.place, visitor && visitor.device, comment.email,
+    visitor && visitor.liked && 'liked ' + visitor.liked.split(' ').join(', '),
+    visitor && visitor.opened && 'opened ' + visitor.opened.split(' ').map(each => each.replace(':', ' x')).join(', '),
+    visitor && 'first here ' + when(visitor.first),
+  ].filter(Boolean)
+  item.append(head, ...(who.length ? [piece('p', who.join(' · '), 'quiet')] : []), piece('p', comment.body, 'text'), row)
   return item
 }
 
-function show (comments) {
-  const run = (action, done) => ask(action).then(list => { show(list); log(done) }).catch(error => log('Not done: ' + error.message))
+function show ({ comments, visitors = [] }) {
+  const run = (action, done) => ask(action).then(result => { show(result); log(done) }).catch(error => log('Not done: ' + error.message))
   const waiting = comments.filter(comment => !comment.ok)
   const shown = comments.filter(comment => comment.ok)
   $('waiting-head').textContent = 'Waiting (' + waiting.length + ')'
   $('shown-head').textContent = 'Shown on the site (' + shown.length + ')'
-  $('waiting').replaceChildren(...waiting.map(comment => entry(comment, run)))
-  $('shown').replaceChildren(...shown.map(comment => entry(comment, run)))
+  $('waiting').replaceChildren(...waiting.map(comment => entry(comment, run, visitors)))
+  $('shown').replaceChildren(...shown.map(comment => entry(comment, run, visitors)))
 }
 
-const load = () => ask({ do: 'list' }).then(list => { show(list); log(list.length ? '' : 'Nobody has written yet.') }).catch(error => log(error.message))
+const load = () => ask({ do: 'list' }).then(result => { show(result); log(result.comments.length ? '' : 'Nobody has written yet.') }).catch(error => log(error.message))
 $('reload').addEventListener('click', load)
 load()
 </script>

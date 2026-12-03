@@ -5,6 +5,7 @@
 //   POST /api/open      a post was opened: count the view, answer with its numbers and comments
 //   POST /api/like      like a post, or take the like back
 //   POST /api/comment   leave a comment; it is kept unseen until approved
+//   POST /api/forget    a visitor declined after accepting: drop what was kept about them
 //   GET  /api/counts    views, likes and comments of every post, for the lists
 //   POST /api/admin     list, approve, delete and answer comments. Needs the key
 //                       BLOG_ADMIN_KEY (a secret: npx wrangler secret put
@@ -15,6 +16,11 @@
 // kept as plain text (the page shows them as text, never as HTML), every
 // visitor is limited in how much they can send, and a visitor's network address
 // is only ever kept scrambled.
+//
+// A visitor who accepted the cookie banner (the page then sends consent: true)
+// is remembered under a number: when they came, roughly where from, with what
+// browser, which posts they opened and liked. Only the owner's list shows it.
+// Without that yes, a comment is stored with its name and words and no more.
 
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
@@ -31,6 +37,17 @@ const tables = [
   'CREATE TABLE IF NOT EXISTS likes (post TEXT NOT NULL, visitor TEXT NOT NULL, PRIMARY KEY (post, visitor))',
   'CREATE TABLE IF NOT EXISTS hits (who TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+  `CREATE TABLE IF NOT EXISTS visitors (
+    n INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, first INTEGER NOT NULL, last INTEGER NOT NULL,
+    place TEXT NOT NULL DEFAULT '', device TEXT NOT NULL DEFAULT '')`,
+  'CREATE TABLE IF NOT EXISTS opens (visitor TEXT NOT NULL, post TEXT NOT NULL, times INTEGER NOT NULL DEFAULT 1, last INTEGER NOT NULL, PRIMARY KEY (visitor, post))',
+]
+
+// Columns the comments table got after the first comments were stored. SQLite
+// cannot "add if missing": on a store that has them, adding fails and is passed over.
+const added = [
+  "ALTER TABLE comments ADD COLUMN visitor TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE comments ADD COLUMN email TEXT NOT NULL DEFAULT ''",
 ]
 
 export class Blog {
@@ -45,6 +62,9 @@ export class Blog {
 
 export function setup (sql) {
   for (const table of tables) sql.exec(table)
+  for (const column of added) {
+    try { sql.exec(column) } catch (error) { if (!/duplicate column/i.test(error.message)) throw error }
+  }
 }
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -77,6 +97,31 @@ const used = (sql, who, kind, since) => rows(sql, 'SELECT COUNT(*) AS n FROM hit
 function note (sql, who, kind, now) {
   sql.exec('DELETE FROM hits WHERE at < ?', now - DAY)
   sql.exec('INSERT INTO hits (who, kind, at) VALUES (?, ?, ?)', who, kind, now)
+}
+
+// A browser's long description of itself, cut down to "Chrome on Mac".
+const deviceOf = agent => {
+  const first = list => (list.find(([test]) => test.test(agent)) || [])[1]
+  return [
+    first([[/Edg\//, 'Edge'], [/OPR\//, 'Opera'], [/Firefox\//, 'Firefox'], [/Chrome\//, 'Chrome'], [/Safari\//, 'Safari']]),
+    first([[/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Android/, 'Android'], [/Windows/, 'Windows'], [/Mac OS X/, 'Mac'], [/Linux/, 'Linux']]),
+  ].filter(Boolean).join(' on ')
+}
+
+// Writes down a visitor who said yes to being remembered, or brings their line
+// up to date. worker.js sends the place along (x-place). One address cannot
+// fill the list with made-up visitors: past twenty new ones a day, no more are kept.
+function meet (request, sql, visitor, who, now) {
+  if (!rows(sql, 'SELECT 1 FROM visitors WHERE id = ?', visitor).length) {
+    if (used(sql, who, 'visitor', now - DAY) >= 20) return false
+    note(sql, who, 'visitor', now)
+  }
+  let place = ''
+  try { place = decodeURIComponent(request.headers.get('x-place') || '') } catch { /* a broken header: no place */ }
+  sql.exec(`INSERT INTO visitors (id, first, last, place, device) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT (id) DO UPDATE SET last = excluded.last, place = excluded.place, device = excluded.device`,
+  visitor, now, now, clean(place, 80), deviceOf(request.headers.get('user-agent') || ''))
+  return true
 }
 
 // A post is known once its page has been found among the site's files, so
@@ -151,16 +196,30 @@ export async function handle (request, sql, env, now = Date.now()) {
 
   // A page of some other site cannot send things here from a visitor's browser.
   if (request.headers.get('origin') !== url.origin) return json({ error: 'Forbidden' }, 403)
+
+  // A visitor who takes their yes back (Decline, after Accept): what was kept
+  // under their id goes. Their comments and likes stay, tied to nobody.
+  if (url.pathname === '/api/forget') {
+    const gone = visitorOf(data.visitor)
+    sql.exec('DELETE FROM visitors WHERE id = ?', gone)
+    sql.exec('DELETE FROM opens WHERE visitor = ?', gone)
+    sql.exec("UPDATE comments SET visitor = '' WHERE visitor = ?", gone)
+    return json({ forgotten: true })
+  }
+
   const post = data.post
   if (!await known(post, request, sql, env)) return json({ error: 'No such post.' }, 404)
   const who = await whoIs(request, sql)
   const visitor = visitorOf(data.visitor)
+  // The id is remembered only for a visitor who accepted the cookie banner.
+  const kept = data.consent === true && visitor && meet(request, sql, visitor, who, now) ? visitor : ''
 
   if (url.pathname === '/api/open') {
     // Past the limit the page still gets its answer; the view is just not counted.
     if (data.fresh === true && used(sql, who, 'view', now - HOUR) < 60) {
       note(sql, who, 'view', now)
       sql.exec('UPDATE posts SET views = views + 1 WHERE post = ?', post)
+      if (kept) sql.exec('INSERT INTO opens (visitor, post, last) VALUES (?, ?, ?) ON CONFLICT (visitor, post) DO UPDATE SET times = times + 1, last = excluded.last', kept, post, now)
     }
     return json(stateOf(sql, post, visitor))
   }
@@ -183,6 +242,9 @@ export async function handle (request, sql, env, now = Date.now()) {
     const name = clean(data.name, 40).replace(/\s+/g, ' ')
     const body = clean(data.body, 2000)
     if (!name || !body) return json({ error: 'Write a name and a comment.' }, 400)
+    // The email is optional and only the owner ever sees it.
+    const email = clean(data.email, 120)
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'That email address does not look right. Fix it or leave it empty.' }, 400)
     // An answer hangs under a comment that is already shown on the same post, one level deep.
     let parent = null
     if (data.parent !== null && data.parent !== undefined) {
@@ -197,7 +259,7 @@ export async function handle (request, sql, env, now = Date.now()) {
     if (rows(sql, 'SELECT COUNT(*) AS n FROM comments WHERE ok = 0')[0].n >= 300) return json({ error: 'Comments are paused for now.' }, 429)
     note(sql, who, 'comment', now)
     const twice = rows(sql, 'SELECT 1 FROM comments WHERE post = ? AND who = ? AND body = ? AND ok = 0', post, who, body).length > 0
-    if (!twice) sql.exec('INSERT INTO comments (post, parent, name, body, at, who) VALUES (?, ?, ?, ?, ?, ?)', post, parent, name, body, now, who)
+    if (!twice) sql.exec('INSERT INTO comments (post, parent, name, body, at, who, visitor, email) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', post, parent, name, body, now, who, kept, email)
     return json({ held: true })
   }
 
@@ -219,6 +281,17 @@ async function admin (request, data, sql, env, now) {
     sql.exec('UPDATE comments SET ok = 1 WHERE id = ?', to.id)
     sql.exec('INSERT INTO comments (post, parent, name, body, at, ok, mine) VALUES (?, ?, ?, ?, ?, 1, 1)', to.post, to.parent || to.id, clean(data.name, 40) || 'William Fan', body, now)
   } else if (data.do !== 'list') return json({ error: 'Not found' }, 404)
-  // Every answer carries the whole list: waiting ones first, newest on top.
-  return json({ comments: rows(sql, 'SELECT id, post, parent, name, body, at, ok, mine FROM comments ORDER BY ok, at DESC, id DESC LIMIT 500') })
+  // Every answer carries the whole list: waiting ones first, newest on top. A
+  // comment from a remembered visitor carries that visitor's number, and each
+  // such visitor comes along once, with the posts they liked and opened
+  // ("slug:times"). The id kept in their browser never leaves the store.
+  return json({
+    comments: rows(sql, `SELECT c.id, c.post, c.parent, c.name, c.body, c.at, c.ok, c.mine, c.email, v.n AS visitor
+      FROM comments c LEFT JOIN visitors v ON v.id = c.visitor
+      ORDER BY c.ok, c.at DESC, c.id DESC LIMIT 500`),
+    visitors: rows(sql, `SELECT v.n, v.first, v.last, v.place, v.device,
+        (SELECT group_concat(post, ' ') FROM likes WHERE visitor = v.id) AS liked,
+        (SELECT group_concat(post || ':' || times, ' ') FROM opens WHERE visitor = v.id) AS opened
+      FROM visitors v WHERE v.id IN (SELECT visitor FROM comments) ORDER BY v.n`),
+  })
 }
