@@ -151,6 +151,21 @@ assert.throws(broken(next => { next.site.home.push('sidebar') }), /neither a til
 assert.throws(broken(next => { next.site.hello = '' }), /site.hello/)
 assert.ok(standInLogo('<b>eta').includes('>B</text>') && !standInLogo('<b>eta').includes('<b>'))
 
+// The master view moves things on the real pages, so the pages say what each thing is:
+// the home page's parts in the order of site.home, and every project's card.
+const homeHtml = readFileSync(join(pub, 'index.html'), 'utf8')
+assert.deepEqual([...homeHtml.matchAll(/data-block="([a-z0-9-]+)"/g)].map(found => found[1]), ['hello', ...now.site.home])
+assert.deepEqual([...homeHtml.matchAll(/<li[^>]* data-project="([a-z0-9-]+)"/g)].map(found => found[1]).sort(), now.projects.map(project => project.slug).sort())
+// A tile's size is kept, one set back to the tile's own is dropped, and what is not a size is refused.
+const sized = sent()
+sized.site.sizes = { github: 'L', working: '' }
+assert.deepEqual(mergeSite(now, sized).site.sizes, { github: 'L' })
+const plain = sent()
+delete plain.site.sizes
+assert.equal('sizes' in mergeSite({ ...now, site: { ...now.site, sizes: { github: 'L' } } }, plain).site, false)
+assert.throws(broken(next => { next.site.sizes = { blog: 'L' } }), /only the tiles/)
+assert.throws(broken(next => { next.site.sizes = { github: 'XL' } }), /only the tiles/)
+
 // Home tiles fill whole rows in whatever order they are put: the usual three share
 // a row as they are, two of them stretch to fill it, and a full-width tile stands alone.
 assert.deepEqual(pack([5, 3, 4, 12]), [5, 3, 4, 12])
@@ -291,4 +306,4 @@ const passed = await trap.fetch(new Request('https://eastfra.com/api/open', { me
   { BLOG: { idFromName: () => 'blog', get: () => ({ fetch: async request => new Response(request.headers.get('x-place')) }) } }, {})
 assert.equal(await passed.text(), '')
 
-console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page, tags, share links and a feed entry; the editor saves what the build reads; changes from the master view are checked; home tiles fill their rows; the honeypot logs and answers; the song feed is read; comments wait for approval, likes and views are counted; a visitor is remembered only after a yes, and forgotten after a no')
+console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page, tags, share links and a feed entry; the editor saves what the build reads; changes from the master view are checked; home tiles fill their rows; the honeypot logs and answers; the song feed is read; comments wait for approval, likes and views are counted; a visitor is remembered only after a yes, and forgotten after a no; the pages mark what the master view moves, and a tile takes a size')

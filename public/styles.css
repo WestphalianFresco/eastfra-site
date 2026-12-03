@@ -388,14 +388,19 @@ figcaption { margin-top: 0.6rem; padding-inline: 0.4rem; font-size: 0.875rem; li
 /* ---------- Footer: the engraving ---------- */
 footer.wrap { margin-top: var(--gutter); padding-bottom: clamp(0.75rem, 2.5vw, 2rem); }
 .foot { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--tile); }
-.foot-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; padding: 1.5rem 1.8rem 0; }
+/* Its top is the site as lists of links: the name, then a column for each list. */
+.foot-top { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: start; gap: 1.5rem 2rem; padding: 1.8rem 1.8rem 0; }
 .foot-name { font-size: 1.45rem; }
-.foot nav { display: flex; flex-wrap: wrap; gap: 0.25rem clamp(1rem, 2.5vw, 2.2rem); font-weight: 600; }
-.foot nav a { transition: translate 0.6s var(--ease); }
-.foot nav a:hover { translate: 0 -0.2rem; }
+.foot nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
+.foot nav h2 { margin-bottom: 0.55rem; font: 600 0.8rem/1.5 var(--text); color: var(--soft); }
+.foot nav ul { display: grid; gap: 0.3rem; }
+.foot nav a, .legal a { display: inline-block; font-size: 0.9375rem; font-weight: 600; transition: translate 0.6s var(--ease); }
+.foot nav a:hover, .legal a:hover { translate: 0 -0.2rem; }
 /* The sky of the picture fades out, so it is pulled up under the links. */
 .plate { width: 100%; margin-top: -7%; }
-.credit { position: relative; padding: 0.4rem 1.8rem 1.2rem; font-size: 0.8rem; color: var(--soft); }
+.foot-end { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.4rem 2rem; padding: 0.4rem 1.8rem 1.2rem; }
+.credit { font-size: 0.8rem; color: var(--soft); }
+.legal { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 
 /* Not-found page */
 /* ---------- Being remembered: the question on every page, which first.js
@@ -443,6 +448,7 @@ html.lenis, html.lenis body { height: auto; }
 /* ---------- Narrower screens ---------- */
 @media (max-width: 62rem) {
   .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .foot-top { grid-template-columns: minmax(0, 1fr); }
   .s3 { grid-column: span 2; }
   .s4 { grid-column: span 3; }
   .s5, .s6, .s7, .s8, .s9, .s12 { grid-column: span 6; }
@@ -453,6 +459,7 @@ html.lenis, html.lenis body { height: auto; }
   .body, .smaller { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 40rem) {
+  .foot nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .s3, .s4, .hello, .face, .m2, .m3, .m4, .m5 { grid-column: span 6; }
   .share { margin-left: 0; }
   .face { aspect-ratio: 1; }

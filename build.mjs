@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readSite } from './content/site.mjs'
+import { readSite, SIZES } from './content/site.mjs'
 
 // What the site says (content/site.json). Read again at the start of every
 // build, so the editor's next build shows what was just saved.
@@ -207,7 +207,7 @@ export function spans (count) {
 // direct children on purpose: the stylesheet lines each part up with the same
 // part of the tiles beside it.
 function card (project, span) {
-  return `<li class="tile ink proj s${span}" data-in>
+  return `<li class="tile ink proj s${span}" data-project="${project.slug}" data-in>
   <div class="logo"><img src="/logos/${project.slug}.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div>
   <h3><a href="/projects/${project.slug}/">${esc(project.question)}</a></h3>
   <p class="row"><b>${esc(project.name)}</b><span>${meta(project)}</span></p>
@@ -225,7 +225,7 @@ const meta = project => esc(project.kind ? project.kind + ', ' : 'Started ') + m
 function projectGroup ([key, label]) {
   const mine = projects.filter(project => project.group === key)
   const widths = spans(mine.length)
-  return `<section class="bento group" aria-labelledby="${key}-heading">
+  return `<section class="bento group" data-block="${key}" aria-labelledby="${key}-heading">
   <div class="tile mark name s3" data-in><p class="quiet">${mine.length} ${mine.length === 1 ? 'project' : 'projects'}</p><h2 id="${key}-heading">${esc(label)}</h2></div>
   <ul class="cards">
 ${mine.map((project, index) => card(project, widths[index])).join('\n')}
@@ -302,7 +302,7 @@ function postCard (note, span) {
 function blogBlock (notes) {
   const shown = notes.slice(0, 3)
   const widths = spans(shown.length)
-  return `<section class="bento group" aria-labelledby="blog-heading">
+  return `<section class="bento group" data-block="blog" aria-labelledby="blog-heading">
   <div class="tile mark name s3" data-in><p class="quiet"><a href="/notes/">${notes.length} ${notes.length === 1 ? 'post' : 'posts'}</a></p><h2 id="blog-heading">Blog</h2></div>
   ${shown.length
     ? '<ul class="cards">\n' + shown.map((note, index) => postCard(note, widths[index])).join('\n') + '\n  </ul>'
@@ -324,6 +324,18 @@ function layout ({ path, title, description, section, body, head = '', tail = ''
     calendar(github),
     `<img class="dots" src="${files.portrait}" alt="" loading="lazy" decoding="async">`,
   ].map((pane, index) => `<div class="pane pane-${index}">${pane}</div>`).join('\n        ')
+  // The foot of every page: the whole site as lists of links, a column each.
+  const map = [
+    ['Site', [['Home', '/'], ['Projects', '/projects/'], ['Blog', '/notes/'], ['RSS', '/feed.xml']]],
+    ['Projects', projects.map(project => [project.name, '/projects/' + project.slug + '/'])],
+    ['Blog topics', tagsOf(notes).map(tag => [tag.name, '/notes/tags/' + tag.slug + '/'])],
+    ['Elsewhere', [['GitHub', site.github], ['LinkedIn', site.linkedin]]],
+  ].filter(([, list]) => list.length).map(([heading, list]) => `<div>
+          <h2>${heading}</h2>
+          <ul>
+            ${list.map(([label, href]) => `<li><a href="${esc(href)}">${esc(label)}</a></li>`).join('\n            ')}
+          </ul>
+        </div>`).join('\n        ')
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -376,11 +388,14 @@ ${body}
     <div class="foot-top">
       <a class="foot-name" href="/">${esc(site.name)}</a>
       <nav aria-label="Footer">
-        ${[...links, ['RSS', '/feed.xml'], ['Privacy', '/privacy/']].map(([label, href]) => `<a href="${href}">${label}</a>`).join('\n        ')}
+        ${map}
       </nav>
     </div>
     <img class="plate" src="/img/alpine-valley-1600.webp" srcset="/img/alpine-valley-1000.webp 1000w, /img/alpine-valley-1600.webp 1600w, /img/alpine-valley-2400.webp 2400w" sizes="(min-width: 84rem) 80rem, 96vw" width="2400" height="1677" loading="lazy" decoding="async" alt="An engraved alpine valley: a river between steep rocks, a walled town on a ridge, and travellers with pack mules on the road.">
-    <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
+    <div class="foot-end">
+      <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
+      <p class="legal"><a href="/privacy/">Privacy</a><a href="/privacy/" data-ask>Cookie preferences</a></p>
+    </div>
   </div>
 </footer>
 
@@ -414,7 +429,7 @@ function homePage (notes, github, dots, files) {
     // "<" is escaped so nothing in the data can close the script element early.
     head: '<script type="application/ld+json">\n' + JSON.stringify(person, null, 2).replace(/</g, '\\u003c') + '\n</script>\n',
     body: `<div class="bento">
-  <div class="tile hello s8" data-in>
+  <div class="tile hello s8" data-block="hello" data-in>
     <h1>${esc(site.hello)}</h1>
   </div>
   <figure class="tile ink face s4" data-in data-dots="${dots.join(' ')}" role="img" aria-label="Portrait of William Fan drawn in dots">
@@ -473,7 +488,7 @@ const homeTiles = (notes, github) => ({
   github: {
     wide: 5,
     mid: 6,
-    html: spans => `<section class="tile ink pulse ${spans}" aria-labelledby="github-heading" data-in>
+    html: spans => `<section class="tile ink pulse ${spans}" data-block="github" aria-labelledby="github-heading" data-in>
   <div class="head"><h2 class="label" id="github-heading">GitHub activity</h2><p class="quiet"><a href="${site.github}">@${esc(site.github.split('/').pop())}</a></p></div>
   ${calendar(github)}
   <div class="head">
@@ -485,7 +500,7 @@ const homeTiles = (notes, github) => ({
   listening: {
     wide: 3,
     mid: 2,
-    html: spans => `<section class="tile mark tune ${spans}" aria-labelledby="tune-heading" data-in>
+    html: spans => `<section class="tile mark tune ${spans}" data-block="listening" aria-labelledby="tune-heading" data-in>
   <h2 class="label" id="tune-heading">Music on repeat</h2>
   <div class="disc">${poster(site.listening)}</div>
   <div>
@@ -497,7 +512,7 @@ const homeTiles = (notes, github) => ({
   working: {
     wide: 4,
     mid: 4,
-    html: spans => `<section class="tile doing ${spans}" aria-labelledby="doing-heading" data-in>
+    html: spans => `<section class="tile doing ${spans}" data-block="working" aria-labelledby="doing-heading" data-in>
   <h2 class="label" id="doing-heading">Currently working on</h2>
   <p class="task">${esc(site.now)}</p>
 </section>`,
@@ -519,7 +534,8 @@ function homeSections (notes, github) {
   }
   for (const key of site.home) {
     const group = groups.find(([name]) => name === key)
-    if (key === 'blog') { closeRun(); blocks.push(blogBlock(notes)) } else if (tiles[key]) run.push(tiles[key])
+    // A tile given a size in site.sizes asks for that much room instead of its own.
+    if (key === 'blog') { closeRun(); blocks.push(blogBlock(notes)) } else if (tiles[key]) run.push({ ...tiles[key], ...SIZES[(site.sizes || {})[key]] })
     else if (group) { closeRun(); blocks.push(projectGroup(group)) } else throw new Error('site.home lists "' + key + '", which is neither a tile nor a project group')
   }
   closeRun()
@@ -551,7 +567,7 @@ function projectPage (project, index) {
   const previous = projects[index - 1]
   const next = projects[index + 1]
   const rows = project.rows.map(([label, text]) =>
-    `      <div><dt>${esc(label)}</dt><dd>${label === 'Built with' ? stack(project) : esc(text)}</dd></div>`).join('\n')
+    `      <div data-row="${esc(label)}"><dt>${esc(label)}</dt><dd>${label === 'Built with' ? stack(project) : esc(text)}</dd></div>`).join('\n')
   const links = project.links.length
     ? '\n    <p class="links">' + project.links.map(([label, url]) => `<a href="${url}">${esc(label)}</a>`).join('') + '</p>'
     : ''
@@ -560,7 +576,7 @@ function projectPage (project, index) {
     section: 'projects',
     title: project.name + ': ' + project.question + ' | William Fan',
     description: project.what,
-    body: `<article>
+    body: `<article data-project="${project.slug}">
   <header class="page-head">
     <p class="crumb" data-in><a href="/projects/">Projects</a></p>
     <h1 data-in>${esc(project.question)}</h1>

@@ -39,6 +39,16 @@ addEventListener('DOMContentLoaded', () => {
       showChoice()
     })
   }
+  // "Cookie preferences" at the foot of the page brings the question back.
+  for (const link of document.querySelectorAll('[data-ask]')) {
+    link.addEventListener('click', event => {
+      const ask = document.querySelector('.ask')
+      if (!ask) return // no banner on this page: the link goes to /privacy/, which has the two buttons
+      event.preventDefault()
+      ask.hidden = false
+      ask.querySelector('button').focus()
+    })
+  }
   showChoice()
 })
 // Back on a page the browser kept as it was: the answer may have been given since.
