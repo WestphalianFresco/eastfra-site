@@ -9,7 +9,9 @@
 //            tile links to a YouTube Music search); home (the home page under
 //            the greeting, top to bottom: the tiles 'github', 'listening',
 //            'working' and 'blog', where tiles next to each other share a row,
-//            and the project groups by their key)
+//            and the project groups by their key); sizes (optional: how much
+//            room a tile asks for, S, M or L, e.g. { "github": "L" }; a tile
+//            without one keeps its own)
 // groups     the project groups in order: [key, heading]
 // projects   in the order they appear inside their group
 //   kind     optional; replaces "Started" in the small line under the name
@@ -24,6 +26,9 @@ import { readFileSync } from 'node:fs'
 
 export const siteFile = new URL('./site.json', import.meta.url)
 export const TILES = ['github', 'listening', 'working', 'blog']
+// The sizes a tile can be given: the columns it asks for of 12 on a wide
+// screen and of 6 on a middle-sized one. Rows are still filled (pack, build.mjs).
+export const SIZES = { S: { wide: 3, mid: 2 }, M: { wide: 4, mid: 3 }, L: { wide: 6, mid: 6 } }
 
 // Returns the content if it is sound, and says what is wrong if it is not.
 export function checkSite (data) {
@@ -52,6 +57,9 @@ export function checkSite (data) {
   list(site.home, 'site.home')
   for (const key of site.home) if (!TILES.includes(key) && !groupKeys.includes(key)) fail('site.home lists "' + key + '", which is neither a tile nor a project group')
   if (new Set(site.home).size !== site.home.length) fail('site.home lists something twice')
+  for (const [key, size] of Object.entries(site.sizes || {})) {
+    if (!TILES.includes(key) || key === 'blog' || !SIZES[size]) fail('site.sizes gives "' + key + '" the size "' + size + '"; only the tiles github, listening and working take S, M or L')
+  }
 
   list(projects, 'projects')
   const seen = new Set()

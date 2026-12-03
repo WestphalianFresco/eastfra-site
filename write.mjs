@@ -3,8 +3,8 @@
 // paste or drop, Save (local preview) and Publish (deploy, commit, push).
 // Its second page, /comments, is where comments left on the live site are
 // read, approved, answered and deleted. Its third, /master, edits the rest of
-// the site: the home page's words and order, and the projects (edit, add,
-// drag into another order or group).
+// the site on the real pages: click a block to change its words in the panel
+// beside it, drag a block, a project's card or a line of a project to move it.
 // It only listens on this Mac, and every request that changes something must
 // carry the token that is printed into the page, so no other website open in
 // the browser can save or publish through it.
@@ -468,6 +468,10 @@ export function mergeSite (current, incoming) {
     listening: { title: line(song.title), artist: line(song.artist), ...(line(song.url) ? { url: line(song.url) } : {}) },
     home: (Array.isArray(from.home) ? from.home : []).map(line),
   }
+  // A tile's size: kept when one is chosen, gone when it is set back to its own.
+  const sizes = Object.fromEntries(Object.entries(from.sizes || {}).map(([key, size]) => [line(key), line(size)]).filter(([, size]) => size))
+  if (Object.keys(sizes).length) site.sizes = sizes
+  else delete site.sizes
   const projects = (Array.isArray(incoming && incoming.projects) ? incoming.projects : []).map(project => {
     const figure = project.figure || {}
     return {
@@ -550,85 +554,87 @@ const masterPage = () => `<!doctype html>
 <title>Master | eastfra.com</title>
 <link rel="stylesheet" href="/styles.css">
 <style>
-  .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding-block: 0.75rem; background: var(--paper); border-bottom: 1px solid var(--rule); font-weight: 600; }
+  body { overflow: hidden; }
+  .app { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--rule); font-weight: 600; }
   .bar .space { flex: 1; }
   button, input, select, textarea { font: inherit; color: inherit; background: none; border: 1px solid var(--rule); border-radius: 0; padding: 0.3rem 0.65rem; }
   button { cursor: pointer; }
-  button:hover:not(:disabled), #publish { background: var(--mark); }
+  button:hover:not(:disabled), #publish, .sizes [aria-pressed="true"] { background: var(--mark); }
   button:disabled { opacity: 0.45; }
-  h1 { margin-block: 1.5rem 0.25rem; font: 900 clamp(2rem, 5vw, 3.5rem)/1 var(--display); }
-  h2 { margin-block: 2.2rem 0.75rem; font: 900 1.5rem/1 var(--display); text-transform: uppercase; }
-  h3 { margin-block: 1.2rem 0.5rem; font-size: 1rem; }
-  #log { min-height: 1.5em; white-space: pre-wrap; color: var(--soft); }
-  .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; align-items: start; padding-bottom: 4rem; }
+  /* The page on the left is the real one, as built. Narrower than a desk screen, it is shown smaller rather than in its phone layout. */
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; min-height: 0; }
+  #stage-box { position: relative; overflow: hidden; background: var(--tile); }
+  #stage { display: block; border: 0; transform-origin: 0 0; }
+  #panel { overflow: auto; padding: 1rem 1.2rem 3rem; border-left: 1px solid var(--rule); }
+  #panel h2 { margin-block: 0.4rem 0.6rem; font: 900 1.5rem/1 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
+  #log { min-height: 3em; white-space: pre-wrap; font-size: 0.85rem; color: var(--soft); }
   label { display: grid; gap: 0.2rem; margin-top: 0.7rem; font-size: 0.85rem; font-weight: 600; }
   label input, label select, label textarea { width: 100%; font-weight: 400; font-size: 1rem; background: color-mix(in oklab, var(--paper) 55%, white); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
   .check { display: flex; align-items: center; gap: 0.5rem; }
   .check input { width: auto; }
-  .sort { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; min-height: 2.6rem; }
-  .sort li { display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0.7rem; border-radius: 0.7rem; background: var(--tile); cursor: grab; }
-  .sort li::before { content: "⋮⋮"; color: var(--soft); letter-spacing: -0.2em; }
-  .sort li.moving { opacity: 0.4; }
-  .sort li.on { outline: 3px solid var(--ink); }
-  .sort img { width: 2.2rem; height: 2.2rem; border-radius: 0.5rem; background: var(--ink); }
-  .sort small { display: block; color: var(--soft); }
-  #editor { position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow: auto; padding: 1.2rem 1.4rem 1.5rem; border-radius: 1.2rem; background: var(--tile); }
-  #editor h2 { margin-top: 0; }
-  .pics { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.75rem; align-items: center; margin-top: 0.9rem; }
+  .sizes { display: flex; gap: 0.35rem; margin-top: 0.3rem; }
+  .sizes button { flex: 1; }
+  .pics { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.75rem; align-items: center; margin-top: 0.9rem; }
   .pics img { width: 100%; border-radius: 0.6rem; border: 1px solid var(--rule); }
   .pics img.logo { background: var(--ink); border: 0; }
   dialog { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); width: min(32rem, 90vw); }
   dialog input { width: 100%; margin-block: 0.6rem 1rem; }
-  @media (max-width: 62rem) { .cols { grid-template-columns: minmax(0, 1fr); } #editor { position: static; } }
 </style>
-<main class="wrap">
-  <div class="bar"><a href="/write">Write</a><a href="/comments">Comments</a><span>Master</span><span class="space"></span><button id="save" disabled>Save</button><a href="/" target="_blank">Preview</a><button id="publish">Publish</button></div>
-  <h1>Master</h1>
-  <p id="log" aria-live="polite">Change anything, drag things into another order, then Save. Nothing is live until you press Publish.</p>
-  <div class="cols">
-    <div>
-      <h2>Home page</h2>
-      <label>Greeting<input id="hello"></label>
-      <label>Currently working on<input id="now"></label>
-      <div class="two"><label>Music on repeat: the piece<input id="song"></label><label>By<input id="artist"></label></div>
-      <label>Music on repeat: link (a YouTube video puts its picture on the record; empty = a YouTube Music search for the piece)<input id="songurl" placeholder="https://"></label>
-      <h3>Order under the greeting (drag)</h3>
-      <ol class="sort" id="home" data-kind="home"></ol>
-      <h2>Projects</h2>
-      <p class="quiet">Drag a project up or down, or into the other group. Click one to edit it.</p>
-      <div id="groups"></div>
-      <p><button id="add" type="button">Add a project</button></p>
+<div class="app">
+  <div class="bar"><a href="/write">Write</a><a href="/comments">Comments</a><span>Master</span><select id="where" aria-label="The page shown"></select><button id="add" type="button">Add a project</button><span class="space"></span><button id="save" disabled>Save</button><a href="/" target="_blank">Preview</a><button id="publish">Publish</button></div>
+  <div class="work">
+    <div id="stage-box"><iframe id="stage" src="/" title="The page being edited"></iframe></div>
+    <div id="panel">
+      <p id="log" aria-live="polite">Click a block on the page to edit it. Drag a block to move it. Every change is saved on this Mac and shown on the page. Nothing is live until you press Publish.</p>
+      <h2 id="panel-title">Master</h2>
+      <div data-for="hello"><label>Greeting<input id="hello"></label></div>
+      <div data-for="working"><label>Currently working on<input id="now"></label></div>
+      <div data-for="listening">
+        <div class="two"><label>The piece<input id="song"></label><label>By<input id="artist"></label></div>
+        <label>Link (a YouTube video puts its picture on the record; empty = a YouTube Music search for the piece)<input id="songurl" placeholder="https://"></label>
+      </div>
+      <p class="quiet" data-for="github">Drawn from your GitHub activity each time the site is built.</p>
+      <p class="quiet" data-for="blog">The three newest posts. Posts are written and changed on the <a href="/write">Write</a> page.</p>
+      <p class="quiet" data-for="group">Drag a card to another place in the group, or into the other group. Click a card to edit the project.</p>
+      <div data-for="github listening working"><label>Size on a wide screen</label><div class="sizes" id="size"><button type="button" data-size="">Its own</button><button type="button" data-size="S">S</button><button type="button" data-size="M">M</button><button type="button" data-size="L">L</button></div><p class="quiet">Tiles in a row always fill the row, so a size is how much of it a tile asks for.</p></div>
+      <form id="editor" data-for="project">
+        <p><button id="p-open" type="button">Open its page</button></p>
+        <label>Name<input id="p-name"></label>
+        <label>The question on its card<input id="p-question"></label>
+        <label>What it is, in one sentence<input id="p-what"></label>
+        <div class="two"><label>Started<input id="p-started" type="month"></label><label>Kind (optional, replaces "Started")<input id="p-kind" placeholder="Team project"></label></div>
+        <label>You give it<input id="p-give"></label>
+        <label>You get<input id="p-get"></label>
+        <label>My part (optional)<input id="p-part"></label>
+        <label>Built with (commas between them)<input id="p-built"></label>
+        <p class="quiet">On the project's page, drag these lines into another order.</p>
+        <label>Links, one per line: Label | https://address<textarea id="p-links" rows="2"></textarea></label>
+        <div class="pics"><img id="p-shot" alt=""><div><button id="p-shot-pick" type="button">Change the screenshot</button><input id="p-shot-file" type="file" accept="image/*" hidden></div></div>
+        <label>What the screenshot shows, for people who cannot see it<textarea id="p-alt" rows="2"></textarea></label>
+        <label>Caption under the screenshot<input id="p-caption"></label>
+        <label class="check"><input id="p-bare" type="checkbox">The screenshot has its own edge (no border around it)</label>
+        <div class="pics"><img class="logo" id="p-logo" alt=""><div><button id="p-logo-pick" type="button">Change the logo (SVG)</button><input id="p-logo-file" type="file" accept=".svg,image/svg+xml" hidden><p class="quiet">A new project gets a ring with its first letter until a logo is drawn.</p></div></div>
+      </form>
     </div>
-    <form id="editor" hidden>
-      <h2 id="p-title"></h2>
-      <label>Name<input id="p-name"></label>
-      <label>The question on its card<input id="p-question"></label>
-      <label>What it is, in one sentence<input id="p-what"></label>
-      <div class="two"><label>Started<input id="p-started" type="month"></label><label>Kind (optional, replaces "Started")<input id="p-kind" placeholder="Team project"></label></div>
-      <label>You give it<input id="p-give"></label>
-      <label>You get<input id="p-get"></label>
-      <label>My part (optional)<input id="p-part"></label>
-      <label>Built with (commas between them)<input id="p-built"></label>
-      <label>Links, one per line: Label | https://address<textarea id="p-links" rows="2"></textarea></label>
-      <div class="pics"><img id="p-shot" alt=""><div><button id="p-shot-pick" type="button">Change the screenshot</button><input id="p-shot-file" type="file" accept="image/*" hidden></div></div>
-      <label>What the screenshot shows, for people who cannot see it<textarea id="p-alt" rows="2"></textarea></label>
-      <label>Caption under the screenshot<input id="p-caption"></label>
-      <label class="check"><input id="p-bare" type="checkbox">The screenshot has its own edge (no border around it)</label>
-      <div class="pics"><img class="logo" id="p-logo" alt=""><div><button id="p-logo-pick" type="button">Change the logo (SVG)</button><input id="p-logo-file" type="file" accept=".svg,image/svg+xml" hidden><p class="quiet">A new project gets a ring with its first letter until a logo is drawn.</p></div></div>
-    </form>
   </div>
-</main>
+</div>
 <dialog id="ask"><form method="dialog"><label><span id="ask-label"></span><input id="ask-input"></label><button value="ok">OK</button> <button value="">Cancel</button></form></dialog>
 <script>
 const token = '${token}'
 let data = ${JSON.stringify(forMaster()).replace(/</g, '\\u003c')}
-const TILES = { github: 'GitHub activity', listening: 'Music on repeat', working: 'Currently working on', blog: 'Blog' }
+const TILES = { hello: 'Greeting', github: 'GitHub activity', listening: 'Music on repeat', working: 'Currently working on', blog: 'Blog' }
 const $ = id => document.getElementById(id)
 const log = text => { $('log').textContent = text }
 const piece = (tag, text, name) => { const made = document.createElement(tag); if (text !== undefined) made.textContent = text; if (name) made.className = name; return made }
-let current = null   // the project in the form
+const stage = $('stage')
+let current = null   // the project in the panel
+let picked = null    // or the block in the panel: 'hello', a tile, 'blog' or a group's key
 let saved = ''       // what was last saved, to know whether Save has anything to do
+let where = '/'      // the page on the stage
+let keep = 0         // how far down the stage was, to come back to the same place
+const built = new Set(data.projects.map(project => project.slug)) // projects that have a page
 
 async function post (path, body) {
   const response = await fetch(path, { method: 'POST', headers: { 'x-token': token }, body })
@@ -637,54 +643,56 @@ async function post (path, body) {
   return result
 }
 
-// ---------- the page from the data ----------
-const groupName = key => (data.groups.find(group => group[0] === key) || [key, key])[1]
-function projectRow (project) {
-  const item = piece('li')
-  item.draggable = true
-  item.dataset.slug = project.slug
-  const logo = piece('img')
-  logo.src = '/logos/' + project.slug + '.svg'
-  logo.alt = ''
-  const words = piece('span', project.name)
-  words.append(piece('small', project.question))
-  item.append(logo, words)
-  item.addEventListener('click', () => edit(project))
-  return item
-}
+// ---------- the panel from the data ----------
+const groupOf = key => data.groups.find(group => group[0] === key)
 function draw () {
   $('hello').value = data.site.hello
   $('now').value = data.site.now
   $('song').value = data.site.listening.title
   $('artist').value = data.site.listening.artist
   $('songurl').value = data.site.listening.url || ''
-  $('home').replaceChildren(...data.site.home.map(key => { const item = piece('li', TILES[key] || groupName(key)); item.draggable = true; item.dataset.key = key; return item }))
-  $('groups').replaceChildren(...data.groups.flatMap(([key, label]) => {
-    const list = piece('ol', undefined, 'sort')
-    list.dataset.kind = 'projects'
-    list.dataset.group = key
-    list.append(...data.projects.filter(project => project.group === key).map(projectRow))
-    return [piece('h3', label), list]
-  }))
+  const pages = [['/', 'Home page'], ['/projects/', 'Projects page'], ...data.projects.filter(project => built.has(project.slug)).map(project => ['/projects/' + project.slug + '/', 'Project: ' + project.name])]
+  $('where').replaceChildren(...pages.map(([path, label]) => { const option = piece('option', label); option.value = path; return option }))
+  $('where').value = where
+  panel()
+}
+// Shows the part of the panel that belongs to what was clicked, and rings it on the page.
+function panel () {
+  const which = current ? 'project' : groupOf(picked) ? 'group' : picked || 'none'
+  for (const part of document.querySelectorAll('[data-for]')) part.hidden = !part.dataset.for.split(' ').includes(which)
+  $('panel-title').textContent = current ? current.name || 'New project' : groupOf(picked) ? groupOf(picked)[1] : TILES[picked] || 'Master'
+  const size = (data.site.sizes || {})[picked] || ''
+  for (const button of $('size').children) button.setAttribute('aria-pressed', String(button.dataset.size === size))
+  if (current) $('p-open').hidden = !built.has(current.slug) || where === '/projects/' + current.slug + '/'
   mark()
 }
-const mark = () => document.querySelectorAll('[data-slug]').forEach(item => item.classList.toggle('on', Boolean(current) && item.dataset.slug === current.slug))
+function mark () {
+  const page = stage.contentDocument
+  if (!page) return
+  for (const on of page.querySelectorAll('.m-on')) on.classList.remove('m-on')
+  const on = current ? page.querySelector('[data-project="' + current.slug + '"]') : picked ? page.querySelector('[data-block="' + picked + '"]') : null
+  if (on) on.classList.add('m-on')
+}
 
-// ---------- the data from the page ----------
+// ---------- the data from the panel ----------
 const rowOf = (project, label) => (project.rows.find(row => row[0] === label) || ['', ''])[1]
 function collect () {
   data.site.hello = $('hello').value
   data.site.now = $('now').value
   data.site.listening = { title: $('song').value, artist: $('artist').value, url: $('songurl').value.trim() }
-  data.site.home = [...$('home').children].map(item => item.dataset.key)
-  // The order and group of every project is where its row now sits.
-  const bySlug = new Map(data.projects.map(project => [project.slug, project]))
-  data.projects = [...document.querySelectorAll('[data-kind=projects]')].flatMap(list =>
-    [...list.children].map(item => Object.assign(bySlug.get(item.dataset.slug), { group: list.dataset.group })))
+  // The order of the home page and of the projects is changed by dragging, straight in the data.
   if (current) {
-    const known = ['You give it', 'You get', 'My part', 'Built with']
+    const typed = { 'You give it': $('p-give').value, 'You get': $('p-get').value, 'My part': $('p-part').value, 'Built with': $('p-built').value }
     Object.assign(current, { name: $('p-name').value, question: $('p-question').value, what: $('p-what').value, started: $('p-started').value, kind: $('p-kind').value })
-    current.rows = [['You give it', $('p-give').value], ['You get', $('p-get').value], ['My part', $('p-part').value], ...current.rows.filter(row => !known.includes(row[0])), ['Built with', $('p-built').value]]
+    // Lines keep the order they have on the project's page; a new one goes above "Built with".
+    const rows = current.rows.map(([label, text]) => [label, label in typed ? typed[label] : text])
+    for (const label of Object.keys(typed)) {
+      if (rows.some(row => row[0] === label)) continue
+      const last = rows.findIndex(row => row[0] === 'Built with')
+      if (last < 0 || label === 'Built with') rows.push([label, typed[label]])
+      else rows.splice(last, 0, [label, typed[label]])
+    }
+    current.rows = rows
     current.links = $('p-links').value.split('\\n').map(line => line.split('|').map(part => part.trim())).filter(parts => parts.length === 2)
     if (current.figure) Object.assign(current.figure, { alt: $('p-alt').value, caption: $('p-caption').value, bare: $('p-bare').checked })
   }
@@ -692,12 +700,17 @@ function collect () {
 }
 const touched = () => { $('save').disabled = collect() === saved }
 
-// ---------- one project in the form ----------
+// ---------- one block or one project in the panel ----------
+function pick (key) {
+  collect()
+  current = null
+  picked = key
+  panel()
+}
 function edit (project) {
   collect()
   current = project
-  $('editor').hidden = false
-  $('p-title').textContent = project.name || 'New project'
+  picked = null
   $('p-name').value = project.name
   $('p-question').value = project.question
   $('p-what').value = project.what
@@ -714,7 +727,7 @@ function edit (project) {
   $('p-caption').value = figure ? figure.caption : ''
   $('p-bare').checked = Boolean(figure && figure.bare)
   $('p-logo').src = '/logos/' + project.slug + '.svg?' + Date.now()
-  mark()
+  panel()
 }
 
 // A small question box (the page never uses the browser's own pop-ups).
@@ -734,10 +747,9 @@ $('add').addEventListener('click', async () => {
   collect()
   const project = { slug, name, group: data.groups[0][0], question: '', started: new Date().toLocaleDateString('en-CA').slice(0, 7), what: '', figure: null, rows: [], links: [] }
   data.projects.push(project)
-  draw()
   edit(project)
   touched()
-  log('Fill in the form and add a screenshot, then Save. The page address will be /projects/' + slug + '/.')
+  log('Fill in the form and add a screenshot. Its card shows up on the page once everything it needs is there. The page address will be /projects/' + slug + '/.')
 })
 
 // A screenshot is redrawn in the browser at two widths and stored as WebP:
@@ -761,7 +773,7 @@ $('p-shot-file').addEventListener('change', async () => {
     current.figure = { base, widths, width: full, height: Math.round(picture.height * full / picture.width), alt: $('p-alt').value, caption: $('p-caption').value, bare: $('p-bare').checked }
     $('p-shot').src = '/img/' + base + '-' + widths[0] + '.webp'
     touched()
-    log('Screenshot added. Describe it in the two fields under it, then Save.')
+    log('Screenshot added. Describe it in the two fields under it.')
   } catch (error) { log('Screenshot not added: ' + error.message) }
 })
 $('p-logo-pick').addEventListener('click', () => $('p-logo-file').click())
@@ -772,48 +784,177 @@ $('p-logo-file').addEventListener('change', async () => {
   try {
     await post('/master/logo?slug=' + current.slug, file)
     $('p-logo').src = '/logos/' + current.slug + '.svg?' + Date.now()
-    draw()
+    show(where)
     log('Logo replaced.')
   } catch (error) { log('Logo not replaced: ' + error.message) }
 })
 
-// ---------- dragging ----------
-// A row can be dropped anywhere in a list of its own kind: projects into
-// either group, home sections among themselves.
-let dragged = null
-document.addEventListener('dragstart', event => {
-  const item = event.target.closest && event.target.closest('.sort > li')
-  if (!item) return
-  dragged = item
-  event.dataTransfer.effectAllowed = 'move'
-  item.classList.add('moving')
-})
-document.addEventListener('dragover', event => {
-  const list = event.target.closest && event.target.closest('.sort')
-  if (!dragged || !list || list.dataset.kind !== dragged.parentElement.dataset.kind) return
-  event.preventDefault()
-  const next = [...list.children].find(item => item !== dragged && event.clientY < item.getBoundingClientRect().top + item.offsetHeight / 2)
-  list.insertBefore(dragged, next || null)
-})
-document.addEventListener('dragend', () => {
-  if (dragged) dragged.classList.remove('moving')
-  dragged = null
-  touched()
+// ---------- the page on the stage ----------
+// The real page, as built, in a frame. What can be edited or moved carries a
+// mark from build.mjs: data-block (a part of the home page), data-project (a
+// project's card, or its whole page) and data-row (a line on a project's page).
+const WIDE = 1280 // narrower than this the stage is scaled down, so the page keeps its wide layout
+function fit () {
+  const box = $('stage-box')
+  const scale = Math.min(1, box.clientWidth / WIDE)
+  stage.style.width = box.clientWidth / scale + 'px'
+  stage.style.height = box.clientHeight / scale + 'px'
+  stage.style.transform = 'scale(' + scale + ')'
+}
+new ResizeObserver(fit).observe($('stage-box'))
+
+// Shows a page. A new address each time, so the browser fetches the page again
+// and the page takes it as arriving from itself: no entrance plays.
+function show (path) {
+  keep = path === where && stage.contentWindow ? stage.contentWindow.scrollY : 0
+  where = path
+  $('where').value = path
+  stage.contentWindow.location.replace(path + '?m=' + Date.now())
+}
+$('where').addEventListener('change', () => { show($('where').value); panel() })
+$('p-open').addEventListener('click', () => { if (current) { show('/projects/' + current.slug + '/'); panel() } })
+
+const movable = '[data-row], li[data-project], [data-block]'
+const stageStyle = [
+  '.ask { display: none !important; }',
+  'a { cursor: inherit !important; }',
+  '[data-block], li[data-project], [data-row] { cursor: grab; }',
+  '[data-block="hello"], article[data-project] :is(h1, .lede, figure, .links, .page-head .quiet) { cursor: pointer; }',
+  '[data-block]:hover:not(:has(li[data-project]:hover)), li[data-project]:hover, [data-row]:hover, article[data-project] :is(h1, .lede, figure, .links, .page-head .quiet):hover { outline: 2px dashed color-mix(in oklab, var(--ink) 45%, transparent); outline-offset: 3px; }',
+  '.m-on { outline: 3px solid var(--ink) !important; outline-offset: 3px; }',
+  '.m-moving { opacity: 0.35; }',
+  '.m-x.m-before { box-shadow: -0.45rem 0 0 var(--ink) !important; }',
+  '.m-x.m-after { box-shadow: 0.45rem 0 0 var(--ink) !important; }',
+  '.m-y.m-before { box-shadow: 0 -0.45rem 0 var(--ink) !important; }',
+  '.m-y.m-after { box-shadow: 0 0.45rem 0 var(--ink) !important; }',
+  '.m-into { outline: 4px solid var(--ink) !important; outline-offset: 3px; }',
+].join('\\n')
+
+let moving = null // what is being dragged: { kind, id, el }
+let spot = null   // where it would land: { el, after, across } or { el, into }
+const kindOf = el => el.dataset.row !== undefined ? 'row' : el.dataset.project !== undefined ? 'project' : 'block'
+const under = event => event.target.nodeType === 1 ? event.target : event.target.parentElement
+const clearSpot = () => { if (spot) spot.el.classList.remove('m-x', 'm-y', 'm-before', 'm-after', 'm-into'); spot = null }
+// A list with one thing taken out and put back before or after another.
+const placed = (list, item, beside, after) => { const rest = list.filter(each => each !== item); rest.splice(rest.indexOf(beside) + (after ? 1 : 0), 0, item); return rest }
+
+// Where the dragged thing would land if let go here: beside a thing of its own
+// kind (left or right of something narrow, above or below something wide), or,
+// for a project, into a group.
+function spotAt (event) {
+  const from = under(event)
+  if (!from) return null
+  const page = stage.contentDocument
+  const el = moving.kind === 'row' ? from.closest('[data-row]') : moving.kind === 'project' ? from.closest('li[data-project]') || from.closest('section[data-block]') : from.closest('[data-block]')
+  if (!el || el === moving.el || el.dataset.block === 'hello') return null
+  if (moving.kind === 'project' && el.dataset.block !== undefined) return groupOf(el.dataset.block) ? { el, into: true } : null
+  const box = el.getBoundingClientRect()
+  const across = moving.kind !== 'row' && box.width < page.documentElement.clientWidth * 0.7
+  return { el, across, after: across ? event.clientX > box.left + box.width / 2 : event.clientY > box.top + box.height / 2 }
+}
+
+function dress () {
+  const page = stage.contentDocument
+  if (!page || !page.body) return
+  page.head.append(Object.assign(page.createElement('style'), { textContent: stageStyle }))
+  // Home sections can only be put in order on the home page, where their order is the page's.
+  for (const el of page.querySelectorAll(movable)) el.draggable = kindOf(el) !== 'block' || (where === '/' && el.dataset.block !== 'hello')
+
+  // A click picks what is under it. Nothing on the stage leads away from the page.
+  page.addEventListener('click', event => {
+    event.preventDefault()
+    event.stopPropagation()
+    const from = under(event)
+    const el = from && from.closest('[data-row], [data-project], [data-block]')
+    if (!el) return
+    const card = from.closest('[data-project]')
+    const project = card && data.projects.find(each => each.slug === card.dataset.project)
+    if (!project) return pick(el.dataset.block)
+    edit(project)
+    const line = from.closest('[data-row]')
+    const field = line ? { 'You give it': 'p-give', 'You get': 'p-get', 'My part': 'p-part', 'Built with': 'p-built' }[line.dataset.row]
+      : from.closest('h1, h3') ? 'p-question' : from.closest('.lede b, .row b') ? 'p-name' : from.closest('.lede') ? 'p-what'
+        : from.closest('figcaption') ? 'p-caption' : from.closest('figure') ? 'p-alt' : from.closest('.links') ? 'p-links' : from.closest('.page-head .quiet, .row span') ? 'p-started' : ''
+    if (field) $(field).focus()
+  }, true)
+
+  page.addEventListener('dragstart', event => {
+    const from = under(event)
+    const el = from && from.closest(movable)
+    if (!el || !el.draggable) return event.preventDefault()
+    moving = { kind: kindOf(el), id: el.dataset.row || el.dataset.project || el.dataset.block, el }
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', moving.id)
+    event.dataTransfer.setDragImage(el, 24, 24)
+    el.classList.add('m-moving')
+  }, true)
+  page.addEventListener('dragover', event => {
+    if (!moving) return
+    const next = spotAt(event)
+    clearSpot()
+    if (!next) return
+    event.preventDefault()
+    spot = next
+    if (next.into) next.el.classList.add('m-into')
+    else next.el.classList.add(next.across ? 'm-x' : 'm-y', next.after ? 'm-after' : 'm-before')
+  })
+  page.addEventListener('drop', event => {
+    if (!moving || !spot) return
+    event.preventDefault()
+    const { kind, id } = moving
+    const { el, after, into } = spot
+    collect()
+    if (kind === 'block') data.site.home = placed(data.site.home, id, el.dataset.block, after)
+    if (kind === 'project') {
+      const project = data.projects.find(each => each.slug === id)
+      const beside = into ? null : data.projects.find(each => each.slug === el.dataset.project)
+      project.group = into ? el.dataset.block : beside.group
+      data.projects = into ? [...data.projects.filter(each => each !== project), project] : placed(data.projects, project, beside, after)
+    }
+    if (kind === 'row') {
+      const project = data.projects.find(each => '/projects/' + each.slug + '/' === where)
+      const row = label => project.rows.find(each => each[0] === label)
+      project.rows = placed(project.rows, row(id), row(el.dataset.row), after)
+    }
+    save().catch(error => log('Not saved: ' + error.message))
+  })
+  page.addEventListener('dragend', () => {
+    if (moving) moving.el.classList.remove('m-moving')
+    moving = null
+    clearSpot()
+  })
+  stage.contentWindow.scrollTo(0, keep)
+  mark()
+}
+stage.addEventListener('load', dress)
+
+// A tile's size is a change of layout, so it is saved and shown at once.
+$('size').addEventListener('click', event => {
+  const button = event.target.closest('button')
+  if (!button || !TILES[picked]) return
+  const sizes = { ...data.site.sizes }
+  if (button.dataset.size) sizes[picked] = button.dataset.size
+  else delete sizes[picked]
+  data.site.sizes = sizes
+  save().catch(error => log('Not saved: ' + error.message))
 })
 
 // ---------- save and publish ----------
+// Saving writes content/site.json, builds the pages again and shows the page
+// anew. The fields keep what is typed in them: only the data behind them is new.
 async function save () {
   data = await post('/master/save', collect())
-  const slug = current && current.slug
-  current = null
-  draw()
-  saved = collect()
-  if (slug) edit(data.projects.find(project => project.slug === slug))
+  for (const project of data.projects) built.add(project.slug)
+  if (current) current = data.projects.find(project => project.slug === current.slug) || null
   saved = collect()
   touched()
-  log('Saved. Preview shows it as it will look. It is not live until you press Publish.')
+  draw()
+  show(where)
+  log('Saved, and shown on the page. It is not live until you press Publish.')
 }
 document.addEventListener('input', touched)
+// A field that was changed and left is saved, so the page shows it.
+$('panel').addEventListener('change', event => { if (event.target.type !== 'file' && collect() !== saved) save().catch(error => log('Not saved yet: ' + error.message)) })
 $('save').addEventListener('click', () => save().catch(error => log('Not saved: ' + error.message)))
 $('publish').addEventListener('click', async () => {
   try {
@@ -827,9 +968,9 @@ $('publish').addEventListener('click', async () => {
 addEventListener('beforeunload', event => { if (collect() !== saved) event.preventDefault() })
 draw()
 saved = collect()
-// /master#gainz opens with that project in the form.
+// /master#gainz opens with that project in the panel, on its own page.
 const asked = data.projects.find(project => project.slug === location.hash.slice(1))
-if (asked) { edit(asked); saved = collect() }
+if (asked) { edit(asked); saved = collect(); stage.addEventListener('load', () => show('/projects/' + asked.slug + '/'), { once: true }) }
 </script>
 </html>
 `
