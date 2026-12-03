@@ -40,6 +40,7 @@ for (const page of pages) {
   const name = page.slice(pub.length)
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, name + ' should have exactly one h1')
   assert.ok(!html.includes('undefined'), name + ' contains "undefined"')
+  assert.match(html, /<aside class="ask"[^>]* hidden>[\s\S]*href="\/privacy\/"[\s\S]*data-consent="no"[\s\S]*data-consent="yes"/, name + ' should ask before remembering a visitor')
   const addresses = [...html.matchAll(/(?:href|src)="(\/[^"]*)"/g)].map(m => m[1])
   for (const set of html.matchAll(/srcset="([^"]*)"/g)) addresses.push(...set[1].split(',').map(part => part.trim().split(' ')[0]))
   for (const address of addresses) assert.ok(resolves(address), name + ' points at ' + address + ', which does not exist')
@@ -205,8 +206,8 @@ const sql = { exec: (query, ...values) => { const found = db.prepare(query).all(
 setup(sql)
 const blogEnv = { BLOG_ADMIN_KEY: 'the-test-key', ASSETS: { fetch: async request => new Response('', { status: new URL(request.url).pathname === '/notes/real-post/' ? 200 : 404 }) } }
 let clock = Date.UTC(2026, 11, 2)
-const blog = async (path, data, { ip = '203.0.113.1', origin = 'https://eastfra.com', key, env = blogEnv } = {}) => {
-  const headers = { 'content-type': 'application/json', 'cf-connecting-ip': ip }
+const blog = async (path, data, { ip = '203.0.113.1', origin = 'https://eastfra.com', key, env = blogEnv, more = {} } = {}) => {
+  const headers = { 'content-type': 'application/json', 'cf-connecting-ip': ip, ...more }
   if (origin) headers.origin = origin
   if (key) headers.authorization = 'Bearer ' + key
   const body = typeof data === 'string' ? data : JSON.stringify(data)
@@ -265,4 +266,29 @@ const [, { comments: left }] = await admin({ do: 'delete', id: waiting.id })
 assert.deepEqual(left.map(comment => comment.body).sort(), ['From elsewhere', 'Third'])
 assert.deepEqual(await counts(), { 'real-post': { views: 1, likes: 0, comments: 0 } })
 
-console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page, tags, share links and a feed entry; the editor saves what the build reads; changes from the master view are checked; home tiles fill their rows; the honeypot logs and answers; the song feed is read; comments wait for approval, likes and views are counted')
+// Who commented. A visitor who accepted the cookie banner gets a number, and the owner's list
+// says where they wrote from, with what, and what else they did. One who did not is only a name.
+const guest = { ip: '203.0.113.9', more: { 'x-place': encodeURIComponent('Łódź, PL'), 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36' } }
+const her = 'aaaaaaaa-2222-3333-4444-555555555555'
+await blog('open', { post: 'real-post', visitor: her, consent: true, fresh: true }, guest)
+await blog('like', { post: 'real-post', visitor: her, consent: true }, guest)
+assert.equal((await blog('comment', { ...words, name: 'Grace', body: 'With a yes', email: 'not an address', visitor: her, consent: true }, guest))[0], 400)
+await blog('comment', { ...words, name: 'Grace', body: 'With a yes', email: 'grace@example.com', visitor: her, consent: true }, guest)
+await blog('comment', { ...words, name: 'Nobody', body: 'Without a yes', visitor: 'bbbbbbbb-2222-3333-4444-555555555555' }, guest)
+const [, seen] = await admin({ do: 'list' })
+const by = body => seen.comments.find(comment => comment.body === body)
+assert.deepEqual([by('With a yes').visitor, by('With a yes').email, by('Without a yes').visitor, by('Without a yes').email], [1, 'grace@example.com', null, ''])
+assert.deepEqual(seen.visitors.map(({ n, place, device, liked, opened }) => [n, place, device, liked, opened]), [[1, 'Łódź, PL', 'Chrome on Mac', 'real-post', 'real-post:1']], 'only the visitor who said yes is remembered')
+await admin({ do: 'approve', id: by('With a yes').id })
+assert.ok(!JSON.stringify(await open()).includes('grace@') && !('visitor' in (await open()).comments[0]), 'the page is never told an email or who a visitor is')
+setup(sql) // a store that already has the new columns starts again without complaint
+// A yes taken back: the visitor's line goes, the comment stays and is tied to nobody.
+await blog('forget', { visitor: her }, guest)
+const [, after] = await admin({ do: 'list' })
+assert.deepEqual([after.visitors.length, after.comments.find(comment => comment.body === 'With a yes').visitor, db.prepare('SELECT COUNT(*) AS n FROM opens').get().n], [0, null, 0])
+// The place cannot be sent from outside: the Worker writes its own over it.
+const passed = await trap.fetch(new Request('https://eastfra.com/api/open', { method: 'POST', headers: { 'x-place': 'Mars' }, body: '{}' }),
+  { BLOG: { idFromName: () => 'blog', get: () => ({ fetch: async request => new Response(request.headers.get('x-place')) }) } }, {})
+assert.equal(await passed.text(), '')
+
+console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page, tags, share links and a feed entry; the editor saves what the build reads; changes from the master view are checked; home tiles fill their rows; the honeypot logs and answers; the song feed is read; comments wait for approval, likes and views are counted; a visitor is remembered only after a yes, and forgotten after a no')

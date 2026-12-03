@@ -376,13 +376,18 @@ ${body}
     <div class="foot-top">
       <a class="foot-name" href="/">${esc(site.name)}</a>
       <nav aria-label="Footer">
-        ${[...links, ['RSS', '/feed.xml']].map(([label, href]) => `<a href="${href}">${label}</a>`).join('\n        ')}
+        ${[...links, ['RSS', '/feed.xml'], ['Privacy', '/privacy/']].map(([label, href]) => `<a href="${href}">${label}</a>`).join('\n        ')}
       </nav>
     </div>
     <img class="plate" src="/img/alpine-valley-1600.webp" srcset="/img/alpine-valley-1000.webp 1000w, /img/alpine-valley-1600.webp 1600w, /img/alpine-valley-2400.webp 2400w" sizes="(min-width: 84rem) 80rem, 96vw" width="2400" height="1677" loading="lazy" decoding="async" alt="An engraved alpine valley: a river between steep rocks, a walled town on a ridge, and travellers with pack mules on the road.">
     <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
   </div>
 </footer>
+
+<aside class="ask" aria-label="Being remembered by this site" hidden>
+  <p><b>May this site remember you?</b>If you accept, it keeps your city, your device and the posts you open and like, so I can see who is behind a comment. If you decline, none of that is kept. <a href="/privacy/">What this site keeps</a></p>
+  <div class="choose"><button type="button" data-consent="no">Decline</button><button type="button" data-consent="yes">Accept</button></div>
+</aside>
 
 <script src="/vendor/gsap-3.15.1.min.js" defer></script>
 <script src="/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
@@ -676,6 +681,7 @@ ${newer || older
   <form class="say" hidden>
     <p class="quiet" data-replying hidden>Replying to <b></b>. <button type="button" data-cancel>Cancel</button></p>
     <label>Name<input name="name" maxlength="40" required autocomplete="name"></label>
+    <label>Email (optional, never shown)<input name="email" type="email" maxlength="120" autocomplete="email"></label>
     <label class="trap" aria-hidden="true">Topic<input name="topic" tabindex="-1" autocomplete="off"></label>
     <label>Comment<textarea name="body" maxlength="2000" rows="4" required data-lenis-prevent></textarea></label>
     <div class="send"><button type="submit">Send</button><p class="quiet" role="status"></p></div>
@@ -727,6 +733,51 @@ const notFoundPage = {
 </div>`,
 }
 
+// What the site keeps about a visitor, in the order a visitor would ask. It has
+// to stay true to src/blog.js and src/worker.js: change it when they change.
+const privacyPage = () => ({
+  path: '/privacy/',
+  title: 'What this site keeps | William F.',
+  description: 'What eastfra.com keeps about a visitor who accepts being remembered, and what it keeps about one who declines.',
+  body: `<header class="page-head">
+  <h1 data-in>What this site keeps</h1>
+</header>
+<div class="terms" data-in>
+  <h2>Your choice</h2>
+  <p data-choice>You have not chosen yet.</p>
+  <div class="choose"><button type="button" data-consent="no">Decline</button><button type="button" data-consent="yes">Accept</button></div>
+  <p>You can change it here at any time. If you decline after accepting, what was kept about you is deleted.</p>
+
+  <h2>If you accept</h2>
+  <p>The site remembers your browser under a number. Only I can see what is kept under it:</p>
+  <ul>
+    <li>a random id, stored in your browser, that tells the site it is the same browser next time</li>
+    <li>when you first came and when you last came</li>
+    <li>your city, region and country, as Cloudflare works them out from your network address</li>
+    <li>your browser and device, in words like Chrome on Mac</li>
+    <li>which posts you opened, how often, and which you liked</li>
+    <li>the comments you sent</li>
+  </ul>
+
+  <h2>If you decline</h2>
+  <p>None of that is kept. A comment you send is stored without a number, a place or a device.</p>
+
+  <h2>Kept either way</h2>
+  <ul>
+    <li>Your answer to the question, in your browser.</li>
+    <li>How many times each post was opened, as a plain number.</li>
+    <li>A like. Pressing the like button stores a random id in your browser, so the like counts once and you can take it back.</li>
+    <li>A comment you send: the name and the text, and an email address if you typed one. The email is optional and only I see it. Your browser remembers the name for next time.</li>
+    <li>A scrambled form of your network address. It limits how much one visitor can send and is dropped after about a day. With a comment it stays, so the same comment is not stored twice.</li>
+    <li>Requests for addresses that no page links to, the kind automated scanners try, are logged with their network address.</li>
+  </ul>
+
+  <h2>Where it goes</h2>
+  <p>Cloudflare hosts this site and stores all of the above. Like any host, it sees each request your browser makes. Nothing is sold, shared or used for advertising, and no other company's tracker runs here.</p>
+  <p>To have a comment removed, write to me on <a href="${esc(site.linkedin)}">LinkedIn</a>.</p>
+</div>`,
+})
+
 // ---------- build ----------
 
 export function build ({ out = join(root, 'public'), notesDir = join(root, 'content', 'notes') } = {}) {
@@ -757,6 +808,7 @@ export function build ({ out = join(root, 'public'), notesDir = join(root, 'cont
     notesPage(notes, files),
     ...tagsOf(notes).map(tag => tagPage(tag, notes, files)),
     ...notes.map((note, index) => notePage(note, index, notes, files)),
+    privacyPage(),
     notFoundPage,
   ]
   for (const page of pages) {

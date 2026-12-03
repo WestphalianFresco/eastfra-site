@@ -70,15 +70,15 @@ p, h1, h2, h3, ul, dl, dd, figure { margin: 0; padding: 0; }
 ul { list-style: none; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.ink :focus-visible, .mast :focus-visible { outline-color: var(--mark); }
+.ink :focus-visible, .mast :focus-visible, .ask :focus-visible { outline-color: var(--mark); }
 
 /* A link in running text: the underline draws itself in from the left. */
-.quiet a, .crumb a, .links a, .lost a, .prose a, .smaller a, .credit a {
+.quiet a, .crumb a, .links a, .lost a, .prose a, .smaller a, .credit a, .terms a {
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 0.08em no-repeat;
   padding-bottom: 0.12em;
   transition: background-size 0.5s var(--ease);
 }
-.quiet a:hover, .crumb a:hover, .links a:hover, .lost a:hover, .prose a:hover, .smaller a:hover, .credit a:hover { background-size: 0 0.08em; background-position: 100% 100%; }
+.quiet a:hover, .crumb a:hover, .links a:hover, .lost a:hover, .prose a:hover, .smaller a:hover, .credit a:hover, .terms a:hover { background-size: 0 0.08em; background-position: 100% 100%; }
 
 /* The two display voices */
 .caps, .hello h1, .name h2, .foot-name, .section h2 {
@@ -342,8 +342,8 @@ figcaption { margin-top: 0.6rem; padding-inline: 0.4rem; font-size: 0.875rem; li
 /* Under a post: the like button, then where to share it. blog.js shows the
    buttons that need it; the three share links work without it. */
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; max-width: 40rem; margin-top: 2.2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
-.acts button, .acts a, .say button, .reply { display: inline-block; border: 0; border-radius: 999px; padding: 0.4rem 0.95rem; background: color-mix(in oklab, var(--ink) 9%, transparent); color: inherit; font: 600 0.9rem/1.5 var(--text); cursor: pointer; transition: background-color 0.4s var(--ease), color 0.4s var(--ease), scale 0.4s var(--ease); }
-.acts button:hover, .acts a:hover, .reply:hover, .say [data-cancel]:hover { background: var(--ink); color: var(--paper); }
+.acts button, .acts a, .say button, .reply, .choose button { display: inline-block; border: 0; border-radius: 999px; padding: 0.4rem 0.95rem; background: color-mix(in oklab, var(--ink) 9%, transparent); color: inherit; font: 600 0.9rem/1.5 var(--text); cursor: pointer; transition: background-color 0.4s var(--ease), color 0.4s var(--ease), scale 0.4s var(--ease); }
+.acts button:hover, .acts a:hover, .reply:hover, .say [data-cancel]:hover, .terms .choose button:hover, .terms .choose [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .like { display: inline-flex; align-items: center; gap: 0.45rem; }
 .like svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; transition: scale 0.5s var(--ease); }
 .like[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -398,6 +398,24 @@ footer.wrap { margin-top: var(--gutter); padding-bottom: clamp(0.75rem, 2.5vw, 2
 .credit { position: relative; padding: 0.4rem 1.8rem 1.2rem; font-size: 0.8rem; color: var(--soft); }
 
 /* Not-found page */
+/* ---------- Being remembered: the question on every page, which first.js
+   shows until it is answered, and the same two buttons on /privacy/ ---------- */
+.ask {
+  position: fixed; z-index: 9; left: 0.75rem; bottom: 0.75rem;
+  width: min(25rem, calc(100vw - 1.5rem));
+  display: grid; gap: 0.9rem; padding: 1.1rem 1.25rem 1.2rem;
+  border-radius: 1.75rem; background: var(--ink); color: var(--on-ink); font-size: 0.9375rem;
+  box-shadow: 0 0 0 1px var(--on-ink-rule), 0 0.5rem 1.6rem color-mix(in oklab, var(--ink) 22%, transparent);
+}
+.ask b { display: block; margin-bottom: 0.25rem; color: var(--paper); font-size: 1.0625rem; }
+.ask a { color: var(--paper); text-decoration: underline; text-underline-offset: 0.2em; }
+.choose { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ask .choose button { flex: 1; padding-block: 0.5rem; background: color-mix(in oklab, var(--paper) 16%, transparent); color: var(--paper); }
+.ask .choose button:hover { background: var(--paper); color: var(--ink); }
+.terms { max-width: 40rem; display: grid; gap: 0.9rem; }
+.terms h2 { margin-top: 1.4rem; font: 600 1.4rem/1.2 var(--voice); letter-spacing: -0.02em; }
+.terms ul { display: grid; gap: 0.4rem; padding-left: 1.2em; list-style: disc; }
+
 .lost { min-height: 60vh; display: grid; align-content: center; gap: 2.4rem; padding-block: 3rem; }
 .lost h1 { font-size: clamp(2.6rem, 8vw, 6rem); line-height: 1; }
 .lost p { font-size: 1.35rem; font-weight: 600; }
