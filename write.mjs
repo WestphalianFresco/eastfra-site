@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { createServer } from 'node:http'
 import { dirname, extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { build, readNotes, slugOf } from './build.mjs'
+import { build, readNotes, refreshPoster, slugOf } from './build.mjs'
 import { checkSite, readSite, siteFile } from './content/site.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
@@ -582,7 +582,7 @@ const masterPage = () => `<!doctype html>
       <label>Greeting<input id="hello"></label>
       <label>Currently working on<input id="now"></label>
       <div class="two"><label>Music on repeat: the piece<input id="song"></label><label>By<input id="artist"></label></div>
-      <label>Music on repeat: link (empty = a YouTube Music search for the piece)<input id="songurl" placeholder="https://"></label>
+      <label>Music on repeat: link (a YouTube video puts its picture on the record; empty = a YouTube Music search for the piece)<input id="songurl" placeholder="https://"></label>
       <h3>Order under the greeting (drag)</h3>
       <ol class="sort" id="home" data-kind="home"></ol>
       <h2>Projects</h2>
@@ -873,7 +873,11 @@ async function handle (req, res) {
       build()
       return json(res, 200, { file, notes: forEditor() })
     }
-    if (pathname === '/master/save') return json(res, 200, saveSite(JSON.parse(await readBody(req, 2e6))))
+    if (pathname === '/master/save') {
+      const saved = saveSite(JSON.parse(await readBody(req, 2e6)))
+      if (await refreshPoster()) build() // a new song link: fetch its picture for the record, then show it
+      return json(res, 200, saved)
+    }
     if (pathname === '/master/figure') {
       saveFigure(await readBody(req, 15e6), searchParams.get('base') || '', Number(searchParams.get('width')))
       return json(res, 200, { ok: true })
