@@ -2,7 +2,7 @@
   "site": {
     "url": "https://eastfra.com",
     "name": "William Fan",
-    "hello": "I am William.",
+    "hello": "I am William",
     "github": "https://github.com/WestphalianFresco",
     "linkedin": "https://www.linkedin.com/in/willfanxl",
     "darkGround": false,
@@ -17,7 +17,8 @@
     "now": "Rebuilding this site, auditing llm-speedometer and learning non-relational databases.",
     "listening": {
       "title": "Piano Concerto No. 2 in C minor",
-      "artist": "Sergei Rachmaninoff"
+      "artist": "Sergei Rachmaninoff",
+      "url": "https://www.youtube.com/watch?v=rEGOihjqO9w"
     }
   },
   "groups": [

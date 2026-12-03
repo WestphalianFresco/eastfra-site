@@ -428,6 +428,41 @@ ${homeSections(notes, github)}`,
 // same search address for a live song.
 const songLink = song => song.url || 'https://music.youtube.com/search?q=' + encodeURIComponent(song.title + ' ' + song.artist)
 
+// The record on the song tile wears the picture YouTube shows for the piece's
+// video. The picture is fetched once per video and kept in public/img, so the
+// page only ever loads pictures from this site (the CSP allows no others).
+// A link that is not a YouTube video gives '' and the record keeps a plain label.
+export const videoId = url => {
+  try {
+    const { hostname, pathname, searchParams } = new URL(url)
+    const id = hostname === 'youtu.be'
+      ? pathname.slice(1)
+      : /(^|\.)youtube\.com$/.test(hostname) ? searchParams.get('v') || (pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/) || [])[1] : ''
+    return /^[\w-]{11}$/.test(id || '') ? id : '' // the id goes into a file name, so nothing but its own 11 characters
+  } catch { return '' }
+}
+const posterFile = id => join(root, 'public', 'img', 'tune-' + id + '.jpg')
+
+// Saves the picture of the typed piece's video if it is not here yet. True when
+// a new picture arrived (the pages then need building again to show it).
+export async function refreshPoster () {
+  const id = videoId(site.listening.url)
+  if (!id || existsSync(posterFile(id))) return false
+  try {
+    const reply = await fetch('https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', { signal: AbortSignal.timeout(15000) })
+    if (!reply.ok || reply.headers.get('content-type') !== 'image/jpeg') throw new Error('YouTube answered ' + reply.status)
+    writeFileSync(posterFile(id), Buffer.from(await reply.arrayBuffer()))
+    return true
+  } catch (error) {
+    console.warn('No picture for the record, it keeps a plain label: ' + error.message)
+    return false
+  }
+}
+const poster = song => {
+  const id = videoId(song.url)
+  return id && existsSync(posterFile(id)) ? `<img src="/img/tune-${id}.jpg" width="320" height="180" alt="">` : ''
+}
+
 // The tiles that site.home can list, each with the room it would like on a
 // wide screen and on a middle-sized one (see pack), and its HTML once its
 // width is known.
@@ -449,6 +484,7 @@ const homeTiles = (notes, github) => ({
     mid: 2,
     html: spans => `<section class="tile mark tune ${spans}" aria-labelledby="tune-heading" data-in>
   <h2 class="label" id="tune-heading">Music on repeat</h2>
+  <div class="disc">${poster(site.listening)}</div>
   <div>
     <p class="piece"><a href="${esc(songLink(site.listening))}">${esc(site.listening.title)}</a></p>
     <p class="by">${esc(site.listening.artist)}</p>
@@ -735,6 +771,7 @@ export function build ({ out = join(root, 'public'), notesDir = join(root, 'cont
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await refreshGithub(join(root, 'content', 'github.json'))
+  await refreshPoster()
   const written = build()
   console.log('built ' + written.length + ' files: ' + written.join(', '))
 }

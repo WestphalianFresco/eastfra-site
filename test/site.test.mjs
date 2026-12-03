@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import { activity, build, pack, portraitDots, readCalendar, readNotes, spans } from '../build.mjs'
+import { activity, build, pack, portraitDots, readCalendar, readNotes, spans, videoId } from '../build.mjs'
 import { mergeSite, save, standInLogo } from '../write.mjs'
 import { readSite } from '../content/site.mjs'
 import trap, { heard } from '../src/worker.js'
@@ -189,6 +189,15 @@ assert.deepEqual(
   { title: 'Vocalise', artist: 'Sergei Rachmaninoff', playing: true })
 assert.deepEqual(heard({ recenttracks: { track: { name: 'x'.repeat(500), artist: {} } } }), { title: 'x'.repeat(200), artist: '', playing: false })
 assert.deepEqual(heard({ error: 6, message: 'User not found' }), {})
+
+// The record's picture is named after the video's id, so only a real YouTube id gets through.
+assert.deepEqual(
+  ['https://www.youtube.com/watch?v=rEGOihjqO9w&t=30s', 'https://music.youtube.com/watch?v=rEGOihjqO9w', 'https://youtu.be/rEGOihjqO9w', 'https://www.youtube.com/live/rEGOihjqO9w'].map(videoId),
+  Array(4).fill('rEGOihjqO9w'))
+assert.deepEqual(
+  [undefined, '', 'https://music.youtube.com/search?q=vocalise', 'https://www.youtube.com/watch?v=../../etc', 'https://notyoutube.com/watch?v=rEGOihjqO9w', 'https://example.com/?v=rEGOihjqO9w'].map(videoId),
+  Array(6).fill(''))
+assert.ok(readFileSync(join(pub, 'index.html'), 'utf8').includes('<div class="disc"><img src="/img/tune-rEGOihjqO9w.jpg"'), 'the record wears the picture of its video')
 
 // The blog's store (src/blog.js), run on a real SQLite in memory. Only /notes/real-post/ exists.
 const db = new DatabaseSync(':memory:')

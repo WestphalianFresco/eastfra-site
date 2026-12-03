@@ -61,7 +61,78 @@ function riseText (target, pieces) {
     }),
   })
 }
-$$('.hello h1, .page-head h1.caps, .name h2, .section h2').forEach(heading => riseText(heading, 'chars'))
+$$('.page-head h1.caps, .name h2, .section h2').forEach(heading => riseText(heading, 'chars'))
+
+// ---------- The greeting ----------
+// "I am" is hiding inside "William": WILL + IAM. The greeting is set as a
+// lockup that shows it, I over the W and AM over the AM (.hi in styles.css),
+// and arrives in three beats:
+//   1. I AM comes up, close together, above where the name will end
+//   2. a copy of it slides down to the second line
+//   3. WILL comes up in front of the copy, which closes up: WILLIAM. At the
+//      same moment the first I travels left to stand over the W
+// Any greeting whose first words, run together, sit inside its last word gets
+// this. One without the wordplay gets the ordinary letter-by-letter entrance.
+function greet (heading) {
+  const said = heading.textContent.trim()
+  const words = said.split(/\s+/)
+  const name = words.pop()
+  const key = words.join('').toLowerCase()
+  const at = key ? name.toLowerCase().indexOf(key) : -1
+  if (at < 0) return riseText(heading, 'chars')
+
+  // The words go in as text nodes, never as HTML.
+  const piece = (kind, ...inside) => { const part = document.createElement('span'); part.className = kind; part.append(...inside); return part }
+  const letters = text => [...text].map(letter => piece('hi-c', letter))
+  const top = words.map(word => piece('hi-word', ...letters(word)))
+  const will = letters(name.slice(0, at))
+  const copy = letters(name.slice(at, at + key.length))
+  const rest = letters(name.slice(at + key.length))
+  const nameRow = piece('hi-name', piece('hi-mask', ...will), ...copy)
+  const lockup = piece('hi', piece('hi-top', ...top), nameRow, piece('hi-post', ...rest))
+  lockup.setAttribute('aria-hidden', 'true') // the heading's label says it once, whole
+  heading.setAttribute('aria-label', said)
+  heading.replaceChildren(lockup)
+  if (arrived) return
+
+  gsap.set(heading, { autoAlpha: 0 }) // unseen until the font is here and the letters can be measured
+  heading.getBoundingClientRect() // lay it out now, so the font is asked for before the wait below
+  document.fonts.ready.then(() => {
+    const box = part => part.getBoundingClientRect()
+    const scale = box(heading).width / heading.offsetWidth || 1 // the tile is still growing into place
+    const gap = piece('hi-c', ' ')
+    nameRow.append(gap)
+    const space = box(gap).width
+    gap.remove()
+
+    // Where the top words stand at first: pulled together as an ordinary
+    // phrase that ends where the top row ends. pull = how far that is from home.
+    const pull = []
+    let right = box(top.at(-1)).right
+    for (let index = top.length - 1; index >= 0; index--) {
+      const home = box(top[index])
+      pull[index] = (right - home.width - home.left) / scale
+      right -= home.width + space
+    }
+    // Each copied letter starts exactly on the letter it copies, one row up.
+    const firsts = top.flatMap(word => [...word.children])
+    const drop = (box(top[0]).top - box(copy[0]).top) / scale
+    const from = copy.map((letter, index) => (box(firsts[index]).left - box(letter).left) / scale + pull[top.indexOf(firsts[index].parentNode)])
+
+    gsap.set(top, { x: index => pull[index] })
+    gsap.set(copy, { x: index => from[index], y: drop, autoAlpha: 0 })
+    gsap.set(heading, { autoAlpha: 1 })
+    gsap.timeline({ delay: 0.25 })
+      .from(firsts, { yPercent: 110, duration: 1, stagger: 0.03 })
+      .set(copy, { autoAlpha: 1 }, 0.9)
+      .to(copy, { y: 0, duration: 0.9, ease: 'power3.inOut' }, 0.9)
+      .to(copy, { x: 0, duration: 0.5, ease: 'power3.inOut' }, '>0.1')
+      .from([...will, ...rest], { yPercent: 110, duration: 0.7, stagger: 0.03 }, '<')
+      .to(top, { x: 0, duration: 0.7, ease: 'power3.inOut' }, '<') // a little quicker than the slide down
+  })
+}
+const hello = $('.hello h1')
+if (hello) greet(hello)
 $$('.page-head h1:not(.caps), .lost h1').forEach(heading => riseText(heading, 'lines'))
 
 // The GitHub calendar fills in from the oldest week to the newest.
@@ -145,6 +216,12 @@ addEventListener('pointerdown', event => { if (open && !bar.contains(event.targe
 // Coming back with the Back button, the browser may show this page as it was left: close the menu.
 addEventListener('pageshow', event => { if (event.persisted) setMenu(false) })
 
+// The bar steps aside while someone reads: scrolling down past the top of the
+// page lifts it away, and the first scroll up brings it back. An open menu stays.
+lenis.on('scroll', ({ scroll, direction }) => {
+  if (direction) bar.classList.toggle('away', direction > 0 && scroll > 160 && !open)
+})
+
 // The button leans toward the pointer while the pointer is over the bar.
 const lean = { x: gsap.quickTo(toggle, 'x', { duration: 0.6, ease: 'power3' }), y: gsap.quickTo(toggle, 'y', { duration: 0.6, ease: 'power3' }) }
 $('.mast-row').addEventListener('pointermove', event => {
@@ -168,6 +245,7 @@ if (tune) {
     link.href = 'https://music.youtube.com/search?q=' + encodeURIComponent(song.title + ' ' + song.artist)
     tune.querySelector('.by').textContent = song.artist
     tune.classList.toggle('playing', song.playing)
+    tune.querySelector('.disc img')?.remove() // that picture belongs to the typed piece; a live song gets the plain label
   }).catch(() => {}) // no answer: the typed piece stays
 }
 

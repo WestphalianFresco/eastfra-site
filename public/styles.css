@@ -108,7 +108,13 @@ a { color: inherit; text-decoration: none; }
   background: var(--ink); color: var(--paper);
   box-shadow: 0 0 0 1px var(--on-ink-rule), 0 0.5rem 1.6rem color-mix(in oklab, var(--ink) 22%, transparent); /* an edge, for when it floats over a dark tile */
   view-transition-name: mast;
+  transition: top 0.6s var(--ease);
 }
+/* While someone scrolls down to read, the bar lifts out of the way (site.js adds
+   the class); the first scroll up brings it back. Reached with the Tab key it
+   shows itself, so the keyboard never lands on something off screen. It moves
+   by "top" because site.js (GSAP) owns the bar's transform and translate. */
+.mast.away:not(:focus-within) { top: -7rem; }
 .mast-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.45rem 0.5rem 0.45rem 1.2rem; font-weight: 600; }
 .mast-toggle { display: flex; align-items: center; gap: 0.6rem; padding: 0.42rem 0.95rem; border: 0; border-radius: 999px; background: var(--well); color: inherit; font: inherit; cursor: pointer; }
 .mast-toggle i { position: relative; width: 16px; height: 8px; }
@@ -156,6 +162,17 @@ html:not(.js) .menu nav a { font: 600 1rem/1.5 var(--text); letter-spacing: 0; c
 .hello { min-height: clamp(17rem, 33vw, 27rem); justify-content: flex-end; }
 .hello h1 { font-size: clamp(2.5rem, 8.4vw, 8.2rem); line-height: 0.98; text-wrap: balance; } /* tall enough that a comma's tail clears the capitals on the next line */
 
+/* The greeting's lockup, built by site.js (see "The greeting" there). Column
+   one is as wide as the name up to the end of its copied letters; the top words
+   spread across it, so the first stands over the name's first letter and the
+   last over the letters it shares with the name. */
+.hi { display: inline-grid; grid-template-columns: auto auto; }
+.hi-top { grid-area: 1 / 1; display: flex; justify-content: space-between; overflow: clip; }
+.hi-name { grid-area: 2 / 1; display: flex; }
+.hi-post { grid-area: 2 / 2; display: flex; overflow: clip; }
+.hi-word, .hi-mask { display: flex; }
+.hi-mask { overflow: clip; }
+
 /* The portrait */
 .face { padding: 0; align-items: center; justify-content: flex-end; min-height: 17rem; }
 .face img { width: 84%; margin-top: 8%; }
@@ -195,6 +212,22 @@ a.shot:hover img, .entry:hover .shot img, .posts > li:has(.title:hover) .shot im
 .tune .label { display: flex; align-items: center; gap: 0.5rem; }
 .piece { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font: 600 clamp(1.25rem, 9cqi, 1.6rem)/1.12 var(--voice); letter-spacing: -0.022em; text-wrap: balance; overflow-wrap: anywhere; }
 .by { margin-top: 0.6rem; font-size: 0.875rem; font-weight: 500; }
+/* The record: a disc in the ink colour with grooves and two bands of light,
+   a paper label in the middle and the spindle hole on top. The picture of the
+   piece's video, when there is one, covers the label and is the part that turns. */
+.disc {
+  position: relative; flex: none; align-self: center; display: grid; place-items: center;
+  width: min(66cqi, 12rem); aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, var(--paper) 0 43%, transparent 44%),
+    conic-gradient(from 25deg, transparent 0 6%, rgb(255 255 255 / 0.2) 12%, transparent 18% 56%, rgb(255 255 255 / 0.2) 62%, transparent 68%),
+    repeating-radial-gradient(circle, transparent 0 2px, rgb(255 255 255 / 0.07) 2.5px 3px), /* whole pixels: finer rings shimmer on an ordinary screen */
+    var(--ink);
+  box-shadow: 0 0.6rem 1.4rem color-mix(in oklab, var(--ink) 32%, transparent);
+}
+.disc img { width: 44%; height: 44%; border-radius: 50%; object-fit: cover; animation: spin 14s linear infinite; }
+.disc::after { content: ""; position: absolute; inset: 0; margin: auto; width: 4.5%; height: 4.5%; border-radius: 50%; background: var(--mark); }
+@keyframes spin { to { rotate: 1turn; } }
 /* The whole tile is the link to the piece; its title is underlined while the pointer is over the tile. */
 .piece a::after { content: ""; position: absolute; inset: 0; }
 .piece a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 0.06em no-repeat; transition: background-size 0.5s var(--ease); }
