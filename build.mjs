@@ -262,7 +262,7 @@ export function tagsOf (notes) {
 function noteList (notes, emptyText) {
   if (!notes.length) return '<p class="empty">' + esc(emptyText) + '</p>'
   return '<ul class="posts">\n' + notes.map(note =>
-    `<li data-in><a class="shot" href="/notes/${note.slug}/" tabindex="-1" aria-hidden="true"><img src="${esc(note.image)}" alt="" loading="lazy" decoding="async"></a><div><a class="title" href="/notes/${note.slug}/">${esc(note.title)}</a><p class="quiet">${dates(note)}</p><p class="quiet">${note.minutes} min read<span data-count="${note.slug}"></span></p>${tagLinks(note.tags)}</div></li>`
+    `<li data-in><a class="shot" href="/notes/${note.slug}/" tabindex="-1" aria-hidden="true"><img src="${esc(note.image)}" alt="" loading="lazy" decoding="async"></a><div><a class="title" href="/notes/${note.slug}/">${esc(note.title)}</a>${note.summary ? '<p class="sum">' + esc(note.summary) + '</p>' : ''}<p class="quiet">${dates(note)}</p><p class="quiet">${note.minutes} min read<span data-count="${note.slug}"></span></p>${tagLinks(note.tags)}</div></li>`
   ).join('\n') + '\n</ul>'
 }
 
@@ -284,23 +284,29 @@ export function pack (weights, columns = 12) {
   })
 }
 
-// The home page's blog tile: the newest post with its picture, then up to three more titles.
-function blogTile (notes, spans) {
-  const [latest, ...older] = notes
-  const more = older.slice(0, 3).map(note => `<li><a href="/notes/${note.slug}/">${esc(note.title)}</a></li>`).join('')
-  return `<section class="tile post ${spans}" aria-labelledby="blog-heading" data-in>
-  <h2 class="label" id="blog-heading">Blog</h2>
-  ${latest
-    ? `<div class="latest">
-    <a class="shot" href="/notes/${latest.slug}/" tabindex="-1" aria-hidden="true"><img src="${esc(latest.image)}" alt="" loading="lazy" decoding="async"></a>
-    <div>
-      <h3><a class="title" href="/notes/${latest.slug}/">${esc(latest.title)}</a></h3>
-      <p class="quiet">${dates(latest)}</p>
-    </div>
-  </div>`
-    : '<p class="empty">Nothing posted yet.</p>'}
-  ${more ? '<ul class="older">' + more + '</ul>' : ''}
-  ${notes.length > 1 ? '<p class="all"><a href="/notes/">All ' + notes.length + ' posts</a></p>' : ''}
+// One post tile on the home page. Like a project tile, its four parts (picture,
+// title, what it is about, date) are direct children, so the stylesheet lines
+// each part up with the same part of the tiles beside it. The summary line is
+// there even when a post has none, to keep the four parts.
+function postCard (note, span) {
+  return `<li class="tile entry s${span}" data-in>
+  <div class="shot"><img src="${esc(note.image)}" alt="" loading="lazy" decoding="async"></div>
+  <h3><a href="/notes/${note.slug}/">${esc(note.title)}</a></h3>
+  <p class="sum">${esc(note.summary)}</p>
+  <p class="row"><time datetime="${note.date}">${longDate(note.date)}</time><span>${note.minutes} min read</span></p>
+</li>`
+}
+
+// The home page's blog, built like a project group: its name tile, then the
+// newest three posts.
+function blogBlock (notes) {
+  const shown = notes.slice(0, 3)
+  const widths = spans(shown.length)
+  return `<section class="bento group" aria-labelledby="blog-heading">
+  <div class="tile mark name s3" data-in><p class="quiet"><a href="/notes/">${notes.length} ${notes.length === 1 ? 'post' : 'posts'}</a></p><h2 id="blog-heading">Blog</h2></div>
+  ${shown.length
+    ? '<ul class="cards">\n' + shown.map((note, index) => postCard(note, widths[index])).join('\n') + '\n  </ul>'
+    : '<p class="empty s9">Nothing posted yet.</p>'}
 </section>`
 }
 
@@ -328,7 +334,6 @@ function layout ({ path, title, description, section, body, head = '', tail = ''
 ${canonical}${path === '/404' ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="${ground}">
 <link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${files.styles}">
 <script src="${files.first}"></script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -443,7 +448,7 @@ const homeTiles = (notes, github) => ({
     wide: 3,
     mid: 2,
     html: spans => `<section class="tile mark tune ${spans}" aria-labelledby="tune-heading" data-in>
-  <h2 class="label" id="tune-heading">On repeat</h2>
+  <h2 class="label" id="tune-heading">Music on repeat</h2>
   <div>
     <p class="piece"><a href="${esc(songLink(site.listening))}">${esc(site.listening.title)}</a></p>
     <p class="by">${esc(site.listening.artist)}</p>
@@ -458,7 +463,6 @@ const homeTiles = (notes, github) => ({
   <p class="task">${esc(site.now)}</p>
 </section>`,
   },
-  blog: { wide: 12, mid: 6, html: spans => blogTile(notes, spans) },
 })
 
 // The home page under the greeting, in the order site.home gives: tiles that
@@ -476,7 +480,7 @@ function homeSections (notes, github) {
   }
   for (const key of site.home) {
     const group = groups.find(([name]) => name === key)
-    if (tiles[key]) run.push(tiles[key])
+    if (key === 'blog') { closeRun(); blocks.push(blogBlock(notes)) } else if (tiles[key]) run.push(tiles[key])
     else if (group) { closeRun(); blocks.push(projectGroup(group)) } else throw new Error('site.home lists "' + key + '", which is neither a tile nor a project group')
   }
   closeRun()
@@ -605,6 +609,7 @@ function notePage (note, index, notes, files) {
     section: 'notes',
     title: note.title + ' | William F.',
     description: note.summary || note.title,
+    head: '<link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>\n', // the text of a post is the one place Newsreader is used
     tail: blogScript(files),
     body: `<article class="note">
   <header class="page-head">
