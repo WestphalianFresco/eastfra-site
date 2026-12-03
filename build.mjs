@@ -330,8 +330,7 @@ function layout ({ path, title, description, section, body, head = '', tail = ''
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
-${canonical}${path === '/404' ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="${ground}">
+${description ? `<meta name="description" content="${esc(description)}">\n` : ''}${canonical}${path === '/404' ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="${ground}">
 <link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${files.styles}">
@@ -344,8 +343,7 @@ ${canonical}${path === '/404' ? '<meta name="robots" content="noindex">\n' : ''}
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:url" content="${site.url}${path === '/404' ? '/' : path}">
 <meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${site.url}/og-card.png">
+${description ? `<meta property="og:description" content="${esc(description)}">\n` : ''}<meta property="og:image" content="${site.url}/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="William F., in wide dark blue capitals on rice white, beside a portrait drawn in dots.">
@@ -407,7 +405,7 @@ function homePage (notes, github, dots, files) {
   return {
     path: '/',
     title: site.name,
-    description: 'Blog and projects by William F.: a renovation cost estimator, a token speedometer, a survey agent, a whale migration game and forecasting studies.',
+    description: '', // none on the home page, by choice: link previews show the name and the card picture only
     // "<" is escaped so nothing in the data can close the script element early.
     head: '<script type="application/ld+json">\n' + JSON.stringify(person, null, 2).replace(/</g, '\\u003c') + '\n</script>\n',
     body: `<div class="bento">

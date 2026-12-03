@@ -67,10 +67,10 @@ $$('.page-head h1.caps, .name h2, .section h2').forEach(heading => riseText(head
 // "I am" is hiding inside "William": WILL + IAM. The greeting is set as a
 // lockup that shows it, I over the W and AM over the AM (.hi in styles.css),
 // and arrives in three beats:
-//   1. I AM comes up, close together, above where the name will end
-//   2. a copy of it slides down to the second line
-//   3. WILL comes up in front of the copy, which closes up: WILLIAM. At the
-//      same moment the first I travels left to stand over the W
+//   1. IAM comes up, run together with no space, above where the name will end
+//   2. a copy of it slides straight down to the second line
+//   3. WILL comes up in front of the copy: WILLIAM. At the same moment the
+//      first I travels left to stand over the W
 // Any greeting whose first words, run together, sit inside its last word gets
 // this. One without the wordplay gets the ordinary letter-by-letter entrance.
 function greet (heading) {
@@ -100,34 +100,27 @@ function greet (heading) {
   document.fonts.ready.then(() => {
     const box = part => part.getBoundingClientRect()
     const scale = box(heading).width / heading.offsetWidth || 1 // the tile is still growing into place
-    const gap = piece('hi-c', ' ')
-    nameRow.append(gap)
-    const space = box(gap).width
-    gap.remove()
 
-    // Where the top words stand at first: pulled together as an ordinary
-    // phrase that ends where the top row ends. pull = how far that is from home.
+    // Where the top words stand at first: run together with no space, right
+    // above the letters they share with the name. pull = how far that is from home.
     const pull = []
     let right = box(top.at(-1)).right
     for (let index = top.length - 1; index >= 0; index--) {
       const home = box(top[index])
       pull[index] = (right - home.width - home.left) / scale
-      right -= home.width + space
+      right -= home.width
     }
-    // Each copied letter starts exactly on the letter it copies, one row up.
     const firsts = top.flatMap(word => [...word.children])
-    const drop = (box(top[0]).top - box(copy[0]).top) / scale
-    const from = copy.map((letter, index) => (box(firsts[index]).left - box(letter).left) / scale + pull[top.indexOf(firsts[index].parentNode)])
+    const drop = (box(top[0]).top - box(copy[0]).top) / scale // the copy starts exactly on the letters it copies, one row up
 
     gsap.set(top, { x: index => pull[index] })
-    gsap.set(copy, { x: index => from[index], y: drop, autoAlpha: 0 })
+    gsap.set(copy, { y: drop, autoAlpha: 0 })
     gsap.set(heading, { autoAlpha: 1 })
     gsap.timeline({ delay: 0.25 })
       .from(firsts, { yPercent: 110, duration: 1, stagger: 0.03 })
       .set(copy, { autoAlpha: 1 }, 0.9)
       .to(copy, { y: 0, duration: 0.9, ease: 'power3.inOut' }, 0.9)
-      .to(copy, { x: 0, duration: 0.5, ease: 'power3.inOut' }, '>0.1')
-      .from([...will, ...rest], { yPercent: 110, duration: 0.7, stagger: 0.03 }, '<')
+      .from([...will, ...rest], { yPercent: 110, duration: 0.7, stagger: 0.03 }, '>0.1')
       .to(top, { x: 0, duration: 0.7, ease: 'power3.inOut' }, '<') // a little quicker than the slide down
   })
 }
