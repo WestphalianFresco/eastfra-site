@@ -5,7 +5,7 @@
   <link href="https://eastfra.com/feed.xml" rel="self"/>
   <link href="https://eastfra.com/notes/"/>
   <id>https://eastfra.com/notes/</id>
-  <updated>2026-12-02T00:00:00Z</updated>
+  <updated>2026-12-03T00:00:00Z</updated>
   <author><name>William Fan</name></author>
   <entry>
     <title>LLM Speedometer: every dial, and why it is there</title>
@@ -132,15 +132,30 @@
     <link href="https://eastfra.com/notes/three-re-invent-announcements-i-needed-a-month-ago/"/>
     <id>https://eastfra.com/notes/three-re-invent-announcements-i-needed-a-month-ago/</id>
     <published>2026-12-02T00:00:00Z</published>
-    <updated>2026-12-02T00:00:00Z</updated>
-    <summary>AWS re:Invent 2026 is on this week. Three of its announcements are about things my team built or worked out by hand at a hackathon a month ago: rules an agent cannot get around, what a run costs, and how to test one.</summary>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>AWS re:Invent 2026 is on this week. The headline is Amazon Ergo, an open-weights model. Three smaller announcements are about things my team built or worked out by hand at a hackathon a month ago: rules an agent cannot get around, what a run costs, and how to test one.</summary>
     <category term="AWS"/>
     <category term="AI agents"/>
     <category term="Hackathon"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://aws.amazon.com/events/reinvent/&quot;&gt;AWS re:Invent&lt;/a&gt; is on this week in Las Vegas, from November 30 to December 4. Three of its announcements are about things my team had to build or work out by hand a month ago.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://aws.amazon.com/events/reinvent/&quot;&gt;AWS re:Invent&lt;/a&gt; is on this week in Las Vegas, from November 30 to December 4. The headline is a new model, Amazon Ergo. Under it are three smaller announcements about things my team had to build or work out by hand a month ago. The news comes first, then the project.&lt;/p&gt;
 &lt;figure&gt;&lt;img src=&quot;https://eastfra.com/img/notes/931a3c7530eb.webp&quot; width=&quot;1600&quot; height=&quot;1067&quot; alt=&quot;A keynote stage at AWS re:Invent 2026. A screen as wide as the stage reads: This is Amazon Bedrock. A speaker stands at its right edge.&quot;&gt;&lt;figcaption&gt;The keynote stage at AWS re:Invent 2026 on December 1. Photo: &lt;a href=&quot;https://amazongca.getbynder.com/guidelines/guide/bd3c5772-c5fe-49da-95d8-dae194fc924a/page/2262d0b2-0cd0-4c7d-ab18-897618bf7c84&quot;&gt;AWS&lt;/a&gt;.&lt;/figcaption&gt;&lt;/figure&gt;
 
-&lt;h2&gt;What we built&lt;/h2&gt;
+&lt;h2&gt;The headline: Amazon Ergo&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.aboutamazon.com/amazon-ergo&quot;&gt;Amazon Ergo&lt;/a&gt; is a model built for software engineering and agent work, and Amazon is releasing it with open weights. That means the model itself can be downloaded, so a company can run it on its own hardware or train it further on its own data. &lt;a href=&quot;https://www.cnbc.com/2026/12/01/aws-ergo-open-weight-ai-model.html&quot;&gt;CNBC reports&lt;/a&gt; that the weights are on Hugging Face under a free license that allows commercial products.&lt;/p&gt;
+&lt;p&gt;On Amazon Bedrock it costs $1 per million input tokens and $3 per million output tokens. &lt;a href=&quot;https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates&quot;&gt;Amazon says&lt;/a&gt; it writes more than 400 tokens per second there, on Amazon's own Trainium3 chips. A faster option is in testing on Trainium3SR, which pairs Trainium3 with a second new chip.&lt;/p&gt;
+&lt;p&gt;By Amazon's own tests, Ergo is the best open-weights model on the company's held-out engineering tasks, with a score of 65.4. That beats the last generation of closed models: GPT-5.5 scored 55.3 and Opus 4.8 scored 40.8. It is still well behind the current ones. Opus 5.5 scored 85.3 on the same test. Amazon's pitch is speed, price and control more than raw ability.&lt;/p&gt;
+&lt;p&gt;CNBC ties the release to worry about U.S. rules on models from China. Peter DeSantis, who leads Amazon's AGI unit, told it that customers want an open-weights model from the U.S. because they are not sure they will still be allowed to use one from elsewhere in six months.&lt;/p&gt;
+
+&lt;h2&gt;Three smaller announcements&lt;/h2&gt;
+&lt;p&gt;These three are for people who build agents, and they are the ones I care about.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Rules.&lt;/strong&gt; &lt;a href=&quot;https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/&quot;&gt;AWS Greenlight&lt;/a&gt;, in preview. AWS describes it as a service that turns an agent's rules into checks that run outside the agent, on every action, before the action happens. It can also draft rules from an agent's past runs for a person to review and approve.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Cost.&lt;/strong&gt; &lt;a href=&quot;https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/&quot;&gt;Cost visibility in Amazon Bedrock AgentCore&lt;/a&gt;, also in preview. AWS says it gives near-real-time cost estimates by agent, by session and by account, split into model calls, compute, memory and tools.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tests.&lt;/strong&gt; The same post says AgentCore Evaluations now costs a tenth of what it did for the built-in evaluators and a third for custom ones.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;I have not used Ergo or any of these three yet. What I can say is where each of the three would have fit a month ago.&lt;/p&gt;
+
+&lt;h2&gt;What we built a month ago&lt;/h2&gt;
 &lt;p&gt;At AWS Breaking Barriers, in early November, five of us had 72 hours to build a survey agent for Digital Green. It reads what came out of a farmer's conversation with FarmerChat, decides whether that farmer should get a follow-up survey, and writes up to three tap questions in Hindi and English. We called it &lt;a href=&quot;https://eastfra.com/projects/fasal-pulse/&quot;&gt;Fasal Pulse&lt;/a&gt;, and the code is &lt;a href=&quot;https://github.com/WestphalianFresco/mel-agent-repo&quot;&gt;on GitHub&lt;/a&gt;. The data pack was synthetic, so every farmer in the numbers below is simulated. On the full pack it read 6,999 insights and planned 2,616 surveys.&lt;/p&gt;
 &lt;p&gt;Each step hands its result to the next:&lt;/p&gt;
 &lt;pre&gt;insight
@@ -150,17 +165,14 @@
 &lt;p&gt;My part was the first two steps, and later the demo screen and the hosting.&lt;/p&gt;
 
 &lt;h2&gt;Rules the agent cannot get around&lt;/h2&gt;
-&lt;p&gt;The announcement: &lt;a href=&quot;https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/&quot;&gt;AWS Greenlight&lt;/a&gt;, in preview. I have not used it yet. AWS describes it as a service that turns an agent's rules into checks that run outside the agent, on every action, before the action happens. It can also draft rules from an agent's past runs for a person to review and approve.&lt;/p&gt;
-&lt;p&gt;We did a small version of this without having a name for it. In Fasal Pulse the model never decides who gets a survey. That decision is eight rules written in plain Python, R1 to R8, and the model only comes in afterwards to write the questions. What it writes goes through checks before anything is scheduled. On the 150-case answer key the rules picked the right one 149 times.&lt;/p&gt;
+&lt;p&gt;We did a small version of Greenlight without having a name for it. In Fasal Pulse the model never decides who gets a survey. That decision is eight rules written in plain Python, R1 to R8, and the model only comes in afterwards to write the questions. What it writes goes through checks before anything is scheduled. On the 150-case answer key the rules picked the right one 149 times.&lt;/p&gt;
 &lt;p&gt;A rule can be read and tested one line at a time, which is hard to say of a model's choice. Keeping the decision out of the model was the cheap way to be sure of it. Greenlight is the same idea offered as a service, for agents whose actions are bigger than sending a survey. I would like to hand it our runs and see whether the rules it drafts look like our eight.&lt;/p&gt;
 
 &lt;h2&gt;What a run costs&lt;/h2&gt;
-&lt;p&gt;The announcement: &lt;a href=&quot;https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/&quot;&gt;cost visibility in Amazon Bedrock AgentCore&lt;/a&gt;, also in preview. AWS says it gives near-real-time cost estimates by agent, by session and by account, split into model calls, compute, memory and tools.&lt;/p&gt;
-&lt;p&gt;We had none of that, so we counted tokens ourselves. Our first full run cost $11.06 in model calls. A later one cost $2.61 for all 2,616 surveys in both languages, about a tenth of a cent per survey. One of the fixes: two farmers who had received the same advice produced the same request, and we were paying for it twice. The second request now waits for the first and reuses its answer.&lt;/p&gt;
+&lt;p&gt;We had no cost view, so we counted tokens ourselves. Our first full run cost $11.06 in model calls. A later one cost $2.61 for all 2,616 surveys in both languages, about a tenth of a cent per survey. One of the fixes: two farmers who had received the same advice produced the same request, and we were paying for it twice. The second request now waits for the first and reuses its answer.&lt;/p&gt;
 &lt;p&gt;With a cost view per session, the $11.06 would have been on a screen the first night, and we would have gone looking sooner.&lt;/p&gt;
 
 &lt;h2&gt;Cheaper tests&lt;/h2&gt;
-&lt;p&gt;The same post says AgentCore Evaluations now costs a tenth of what it did for the built-in evaluators and a third for custom ones.&lt;/p&gt;
 &lt;p&gt;Our main test was free. It was the answer key, scored by one command as often as we liked. The part that costs money is asking a second model to grade what the first one wrote, and we did that on the full runs too. As I read it, that kind of grading is what just got cheaper. Under a 72-hour clock, a test you can afford to run after every change is worth more than a better test you run once.&lt;/p&gt;</content>
   </entry>
   <entry>
