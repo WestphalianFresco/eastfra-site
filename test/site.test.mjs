@@ -72,6 +72,7 @@ assert.ok(tagged.includes('href="/notes/sample-note/"') && tagged.includes('<h1 
 const feed = readFileSync(join(out, 'feed.xml'), 'utf8')
 assert.ok(feed.includes('<title>A sample note &amp; its &lt;title&gt;</title>') && feed.includes('<category term="Testing"/>'))
 assert.ok(feed.includes('src=&quot;https://eastfra.com/img/bid-estimator-800.webp&quot;'), "the feed gives a picture's whole address")
+assert.ok(feed.includes('srcset=&quot;https://eastfra.com/img/bid-estimator-800.webp&quot;'), "and the whole address of a phone's own picture")
 assert.ok(feed.includes('<updated>2026-02-03T00:00:00Z</updated>'))
 
 // A post without a screenshot stops the build.

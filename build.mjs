@@ -715,7 +715,8 @@ ${newer || older
 // twice gives the same file.
 function feed (notes) {
   const stamp = date => date + 'T00:00:00Z'
-  const whole = html => html.replace(/(\s(?:src|href)=")\//g, '$1' + site.url + '/')
+  // ponytail: only the first address of a srcset is made whole; a post's <source> has one. Split on commas if that changes.
+  const whole = html => html.replace(/(\s(?:src|href|srcset)=")\//g, '$1' + site.url + '/')
   const entries = notes.map(note => `  <entry>
     <title>${esc(note.title)}</title>
     <link href="${site.url}/notes/${note.slug}/"/>

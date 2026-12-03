@@ -398,7 +398,8 @@ footer.wrap { margin-top: var(--gutter); padding-bottom: clamp(0.75rem, 2.5vw, 2
 .foot nav a:hover, .legal a:hover { translate: 0 -0.2rem; }
 /* The sky of the picture fades out, so it is pulled up under the links. */
 .plate { width: 100%; margin-top: -7%; }
-.foot-end { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.4rem 2rem; padding: 0.4rem 1.8rem 1.2rem; }
+/* The picture slides down a little until the page ends (site.js): this row is solid and in front, so its words never sit on the picture. */
+.foot-end { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.4rem 2rem; padding: 0.4rem 1.8rem 1.2rem; background: var(--tile); }
 .credit { font-size: 0.8rem; color: var(--soft); }
 .legal { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 

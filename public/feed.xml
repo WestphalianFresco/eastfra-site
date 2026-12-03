@@ -12,12 +12,12 @@
     <link href="https://eastfra.com/notes/llm-speedometer-every-dial-and-why-it-is-there/"/>
     <id>https://eastfra.com/notes/llm-speedometer-every-dial-and-why-it-is-there/</id>
     <published>2026-12-02T00:00:00Z</published>
-    <updated>2026-12-02T00:00:00Z</updated>
+    <updated>2026-12-03T00:00:00Z</updated>
     <summary>A full tour of the gauge cluster I built for Claude Code, Codex and local models: what each dial, button and plugin shows, and the reason behind each choice.</summary>
     <category term="Claude Code"/>
     <category term="Design"/>
     <category term="AI"/>
-    <content type="html">&lt;p&gt;How fast am I burning through tokens? &lt;a href=&quot;https://eastfra.com/projects/llm-speedometer/&quot;&gt;LLM Speedometer&lt;/a&gt; answers that with a car dashboard. It is a small window that stays on top of my screen: a tachometer for how fast the model is writing, two fuel gauges for the quota I have left, and an odometer for every token so far. Version 0.5.1 came out on December 1, 2026. This is the full tour, with the reason behind each part.&lt;/p&gt;
+    <content type="html">&lt;p&gt;How fast am I burning through tokens? &lt;a href=&quot;https://eastfra.com/projects/llm-speedometer/&quot;&gt;LLM Speedometer&lt;/a&gt; answers that with a car dashboard. It is a small window that stays on top of my screen: a tachometer for how fast the model is writing, two fuel gauges for the quota I have left, and an odometer for every token so far. It also comes without a window: as a few lines of text inside Claude Code's terminal, and as three keys on a Stream Deck. Version 0.5.1 came out on December 1, 2026. This is the full tour, with the reason behind each part.&lt;/p&gt;
 &lt;figure&gt;&lt;img src=&quot;https://eastfra.com/img/notes/a39e0bd234d9.webp&quot; width=&quot;1600&quot; height=&quot;1200&quot; alt=&quot;The LLM Speedometer window on a dark card. Three dials: a fuel gauge at 60% for the five-hour quota, a tachometer at 5.1k tokens per minute, and a fuel gauge at 93% for the week with a smaller inner arc marked Fable 62%. Below them, a trip counter and an odometer on rolling wheels, a list of three open sessions, and two reset countdowns.&quot;&gt;&lt;figcaption&gt;The Classic face. Every picture in this post is drawn with example numbers, not my account.&lt;/figcaption&gt;&lt;/figure&gt;
 
 &lt;h2&gt;The highlights&lt;/h2&gt;
@@ -26,7 +26,8 @@
 &lt;li&gt;It reads what Claude Code and Codex already write to disk. There is no account to make and no password to type.&lt;/li&gt;
 &lt;li&gt;A real gearbox for choosing a model, with a clutch pedal and an H-pattern lever.&lt;/li&gt;
 &lt;li&gt;Seven dashboard faces, swapped the way a watch swaps its face.&lt;/li&gt;
-&lt;li&gt;The same reading on Claude Code's prompt line and on a Stream Deck.&lt;/li&gt;
+&lt;li&gt;A terminal version: the same reading inside Claude Code, with no window open.&lt;/li&gt;
+&lt;li&gt;Three keys on a Stream Deck that stay live even when the app is closed.&lt;/li&gt;
 &lt;li&gt;Under 8 MB on a Mac and under 5 MB on Windows. No telemetry.&lt;/li&gt;
 &lt;li&gt;Free and open source.&lt;/li&gt;
 &lt;/ul&gt;
@@ -86,13 +87,27 @@
 &lt;p&gt;Ollama keeps no record of token counts. The numbers exist only inside each reply. So the app runs a small relay on the same machine, at 127.0.0.1:11435, that passes every byte through untouched and reads the counts off the end of each reply. Only traffic sent through the relay is counted.&lt;/p&gt;
 &lt;p&gt;The odometer is kept separately for each provider, and nothing is added across them. The first version also listed every provider and a fixed set of models, most of which a given machine does not have. Now the app scans first and offers only what it finds. For Ollama that means one gear per installed model.&lt;/p&gt;
 
-&lt;h2&gt;Inside Claude Code&lt;/h2&gt;
-&lt;p&gt;The plugin puts the gauges where I am already looking. It adds a dim tail to the hint line under the prompt, for example &lt;code&gt;WK 89% left · resets in 10h 31m · 96 tok/min&lt;/code&gt;. Typing &lt;code&gt;/speedometer&lt;/code&gt; opens a pane with a bar for each quota window, the reset countdown, the rate and this session's TRIP. The pane closes by itself when I send my next message.&lt;/p&gt;
-&lt;p&gt;The plugin needs no Keychain access and makes no network call. It uses the quota figures Claude Code already receives with every reply. It only observes: it cannot block a tool call or a prompt, and if one of its hooks fails, the session carries on.&lt;/p&gt;
+&lt;h2&gt;In the terminal&lt;/h2&gt;
+&lt;p&gt;There is a version with no window at all. It is a plugin for Claude Code, the command-line tool, and it writes the same readings as text in the terminal I am already typing in. It works on its own: the app does not have to be installed or running.&lt;/p&gt;
+&lt;figure&gt;&lt;picture&gt;&lt;source media=&quot;(max-width: 40rem)&quot; srcset=&quot;https://eastfra.com/img/notes/47aabda38d0d.webp&quot; width=&quot;1040&quot; height=&quot;716&quot;&gt;&lt;img src=&quot;https://eastfra.com/img/notes/7c24345d2706.webp&quot; width=&quot;1600&quot; height=&quot;635&quot; loading=&quot;lazy&quot; alt=&quot;A terminal running Claude Code. The command /speedometer is answered with one line: 5H 60% left, WK 93% left, 5H resets in 1h 41m, 5k tok/min, trip 4.2M tokens. Under it a boxed pane shows a bar for 5H at 60% left, resetting in 1h 41m, a bar for WK at 93% left, resetting in 2d 11h, then RATE 5k tok/min over the last 10 min and TRIP 4.2M tokens in 38 turns. Below the empty prompt, the hint line reads auto mode on, followed in grey by the same quota and rate figures. On a narrow screen the picture shows a narrower terminal, where that line is cut short after 5H 60% left.&quot;&gt;&lt;/picture&gt;&lt;figcaption&gt;In the terminal: the answer to &lt;code&gt;/speedometer&lt;/code&gt;, the pane it opens, and the grey tail on the hint line under the prompt. A narrow terminal cuts that tail short.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;It shows up in two places.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The hint line.&lt;/strong&gt; Claude Code already prints one grey line under the prompt. The plugin adds a tail to it: each quota window as percent left, when the tightest one resets, and the output rate while the model is writing. With both windows it reads &lt;code&gt;5H 60% left · WK 93% left · 5H resets in 1h 41m · 5k tok/min&lt;/code&gt;. The most important figure comes first, because the terminal cuts the line where the row ends. When there is nothing to say, nothing is added.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The pane.&lt;/strong&gt; Typing &lt;code&gt;/speedometer&lt;/code&gt; answers with that same line plus the trip, and opens a pane above the prompt. It has a bar for each quota window with the percent left and the countdown to its reset, then RATE, the output rate over the last ten minutes, and TRIP, the tokens this session has used and in how many turns. TRIP leaves cache reads out, as the app does, and &lt;code&gt;/clear&lt;/code&gt; starts it over.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The tail is grey on purpose. My first version used the terminal's notice line, which draws a warning sign in front of the text, so a healthy reading looked like a problem. A dim tail on a line that was already there is a glance and nothing more. The pane closes by itself when I send my next message, for a similar reason: it opens without taking the keyboard, so nobody should have to learn which keys close it.&lt;/p&gt;
+&lt;p&gt;The plugin needs no Keychain access and makes no network call. It uses the quota figures Claude Code already receives with every reply. It only observes: it cannot block a tool call or a prompt, and if one of its hooks fails, the session carries on. A session with no quota reading, on an API key or before the first reply, shows nothing on the line and says so in the pane.&lt;/p&gt;
 &lt;p&gt;One detail took a bug to find. With several terminals open, an idle one kept showing its own last figure: 82% in one window beside 74% in another, for the same account. Now every reading carries the time it was measured and the freshest one wins, so all the windows agree within a tick.&lt;/p&gt;
 
 &lt;h2&gt;On a Stream Deck&lt;/h2&gt;
 &lt;p&gt;The running app serves its reading on a port that only this machine can reach, behind a random token that changes at every launch. A Stream Deck plugin uses it to draw three keys: the weekly tank, the 5-hour tank and the output rate.&lt;/p&gt;
+&lt;figure&gt;&lt;picture&gt;&lt;source media=&quot;(max-width: 40rem)&quot; srcset=&quot;https://eastfra.com/img/notes/ebcd6ef9b2bc.webp&quot; width=&quot;1040&quot; height=&quot;751&quot;&gt;&lt;img src=&quot;https://eastfra.com/img/notes/b786f4e8fb64.webp&quot; width=&quot;1600&quot; height=&quot;943&quot; loading=&quot;lazy&quot; alt=&quot;A Stream Deck. The first three keys are lit, each with a ring gauge: WEEK at 93% with 2d 11h under it, 5H at 60% with 1h 41m under it, and TOK/MIN at 5.1k with trip 4.2M under it. The two tank rings are green and the rate ring is blue.&quot;&gt;&lt;/picture&gt;&lt;figcaption&gt;Three keys on a Stream Deck: the week, the 5-hour tank and the output rate. Each face is drawn by the plugin's own code.&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;p&gt;Each key is one ring with one number in it.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;WEEK and 5H&lt;/strong&gt; show the percent left, with the time until the reset under it. A tank ring reads what is left, so it runs the opposite way to a load gauge: green, amber from 40%, red from 15%.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;TOK/MIN&lt;/strong&gt; shows the output rate against the same full scale as the app's tachometer, 20,000 tokens a minute, so the key and the dial agree on what flat out means. The line under it depends on where the reading comes from: the week's cost at list price for an account with no subscription, or the session's trip when the keys are reading the terminal plugin's file, as in this picture.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Pressing a key does something.&lt;/strong&gt; A tank key asks the app for a fresh reading, the same request as Refresh now in the tray. The rate key brings the app's window to the front. While the app is closed, a press on any key starts it.&lt;/li&gt;
+&lt;/ul&gt;
 &lt;p&gt;The reason for the bridge is that a second display should never mean a second round of questions to Anthropic on the same account. When the app is closed, the keys read the file the Claude Code plugin writes, so they stay live with no window open. Settings shows one line that says where the chain from app to key is broken, and a button that hands the plugin to Stream Deck's own installer.&lt;/p&gt;
 
 &lt;h2&gt;What it will not do&lt;/h2&gt;
@@ -123,7 +138,8 @@
 &lt;ul&gt;
 &lt;li&gt;Download version 0.5.1 for macOS, Apple silicon or Intel, or for Windows from the &lt;a href=&quot;https://github.com/WestphalianFresco/llm-speedometer/releases/latest&quot;&gt;latest release&lt;/a&gt;.&lt;/li&gt;
 &lt;li&gt;Sign in to Claude Code or Codex on the same machine as usual. The app finds it.&lt;/li&gt;
-&lt;li&gt;For the prompt line, run this inside Claude Code: &lt;code&gt;/plugin install llm-speedometer --marketplace WestphalianFresco/llm-speedometer&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;For the terminal version, run this inside Claude Code: &lt;code&gt;/plugin install llm-speedometer --marketplace WestphalianFresco/llm-speedometer&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;For the Stream Deck keys, open Settings in the app and go to Stream Deck. It installs the keys' plugin.&lt;/li&gt;
 &lt;li&gt;The code is &lt;a href=&quot;https://github.com/WestphalianFresco/llm-speedometer&quot;&gt;on GitHub&lt;/a&gt;. Bug fixes are welcome.&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
