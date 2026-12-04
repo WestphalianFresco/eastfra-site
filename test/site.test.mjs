@@ -61,19 +61,15 @@ for (const list of ['index.html', 'notes/index.html']) {
 }
 assert.ok(readFileSync(join(out, 'sitemap.xml'), 'utf8').includes('/notes/sample-note/'))
 
-// What makes it a blog: reading time, tags with a page each, share links, a
-// place for comments, and a feed that carries the post with whole addresses.
+// What makes it a blog: reading time, tags with a page each, share links and
+// a place for comments.
 assert.ok(note.includes('1 min read'))
 assert.ok(note.includes('<a href="/notes/tags/sample-notes/">Sample notes</a>'), 'the post links to its tags')
 assert.ok(note.includes('https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Feastfra.com%2Fnotes%2Fsample-note%2F'))
 assert.ok(note.includes('data-post="sample-note"') && note.includes('/blog.js?v='), 'the post has its comments and the script for them')
 const tagged = readFileSync(join(out, 'notes/tags/sample-notes/index.html'), 'utf8')
 assert.ok(tagged.includes('href="/notes/sample-note/"') && tagged.includes('<h1 class="caps" data-in>Sample notes</h1>'))
-const feed = readFileSync(join(out, 'feed.xml'), 'utf8')
-assert.ok(feed.includes('<title>A sample note &amp; its &lt;title&gt;</title>') && feed.includes('<category term="Testing"/>'))
-assert.ok(feed.includes('src=&quot;https://eastfra.com/img/bid-estimator-800.webp&quot;'), "the feed gives a picture's whole address")
-assert.ok(feed.includes('srcset=&quot;https://eastfra.com/img/bid-estimator-800.webp&quot;'), "and the whole address of a phone's own picture")
-assert.ok(feed.includes('<updated>2026-02-03T00:00:00Z</updated>'))
+assert.ok(!written.includes('feed.xml') && !note.includes('feed.xml'), 'the site has no feed')
 
 // A post without a screenshot stops the build.
 const bare = mkdtempSync(join(tmpdir(), 'eastfra-bare-'))
@@ -97,6 +93,16 @@ assert.throws(() => save({ file: '../../build.mjs', title: 'Elsewhere', body: te
 save({ file, title: 'My first post', tags: ' Lean,  quantum physics ,,Lean ', body: text }, { dir, published: () => true, date: '2026-03-05' })
 assert.deepEqual(readNotes(dir)[0].tags, ['Lean', 'quantum physics'])
 assert.throws(() => save({ file, title: 'My first post', tags: '量子', body: text }, { dir }), /English letters/)
+// A draft is kept beside the posts, built only for the editor's preview, and
+// takes the day it stops being a draft as its date.
+const drafts = mkdtempSync(join(tmpdir(), 'eastfra-drafts-'))
+const draft = save({ title: 'Not yet', draft: true, body: text }, { dir, drafts, published: () => false, date: '2026-03-06' })
+assert.ok(existsSync(join(drafts, draft)) && !existsSync(join(dir, draft)))
+assert.ok(!build({ out, notesDir: dir }).includes('notes/not-yet/index.html'), 'the live site leaves a draft out')
+assert.ok(build({ out: mkdtempSync(join(tmpdir(), 'eastfra-preview-')), notesDir: dir, draftsDir: drafts }).includes('notes/not-yet/index.html'))
+assert.throws(() => save({ file, title: 'My first post', draft: true, body: text }, { dir, drafts }), /out of drafts/)
+assert.equal(save({ file: draft, title: 'Not yet', body: text }, { dir, drafts, published: () => false, date: '2026-03-09' }), '2026-03-09-not-yet.html')
+assert.ok(!existsSync(join(drafts, draft)) && readNotes(dir).some(note => note.slug === 'not-yet'))
 
 // GitHub's calendar page: each day's count is read from its tooltip and its shade from
 // data-level; weeks run Sunday to Saturday, and a day outside the range is null.
@@ -307,4 +313,4 @@ const passed = await trap.fetch(new Request('https://eastfra.com/api/open', { me
   { BLOG: { idFromName: () => 'blog', get: () => ({ fetch: async request => new Response(request.headers.get('x-place')) }) } }, {})
 assert.equal(await passed.text(), '')
 
-console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page, tags, share links and a feed entry; the editor saves what the build reads; changes from the master view are checked; home tiles fill their rows; the honeypot logs and answers; the song feed is read; comments wait for approval, likes and views are counted; a visitor is remembered only after a yes, and forgotten after a no; the pages mark what the master view moves, and a tile takes a size')
+console.log('site: ' + pages.length + ' pages, links and headings ok; a new note gets a page, tags and share links; the editor saves what the build reads; changes from the master view are checked; home tiles fill their rows; the honeypot logs and answers; the song feed is read; comments wait for approval, likes and views are counted; a visitor is remembered only after a yes, and forgotten after a no; the pages mark what the master view moves, and a tile takes a size')
