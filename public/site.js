@@ -32,18 +32,17 @@ gsap.ticker.lagSmoothing(0)
 // ---------- Entrances ----------
 // Pieces marked data-in rise into place: the ones on screen right away, one
 // after another, the rest when they are scrolled to.
-const bar = $('.mast')
-const pieces = $$('[data-in]').filter(piece => piece !== bar)
+const term = $('.term')
+const pieces = $$('[data-in]')
 const onScreen = piece => piece.getBoundingClientRect().top < innerHeight * 0.96
 const now = arrived ? [] : pieces.filter(onScreen)
 const later = pieces.filter(piece => !onScreen(piece))
 const land = { opacity: 1, y: 0, scale: 1, duration: 1.3, stagger: 0.07, clearProps: 'transform' }
 
 gsap.set([...now, ...later], { opacity: 0, y: 40, scale: 0.975 })
-if (!arrived) gsap.set(bar, { opacity: 0, y: -30 })
+const typing = arrived ? null : typeLs() // hides what it will type before the stylesheet lets go of it
 root.classList.add('ready') // from here on this file, not the stylesheet, decides what is seen
 
-if (!arrived) gsap.to(bar, { opacity: 1, y: 0, duration: 1.2 })
 gsap.to(now, { ...land, delay: 0.1 })
 ScrollTrigger.batch(later, { start: 'top bottom', once: true, onEnter: batch => gsap.to(batch, land) })
 
@@ -71,6 +70,9 @@ $$('.page-head h1.caps, .name h2, .section h2').forEach(heading => riseText(head
 //   2. a copy of it slides straight down to the second line
 //   3. WILL comes up in front of the copy: WILLIAM. At the same moment the
 //      first I travels left to stand over the W
+//   4. room opens under the name for the sentence after it (.intro): the tile
+//      keeps its size, so the lockup is pushed up, and the sentence rises in
+//      line by line
 // Any greeting whose first words, run together, sit inside its last word gets
 // this. One without the wordplay gets the ordinary letter-by-letter entrance.
 function greet (heading) {
@@ -95,7 +97,9 @@ function greet (heading) {
   heading.replaceChildren(lockup)
   if (arrived) return
 
-  gsap.set(heading, { autoAlpha: 0 }) // unseen until the font is here and the letters can be measured
+  const tile = heading.parentNode
+  const intro = $('.intro', tile)
+  gsap.set([heading, intro], { autoAlpha: 0 }) // unseen until the font is here and the letters can be measured
   heading.getBoundingClientRect() // lay it out now, so the font is asked for before the wait below
   document.fonts.ready.then(() => {
     const box = part => part.getBoundingClientRect()
@@ -116,12 +120,23 @@ function greet (heading) {
     gsap.set(top, { x: index => pull[index] })
     gsap.set(copy, { y: drop, autoAlpha: 0 })
     gsap.set(heading, { autoAlpha: 1 })
-    gsap.timeline({ delay: 0.25 })
+    const line = gsap.timeline({ delay: 0.25 })
       .from(firsts, { yPercent: 110, duration: 1, stagger: 0.03 })
       .set(copy, { autoAlpha: 1 }, 0.9)
       .to(copy, { y: 0, duration: 0.9, ease: 'power3.inOut' }, 0.9)
       .from([...will, ...rest], { yPercent: 110, duration: 0.7, stagger: 0.03 }, '>0.1')
       .to(top, { x: 0, duration: 0.7, ease: 'power3.inOut' }, '<') // a little quicker than the slide down
+    if (!intro) return
+    // The tile is held at its finished height, then the sentence folds shut, so
+    // the lockup sits low until the sentence's room opens and pushes it up.
+    gsap.set(tile, { minHeight: tile.offsetHeight })
+    const gap = getComputedStyle(intro).marginTop
+    const lines = SplitText.create(intro, { type: 'lines', mask: 'lines' })
+    gsap.set(intro, { height: 0, marginTop: 0, overflow: 'clip', autoAlpha: 1 })
+    line
+      .to(intro, { height: 'auto', marginTop: gap, duration: 0.9, ease: 'power3.inOut' }, '>0.15')
+      .from(lines.lines, { yPercent: 110, duration: 1, stagger: 0.08 }, '<0.35')
+      .eventCallback('onComplete', () => { lines.revert(); gsap.set([tile, intro], { clearProps: 'all' }) })
   })
 }
 const hello = $('.hello h1')
@@ -161,68 +176,144 @@ for (const tile of $$('.tile.ink')) {
   })
 }
 
-// ---------- The bar that opens into the menu ----------
-const toggle = $('.mast-toggle')
-const links = $$('.menu nav a')
-const panes = $$('.menu .pane')
-let open = false
-
-// Each link has a picture; the one being pointed at (or focused) is shown.
-function showPane (index) {
-  panes.forEach((pane, i) => gsap.to(pane, { opacity: i === index ? 1 : 0, scale: i === index ? 1 : 1.05, duration: 0.7, overwrite: true }))
-  links.forEach((link, i) => link.classList.toggle('on', i === index))
+// ---------- The terminal line ----------
+// On a fresh visit the line types "ls", the five names come out, and then the
+// caret blinks. Arriving from another page of the site it is simply there.
+function typeLs () {
+  const [cmdL, cmdS] = $$('.cmd i', term)
+  const [toggleL, toggleS] = $$('.ls-toggle i', term)
+  const chevron = $('.ls-toggle b', term)
+  const names = $$('.ls a', term)
+  gsap.set([cmdL, cmdS, toggleL, toggleS, chevron], { display: 'none' })
+  gsap.set(names, { autoAlpha: 0 })
+  return gsap.timeline({ delay: 0.15 })
+    .set([cmdL, toggleL], { display: '' }, 0)
+    .set([cmdS, toggleS, chevron], { display: '' }, 0.12)
+    .to(names, { autoAlpha: 1, duration: 0.01, stagger: 0.06 }, 0.3)
 }
+const caret = $('.caret', term)
+const blink = () => { gsap.set($$('.ls a', term), { clearProps: 'all' }); caret.classList.add('blink') }
+if (typing) typing.eventCallback('onComplete', blink)
+else blink()
 
-function setMenu (next) {
-  if (next === open) return
-  open = next
+// Phones: "ls ▾" opens the list of sections under the line.
+const toggle = $('.ls-toggle', term)
+function setList (open) {
+  term.classList.toggle('open', open)
   toggle.setAttribute('aria-expanded', String(open))
-  // Measure the bar as it is and as it will be, then grow or shrink between the two.
-  const from = bar.getBoundingClientRect()
-  gsap.killTweensOf(bar, 'width,height')
-  gsap.set(bar, { clearProps: 'width,height' })
-  bar.classList.toggle('open', open)
-  const to = bar.getBoundingClientRect()
-  bar.classList.add('open') // the menu stays drawn while the bar shrinks around it
-  gsap.fromTo(bar, { width: from.width, height: from.height }, {
-    width: to.width, height: to.height, duration: open ? 0.9 : 0.6, ease: 'expo.inOut',
-    onComplete: () => { bar.classList.toggle('open', open); gsap.set(bar, { clearProps: 'width,height' }) },
-  })
-  if (open) {
-    gsap.fromTo(links, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.9, stagger: 0.07, delay: 0.3, overwrite: true })
-    gsap.fromTo('.panes', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 1, delay: 0.35, overwrite: true })
-    showPane(Math.max(0, links.findIndex(link => link.hasAttribute('aria-current'))))
-  } else {
-    gsap.to([...links, '.panes'], { opacity: 0, duration: 0.25, overwrite: true })
-  }
 }
+toggle.addEventListener('click', () => setList(!term.classList.contains('open')))
+addEventListener('pointerdown', event => { if (!term.contains(event.target)) setList(false) })
 
-toggle.addEventListener('click', () => setMenu(!open))
-links.forEach((link, index) => {
-  link.addEventListener('pointerenter', () => showPane(index))
-  link.addEventListener('focus', () => showPane(index))
-})
-addEventListener('keydown', event => {
-  if (event.key === 'Escape' && open) { setMenu(false); toggle.focus() }
-})
-addEventListener('pointerdown', event => { if (open && !bar.contains(event.target)) setMenu(false) })
-// Coming back with the Back button, the browser may show this page as it was left: close the menu.
-addEventListener('pageshow', event => { if (event.persisted) setMenu(false) })
-
-// The bar steps aside while someone reads: scrolling down past the top of the
-// page lifts it away, and the first scroll up brings it back. An open menu stays.
+// The line steps aside while someone reads: scrolling down past the top of the
+// page lifts it away, and the first scroll up brings it back. An open list stays.
 lenis.on('scroll', ({ scroll, direction }) => {
-  if (direction) bar.classList.toggle('away', direction > 0 && scroll > 160 && !open)
+  if (direction) term.classList.toggle('away', direction > 0 && scroll > 160 && !term.classList.contains('open'))
 })
 
-// The button leans toward the pointer while the pointer is over the bar.
-const lean = { x: gsap.quickTo(toggle, 'x', { duration: 0.6, ease: 'power3' }), y: gsap.quickTo(toggle, 'y', { duration: 0.6, ease: 'power3' }) }
-$('.mast-row').addEventListener('pointermove', event => {
-  const box = toggle.getBoundingClientRect()
-  lean.x((event.clientX - (box.left + box.width / 2)) * 0.12)
-  lean.y((event.clientY - (box.top + box.height / 2)) * 0.25)
+// ---------- The command palette ----------
+// ⌘K (Ctrl K elsewhere), / or the button opens it. Typing filters the pages,
+// projects and posts build.mjs listed in #ls-data; a few words run commands.
+const palette = $('.palette')
+const field = $('input', palette)
+const hits = $('.hits', palette)
+const out = $('.out', palette)
+const keys = $('.keys', term)
+const data = JSON.parse($('#ls-data').textContent)
+if (!/Mac|iPhone|iPad/.test(navigator.platform)) keys.textContent = 'Ctrl K'
+const go = href => { location.href = href }
+const COMMANDS = {
+  whoami: () => 'william\n\n' + data.intro,
+  help: () => 'whoami     who I am\nls         what is here\nmail       write to me\ngithub     my code\nlinkedin   my profile\nplay       the song on repeat\nhelp       this list\n\nor type part of a page, a project or a post.',
+  ls: () => 'blog/  projects/  hackathons/  now  music',
+  'ls -a': () => '.  ..  .flag.txt  blog/  projects/  hackathons/  now  music', // the dotfile plain ls leaves out
+  'ls -la': () => COMMANDS['ls -a'](),
+  'ls -al': () => COMMANDS['ls -a'](),
+  cat: () => 'cat: missing file operand',
+  'cat flag.txt': () => 'cat: flag.txt: No such file or directory',
+  'cat .flag.txt': () => atob('ZmxhZ3tkMHRmMWwzNV80cjNfbjB0X3MzY3IzdDV9'),
+  mail: () => go(data.mail),
+  github: () => go(data.github),
+  linkedin: () => go(data.linkedin),
+  play: () => go(data.song),
+}
+let shown = []
+let active = 0
+
+function openPalette () {
+  setList(false)
+  if (palette.open) return
+  palette.showModal()
+  field.value = ''
+  list()
+}
+function list () {
+  const typed = field.value.trim().toLowerCase()
+  shown = data.entries.filter(entry => typed ? (entry.label + ' ' + (entry.words || '')).toLowerCase().includes(typed) : !entry.later)
+  active = 0
+  out.hidden = true
+  hits.hidden = false
+  draw()
+}
+function draw () {
+  hits.replaceChildren(...shown.map((entry, index) => {
+    const row = document.createElement('li')
+    row.id = 'hit-' + index
+    row.setAttribute('role', 'option')
+    row.setAttribute('aria-selected', String(index === active))
+    row.append(document.createElement('span'), document.createElement('span'))
+    row.firstChild.textContent = entry.label
+    row.lastChild.textContent = entry.note
+    row.addEventListener('pointermove', () => { if (active !== index) { active = index; draw() } })
+    row.addEventListener('click', () => choose(entry))
+    return row
+  }))
+  field.setAttribute('aria-activedescendant', shown.length ? 'hit-' + active : '')
+  hits.children[active]?.scrollIntoView({ block: 'nearest' })
+}
+// A command's answer is printed under the line typed, as in a terminal. Text only.
+function say (typed, text) {
+  const echo = document.createElement('span')
+  echo.className = 'echo'
+  echo.textContent = '$ ' + typed + '\n'
+  out.replaceChildren(echo, text)
+  out.hidden = false
+  hits.hidden = true
+  field.value = ''
+}
+function choose (entry) {
+  if (entry.href) return go(entry.href)
+  const text = COMMANDS[entry.run]()
+  if (typeof text === 'string') say(entry.run, text)
+}
+function enter () {
+  const typed = field.value.trim().replace(/\s+/g, ' ')
+  const key = typed.toLowerCase()
+  if (Object.hasOwn(COMMANDS, key)) { const text = COMMANDS[key](); if (typeof text === 'string') say(typed, text); return } // own keys only, so "constructor" is not a command
+  if (/^sudo\b/.test(key)) return say(typed, 'william is not in the sudoers file. This incident will be reported.')
+  if (shown.length && out.hidden) return choose(shown[active])
+  if (typed) say(typed, 'zsh: command not found: ' + typed.split(' ')[0])
+}
+field.addEventListener('input', list)
+field.addEventListener('keydown', event => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    if (!shown.length || !out.hidden) return
+    active = (active + (event.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length
+    draw()
+  }
+  if (event.key === 'Enter') { event.preventDefault(); enter() }
 })
-$('.mast-row').addEventListener('pointerleave', () => { lean.x(0); lean.y(0) })
+palette.addEventListener('click', event => { if (!event.target.closest('.box')) palette.close() }) // a click on the dimmed page
+keys.addEventListener('click', openPalette)
+$('.run', term).addEventListener('click', openPalette)
+addEventListener('keydown', event => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); palette.open ? palette.close() : openPalette() }
+  else if (event.key === '/' && !palette.open && !event.target.closest('input, textarea, select, [contenteditable]')) { event.preventDefault(); openPalette() }
+  else if (event.key === 'Escape' && term.classList.contains('open')) { setList(false); toggle.focus() }
+})
+// Coming back with the Back button, the browser may show this page as it was left: close both.
+addEventListener('pageshow', event => { if (event.persisted) { setList(false); if (palette.open) palette.close() } })
 
 // ---------- What is playing ----------
 // The tile arrives with the piece typed in content/site.mjs. If the Worker has a

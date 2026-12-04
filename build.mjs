@@ -312,18 +312,41 @@ function blogBlock (notes) {
 
 // ---------- the page shell ----------
 
-function layout ({ path, title, description, section, body, head = '', tail = '', ground, notes, github, files }) {
-  const links = [['Blog', '/notes/', 'notes'], ['Projects', '/projects/', 'projects'], ['GitHub', site.github], ['LinkedIn', site.linkedin]]
-  const nav = links.map(([label, href, key], index) =>
-    `<a href="${href}" data-pane="${index}"${key && section === key ? ' aria-current="page"' : ''}>${label}</a>`).join('\n        ')
+function layout ({ path, title, description, body, head = '', tail = '', ground, notes, github, files }) {
+  // The terminal line. The prompt shows where this page is (/notes/ reads as
+  // ~/blog, a hackathon project as ~/hackathons/...), and "> " marks its section.
+  const groupOf = slug => (projects.find(project => project.slug === slug) || {}).group
+  const parts = path.split('/').filter(Boolean)
+  if (parts[0] === 'notes') parts[0] = 'blog'
+  if (parts[0] === 'projects' && groupOf(parts[1]) === 'hackathon') parts[0] = 'hackathons'
+  const count = group => projects.filter(project => project.group === group).length
+  const sections = [
+    ['blog/', '/notes/', notes.length + (notes.length === 1 ? ' post' : ' posts'), 'blog'],
+    ['projects/', '/projects/#personal-heading', count('personal') + ' projects', 'projects'],
+    ['hackathons/', '/projects/#hackathon-heading', count('hackathon') + ' builds', 'hackathons'],
+    ['now', '/#doing-heading', 'working on'],
+    ['music', '/#tune-heading', 'on repeat'],
+  ]
+  const ls = sections.map(([label, href, , key]) =>
+    `<a href="${href}"${key && key === parts[0] ? ' aria-current="page"' : ''}>${label}</a>`).join('\n      ')
+  const user = site.name.split(' ')[0].toLowerCase() + '@' + new URL(site.url).hostname.split('.')[0]
+  // What the command palette can find and run (site.js reads it).
+  const palette = {
+    entries: [
+      ...sections.map(([label, href, note]) => ({ label, href, note })),
+      ...projects.map(project => project.group === 'hackathon'
+        ? { label: 'hackathons/' + project.slug, note: 'hackathon', words: project.name, href: '/projects/' + project.slug + '/', later: true }
+        : { label: 'projects/' + project.slug, note: 'project', words: project.name, href: '/projects/' + project.slug + '/', later: true }),
+      ...notes.map(note => ({ label: 'blog/' + note.slug, note: 'post', words: note.title, href: '/notes/' + note.slug + '/', later: true })),
+      ...['whoami', 'mail', 'github', 'linkedin', 'play', 'help'].map(run => ({ label: run, note: 'command', run })),
+    ],
+    intro: site.intro || '',
+    mail: 'mailto:' + site.email,
+    github: site.github,
+    linkedin: site.linkedin,
+    song: songLink(site.listening),
+  }
   const canonical = path === '/404' ? '' : `<link rel="canonical" href="${site.url}${path}">\n`
-  // What each menu link shows beside it while the menu is open.
-  const panes = [
-    notes[0] ? `<img src="${esc(notes[0].image)}" alt="" loading="lazy" decoding="async">` : '',
-    '<div class="logos">' + projects.map(project => `<img src="/logos/${project.slug}.svg" width="512" height="512" alt="" loading="lazy" decoding="async">`).join('') + '</div>',
-    calendar(github),
-    `<img class="dots" src="${files.portrait}" alt="" loading="lazy" decoding="async">`,
-  ].map((pane, index) => `<div class="pane pane-${index}">${pane}</div>`).join('\n        ')
   // The foot of every page: the whole site as lists of links, a column each.
   const map = [
     ['Site', [['Home', '/'], ['Projects', '/projects/'], ['Blog', '/notes/']]],
@@ -363,17 +386,25 @@ ${head}</head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 
-<header class="mast" data-in>
-  <div class="mast-row">
-    <a class="mast-name" href="/">${esc(site.name)}</a>
-    <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu<i aria-hidden="true"></i></button>
-  </div>
-  <div class="menu" id="menu">
-    <nav aria-label="Primary">
-        ${nav}
+<header class="term">
+  <div class="wrap term-row">
+    <div class="ps1">
+      <a class="prompt" href="/" aria-label="${esc(site.name)}, home"><span class="user">${esc(user)}</span><span class="dim">:</span><span class="path">${esc(['~', ...parts].join('/'))}</span><span class="dim">$</span></a>
+      <span class="cmd" aria-hidden="true"><i>l</i><i>s</i></span>
+      <button class="ls-toggle" type="button" aria-expanded="false" aria-controls="ls" aria-label="Sections"><span><i>l</i><i>s</i></span><b aria-hidden="true">▾</b></button>
+      <span class="caret" aria-hidden="true"></span>
+    </div>
+    <nav class="ls" id="ls" aria-label="Primary">
+      ${ls}
+      <button class="run" type="button">search or run a command</button>
     </nav>
-    <div class="panes" aria-hidden="true">
-        ${panes}
+    <div class="end">
+      <button class="keys" type="button" aria-haspopup="dialog" aria-label="Search the site and run commands">⌘K</button>
+      <nav class="reach" aria-label="Elsewhere">
+        <a href="${esc(site.linkedin)}" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V17"/><path d="M8 7.4v.01"/><path d="M12 17v-6.5M12 13.6c0-1.8 1.2-3.1 2.6-3.1 1.5 0 2.4 1.1 2.4 2.9V17"/></svg></a>
+        <a href="${esc(site.github)}" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 19.6c-3 .9-3.4-1.5-5-1.9"/><path d="M14.8 21v-3.1c0-.9-.1-1.5-.6-2 2.6-.3 5.1-1.3 5.1-5.6 0-1.2-.4-2.2-1.1-3 .3-.9.3-2-.1-3.1 0 0-.9-.3-3 1.1a10.3 10.3 0 0 0-5.4 0C7.6 3.9 6.7 4.2 6.7 4.2c-.4 1.1-.4 2.2-.1 3.1-.7.8-1.1 1.8-1.1 3 0 4.3 2.5 5.3 5.1 5.6-.4.4-.6 1-.6 1.7V21"/></svg></a>
+        <a href="mailto:${esc(site.email)}" aria-label="Email" title="${esc(site.email)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7.2 8.4 6 8.4-6"/></svg></a>
+      </nav>
     </div>
   </div>
 </header>
@@ -403,6 +434,17 @@ ${body}
   <div class="choose"><button type="button" data-consent="no">Decline</button><button type="button" data-consent="yes">Accept</button></div>
 </aside>
 
+<dialog class="palette" aria-label="Search and commands">
+  <div class="wrap"><div class="row12"><div class="box">
+    <label class="q"><span aria-hidden="true">&gt;</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a page, a project, a post, or help" role="combobox" aria-controls="hits" aria-expanded="true" aria-label="Search or command"></label>
+    <ul class="hits" id="hits" role="listbox" aria-label="Matches" data-lenis-prevent></ul>
+    <pre class="out" hidden></pre>
+    <p class="hint">↑↓ move · ↵ open · esc close · help lists the commands</p>
+  </div></div></div>
+</dialog>
+<!-- not everything shows up in a plain ls -->
+<script type="application/json" id="ls-data">${JSON.stringify(palette).replace(/</g, '\\u003c')}</script>
+
 <script src="/vendor/gsap-3.15.1.min.js" defer></script>
 <script src="/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
 <script src="/vendor/SplitText-3.15.1.min.js" defer></script>
@@ -429,7 +471,8 @@ function homePage (notes, github, dots, files) {
     head: '<script type="application/ld+json">\n' + JSON.stringify(person, null, 2).replace(/</g, '\\u003c') + '\n</script>\n',
     body: `<div class="bento">
   <div class="tile hello s8" data-block="hello" data-in>
-    <h1>${esc(site.hello)}</h1>
+    <h1>${esc(site.hello)}</h1>${site.intro ? `
+    <p class="lede intro">${esc(site.intro)}</p>` : ''}
   </div>
   <figure class="tile ink face s4" data-in data-dots="${dots.join(' ')}" role="img" aria-label="Portrait of William Fan drawn in dots">
     <img src="${files.portrait}" width="${dots[0].length * 10}" height="${dots.length * 10}" alt="">

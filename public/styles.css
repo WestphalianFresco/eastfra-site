@@ -70,7 +70,7 @@ p, h1, h2, h3, ul, dl, dd, figure { margin: 0; padding: 0; }
 ul { list-style: none; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.ink :focus-visible, .mast :focus-visible, .ask :focus-visible { outline-color: var(--mark); }
+.ink :focus-visible, .term :focus-visible, .palette :focus-visible, .ask :focus-visible { outline-color: var(--mark); }
 
 /* A link in running text: the underline draws itself in from the left. */
 .quiet a, .crumb a, .links a, .lost a, .prose a, .smaller a, .credit a, .terms a {
@@ -85,13 +85,14 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--display); font-weight: 900; font-stretch: 125%;
   text-transform: uppercase; letter-spacing: -0.035em;
 }
-.proj h3, .entry h3, .page-head h1, .posts .title, .lost h1, .menu nav a, .prose h2, .prose h3 {
+.proj h3, .entry h3, .page-head h1, .posts .title, .lost h1, .prose h2, .prose h3 {
   font-family: var(--voice); font-weight: 600; letter-spacing: -0.022em;
 }
 .page-head h1.caps { font-family: var(--display); font-weight: 900; letter-spacing: -0.035em; }
 
 .wrap { max-width: 84rem; margin-inline: auto; padding-inline: clamp(0.75rem, 2.5vw, 2rem); }
-.mast + main { padding-top: 4.6rem; } /* room for the bar, which floats over the page */
+.term + main { padding-top: calc(2.75rem + 2 * var(--gutter)); } /* room for the terminal line, which stays over the page */
+html { scroll-padding-top: calc(2.75rem + 2 * var(--gutter)); } /* a #link lands below the line, not under it */
 .skip { position: absolute; left: -999rem; }
 .skip:focus { left: 1rem; top: 1rem; padding: 0.5rem 0.75rem; background: var(--ink); color: var(--paper); z-index: 20; border-radius: 0.5rem; }
 
@@ -100,47 +101,90 @@ a { color: inherit; text-decoration: none; }
 .empty { color: var(--soft); }
 .ink .label, .ink .quiet, .ink dt { color: var(--on-ink); }
 
-/* ---------- The bar that opens into the menu ---------- */
-.mast {
-  position: fixed; z-index: 10; top: 0.75rem; left: 50%; translate: -50% 0;
-  width: min(26rem, calc(100vw - 1.5rem));
-  border-radius: 1.75rem; overflow: hidden;
-  background: var(--ink); color: var(--paper);
-  box-shadow: 0 0 0 1px var(--on-ink-rule), 0 0.5rem 1.6rem color-mix(in oklab, var(--ink) 22%, transparent); /* an edge, for when it floats over a dark tile */
-  view-transition-name: mast;
-  transition: top 0.6s var(--ease);
+/* ---------- The terminal line ---------- */
+/* A dark strip across the top that reads like a shell prompt: where you are on
+   the site, then "ls" and the sections. Its text lives in the page's column
+   (.wrap), so the prompt starts on the tiles' left edge and the last icon's
+   drawn line ends on their right edge. */
+.term {
+  position: fixed; z-index: 10; inset: 0 0 auto;
+  background: var(--ink); color: var(--paper); font: 500 0.84rem/1 var(--mono);
+  view-transition-name: term;
+  transition: translate 0.5s var(--ease);
 }
-/* While someone scrolls down to read, the bar lifts out of the way (site.js adds
+/* While someone scrolls down to read, the line lifts out of the way (site.js adds
    the class); the first scroll up brings it back. Reached with the Tab key it
-   shows itself, so the keyboard never lands on something off screen. It moves
-   by "top" because site.js (GSAP) owns the bar's transform and translate. */
-.mast.away:not(:focus-within) { top: -7rem; }
-.mast-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.45rem 0.5rem 0.45rem 1.2rem; font-weight: 600; }
-.mast-toggle { display: flex; align-items: center; gap: 0.6rem; padding: 0.42rem 0.95rem; border: 0; border-radius: 999px; background: var(--well); color: inherit; font: inherit; cursor: pointer; }
-.mast-toggle i { position: relative; width: 16px; height: 8px; }
-.mast-toggle i::before, .mast-toggle i::after { content: ""; position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: rotate 0.6s var(--ease), top 0.6s var(--ease); }
-.mast-toggle i::before { top: 0; } .mast-toggle i::after { top: 6px; }
-.mast-toggle[aria-expanded="true"] i::before { top: 3px; rotate: 45deg; }
-.mast-toggle[aria-expanded="true"] i::after { top: 3px; rotate: -45deg; }
-.menu { display: none; }
-.mast.open { width: min(46rem, calc(100vw - 1.5rem)); }
-.mast.open .menu { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.2rem; padding: 0.9rem 1.2rem 1.2rem; }
-.menu nav { display: grid; align-content: end; gap: 0.1rem; }
-.menu nav a { width: fit-content; font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.08; color: var(--on-ink); transition: color 0.4s var(--ease), translate 0.6s var(--ease); }
-.menu nav a:hover, .menu nav a:focus-visible, .menu nav a.on { color: var(--paper); translate: 0.4rem 0; }
-.panes { position: relative; aspect-ratio: 4 / 3; border-radius: 1rem; overflow: hidden; background: var(--well); }
-.pane { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
-.pane-0 img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.2rem; padding: 1rem; }
-.pane-2 { padding: 1.1rem; }
-.pane-2 .cal { width: 100%; margin: 0; padding: 0; }
-.pane-3 .dots { position: absolute; inset: 8% 0 0; width: 100%; height: 92%; object-fit: contain; object-position: bottom; }
-/* Without the script the button cannot open anything, so the links sit in the bar. */
-html:not(.js) .mast { display: flex; flex-wrap: wrap; align-items: center; width: min(40rem, calc(100vw - 1.5rem)); padding-right: 1.2rem; }
-html:not(.js) .mast-toggle, html:not(.js) .panes { display: none; }
-html:not(.js) .menu { display: block; margin-left: auto; }
-html:not(.js) .menu nav { display: flex; gap: 1.1rem; }
-html:not(.js) .menu nav a { font: 600 1rem/1.5 var(--text); letter-spacing: 0; color: var(--paper); }
+   shows itself, so the keyboard never lands on something off screen. */
+.term.away:not(:focus-within) { translate: 0 -100%; }
+.term-row { display: flex; align-items: center; gap: 1.6rem; height: 2.75rem; white-space: nowrap; }
+.ps1 { display: flex; align-items: center; min-width: 0; }
+.prompt { display: flex; min-width: 0; }
+.prompt .user { color: var(--mark); }
+.prompt .dim, .prompt .path { color: color-mix(in oklab, var(--paper) 55%, transparent); }
+.prompt .path { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* a long post name gives way first */
+.cmd { margin-left: 0.6em; }
+.cmd i, .ls-toggle i { font-style: normal; }
+.caret { flex: none; width: 0.55em; height: 1.1em; margin-left: 0.15em; background: var(--mark); }
+.caret.blink { animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.ls { display: flex; gap: 1.6rem; }
+.ls a { padding: 0.3rem 0.35rem; margin: -0.3rem -0.35rem; border-radius: 0.25rem; color: color-mix(in oklab, var(--paper) 82%, transparent); }
+.ls a[aria-current] { color: var(--paper); }
+.ls a[aria-current]::before { content: "> " / ""; color: var(--mark); }
+.ls a:hover, .ls a:focus-visible, .ls-toggle:hover, .ls-toggle:focus-visible { background: var(--mark); color: var(--ink); outline: none; }
+.ls a:hover::before, .ls a:focus-visible::before { color: inherit; }
+.ls .run, .ls-toggle { display: none; }
+.term .end { display: flex; align-items: center; gap: 0.9rem; margin-left: auto; margin-right: -0.62rem; } /* the space beside the last icon's drawn line */
+.keys { padding: 0.25rem 0.45rem; border: 0; border-radius: 0.35rem; background: none; color: inherit; font: inherit; font-size: 0.75rem; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--paper) 30%, transparent); cursor: pointer; }
+.keys:hover, .keys:focus-visible { color: var(--mark); box-shadow: inset 0 0 0 1px var(--mark); outline: none; }
+.reach { display: flex; }
+.reach a { display: grid; place-items: center; width: 2.5rem; height: 2.75rem; transition: color 0.3s var(--ease); }
+.reach a:hover, .reach a:focus-visible { color: var(--mark); outline: none; }
+/* 1.55rem: the LinkedIn square, stroke included, is as tall as the 1.25rem ⌘K box */
+.reach svg { width: 1.55rem; height: 1.55rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Phones: the five names drop down from "ls ▾". */
+@media (max-width: 50rem) {
+  .cmd, .caret, .keys { display: none; }
+  .ls-toggle { display: flex; align-items: center; gap: 0.5em; margin: -0.3rem 0 -0.3rem 0.25em; padding: 0.3rem 0.35rem; border: 0; border-radius: 0.25rem; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .ls-toggle b { font-weight: inherit; transition: rotate 0.4s var(--ease); }
+  .term.open .ls-toggle b { rotate: 180deg; }
+  .ls { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: 0.3rem clamp(0.75rem, 2.5vw, 2rem) 0.8rem; background: var(--ink); border-top: 1px solid var(--on-ink-rule); }
+  .term.open .ls { display: flex; }
+  .ls a, .ls .run { margin: 0; padding: 0.85rem 0; border-radius: 0; font-size: 0.95rem; }
+  .ls a::before { content: "> " / ""; visibility: hidden; }
+  .ls a[aria-current]::before { visibility: visible; }
+  .ls .run { display: block; margin-top: 0.4rem; border: 0; border-top: 1px solid var(--on-ink-rule); background: none; color: color-mix(in oklab, var(--paper) 55%, transparent); font: inherit; font-size: 0.95rem; text-align: left; cursor: pointer; }
+}
+/* Without the script nothing can open, so the line scrolls sideways instead. */
+html:not(.js) .ls-toggle, html:not(.js) .keys, html:not(.js) .ls .run { display: none; }
+html:not(.js) .term-row { overflow-x: auto; }
+html:not(.js) .ls { display: flex; position: static; flex-direction: row; gap: 1.6rem; padding: 0; border: 0; background: none; }
+html:not(.js) .ls a { margin: 0; padding: 0; font-size: inherit; }
+html:not(.js) .cmd { display: inline; }
+
+/* The command palette (⌘K, Ctrl K or /): a native dialog. Its box sits on
+   columns 4 to 9 of the tiles' grid. */
+.row12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+.palette { width: 100%; max-width: none; max-height: none; margin: 7.5rem 0 0; padding: 0; border: 0; background: none; color: var(--paper); overflow: visible; }
+.palette::backdrop { background: color-mix(in oklab, var(--ink) 50%, transparent); }
+.palette .box { grid-column: 4 / span 6; overflow: hidden; border-radius: var(--radius); background: var(--ink); font: 500 0.92rem/1.25 var(--mono); box-shadow: 0 0 0 1px var(--on-ink-rule), 0 1.5rem 4rem color-mix(in oklab, var(--ink) 40%, transparent); }
+.palette .q { display: flex; gap: 0.7em; padding: 1.1rem 1.3rem; border-bottom: 1px solid var(--on-ink-rule); font-size: 1.05rem; }
+.palette .q span { color: var(--mark); }
+.palette input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; caret-color: var(--mark); }
+.palette input::placeholder { color: color-mix(in oklab, var(--paper) 40%, transparent); }
+.hits { max-height: 22rem; margin: 0; padding: 0.3rem 0; overflow-y: auto; list-style: none; }
+.hits li { display: flex; justify-content: space-between; gap: 1.5rem; padding: 0.75rem 1.3rem; color: color-mix(in oklab, var(--paper) 80%, transparent); cursor: pointer; }
+.hits li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hits li span:last-child { flex: none; color: color-mix(in oklab, var(--paper) 50%, transparent); }
+.hits li[aria-selected="true"] { background: color-mix(in oklab, var(--paper) 10%, transparent); color: var(--paper); }
+.out { margin: 0; padding: 1rem 1.3rem 1.2rem; color: color-mix(in oklab, var(--paper) 88%, transparent); font: inherit; white-space: pre-wrap; }
+.out .echo { color: var(--mark); }
+.hint { padding: 0.7rem 1.3rem; border-top: 1px solid var(--on-ink-rule); color: color-mix(in oklab, var(--paper) 50%, transparent); font-size: 0.75rem; }
+@media (max-width: 50rem) {
+  .palette { margin-top: 3.5rem; }
+  .palette .box { grid-column: 1 / -1; }
+  .hint { display: none; }
+}
 
 /* ---------- Tiles ---------- */
 .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
@@ -440,6 +484,8 @@ footer.wrap { margin-top: var(--gutter); padding-bottom: clamp(0.75rem, 2.5vw, 2
    unseen. first.js sets .js; site.js sets .ready when it takes over. If site.js
    never arrives, the pieces show themselves after four seconds. */
 .js:not(.arrived):not(.ready) [data-in] { opacity: 0; animation: appear 0.6s 4s forwards; }
+/* The terminal line's "ls" and names wait for site.js to type them (or first.js to give up). */
+.js:not(.arrived):not(.ready) .term :is(.cmd i, .ls-toggle i, .ls-toggle b, .ls a) { visibility: hidden; }
 @keyframes appear { to { opacity: 1; } }
 
 /* What the smooth scrolling (Lenis) asks of the page */
@@ -470,8 +516,6 @@ html.lenis, html.lenis body { height: auto; }
   .proj .logo img { width: 66%; }
   .proj h3, .proj .row, .proj .stack { grid-column: 2; margin-inline: 0 1.2rem; }
   .pulse .cal { gap: 3px; }
-  .mast.open .menu { grid-template-columns: minmax(0, 1fr); }
-  .panes { display: none; }
   .posts > li { grid-template-columns: minmax(0, 1fr); }
   .sheet dl > div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .plate { margin-top: 0; }
