@@ -700,7 +700,7 @@ ${newer || older
     <label class="trap" aria-hidden="true">Topic<input name="topic" tabindex="-1" autocomplete="off"></label>
     <label>Comment<textarea name="body" maxlength="2000" rows="4" required data-lenis-prevent></textarea></label>
     <div class="send"><button type="submit">Send</button><p class="quiet" role="status"></p></div>
-    <p class="quiet">Comments are read by me first and show up here once approved. Plain text only.</p>
+    <p class="quiet">Comments are read by me first and show up here once approved. Plain text only. <a href="/privacy/">What is kept and for how long</a></p>
   </form>
   <noscript><p class="quiet">Comments, likes and view counts need JavaScript.</p></noscript>
 </section>
@@ -719,22 +719,27 @@ const notFoundPage = {
 }
 
 // What the site keeps about a visitor, in the order a visitor would ask. It has
-// to stay true to src/blog.js and src/worker.js: change it when they change.
+// to stay true to src/blog.js, src/worker.js and public/blog.js: change it when
+// they change, and move the date.
+const mail = '<a href="mailto:privacy@eastfra.com">privacy@eastfra.com</a>'
 const privacyPage = () => ({
   path: '/privacy/',
   title: 'What this site keeps | William Fan',
-  description: 'What eastfra.com keeps about a visitor who accepts being remembered, and what it keeps about one who declines.',
+  description: 'What eastfra.com keeps about a visitor, why, for how long, and how to have it deleted.',
   body: `<header class="page-head">
   <h1 data-in>What this site keeps</h1>
 </header>
 <div class="terms" data-in>
+  <p>This is my personal site. No company is behind it, there are no ads, and nothing about you is sold or shared. This page lists everything the site keeps about a visitor, why, and for how long. Questions and requests go to ${mail}.</p>
+  <p class="quiet">Last updated December 3, 2026.</p>
+
   <h2>Your choice</h2>
   <p data-choice>You have not chosen yet.</p>
   <div class="choose"><button type="button" data-consent="no">Decline</button><button type="button" data-consent="yes">Accept</button></div>
-  <p>You can change it here at any time. If you decline after accepting, what was kept about you is deleted.</p>
+  <p>You can change it here at any time. If you decline after accepting, what was kept about you is deleted at once.</p>
 
   <h2>If you accept</h2>
-  <p>The site remembers your browser under a number. Only I can see what is kept under it:</p>
+  <p>The site remembers your browser under a number, so I can see who is behind a comment and which posts they read. Only I can see what is kept under it:</p>
   <ul>
     <li>a random id, stored in your browser, that tells the site it is the same browser next time</li>
     <li>when you first came and when you last came</li>
@@ -743,23 +748,40 @@ const privacyPage = () => ({
     <li>which posts you opened, how often, and which you liked</li>
     <li>the comments you sent</li>
   </ul>
+  <p>It is kept until you decline. If you open no post for 12 months, it is deleted on its own.</p>
 
   <h2>If you decline</h2>
-  <p>None of that is kept. A comment you send is stored without a number, a place or a device.</p>
+  <p>None of that is kept. A comment you send is stored without a number, a place or a device, and your browser does not remember your name.</p>
 
   <h2>Kept either way</h2>
   <ul>
-    <li>Your answer to the question, in your browser.</li>
+    <li>Your answer to the question, in your browser, until you clear the browser's storage.</li>
+    <li>A note in the tab you read a post in, so a reload is not counted as a new view. It goes when the tab closes.</li>
     <li>How many times each post was opened, as a plain number.</li>
-    <li>A like. Pressing the like button stores a random id in your browser, so the like counts once and you can take it back.</li>
-    <li>A comment you send: the name and the text, and an email address if you typed one. The email is optional and only I see it. Your browser remembers the name for next time.</li>
-    <li>A scrambled form of your network address. It limits how much one visitor can send and is dropped after about a day. With a comment it stays, so the same comment is not stored twice.</li>
-    <li>Requests for addresses that no page links to, the kind automated scanners try, are logged with their network address.</li>
+    <li>A like. Pressing the like button stores a random id in your browser and beside the post here, so the like counts once and you can take it back. It stays until you take the like back.</li>
+    <li>A comment you send: the name and the text, and an email address if you typed one. Everyone can read a comment once I approve it. Nobody else sees the email, and I use it only to write back to you. The comment and the email stay until the comment is deleted. Your browser remembers the name for next time only if you accepted.</li>
+    <li>A scrambled form of your network address, to limit how much one visitor can send. It is deleted after about a day. A comment keeps it only while it waits for approval, so the same comment is not stored twice.</li>
+    <li>Requests for addresses that no page links to, the kind automated scanners try, with their network address, country, network and browser. That log is kept for 3 days.</li>
+  </ul>
+
+  <h2>Why</h2>
+  <ul>
+    <li>Remembering your browser: only because you said yes. Declining takes the yes back.</li>
+    <li>Likes and comments: because you asked the site to keep them.</li>
+    <li>The scrambled address and the scanner log: to keep spam and attacks off the site. Neither is used for anything else.</li>
   </ul>
 
   <h2>Where it goes</h2>
-  <p>Cloudflare hosts this site and stores all of the above. Like any host, it sees each request your browser makes. Nothing is sold, shared or used for advertising, and no other company's tracker runs here.</p>
-  <p>To have a comment removed, write to me on <a href="${esc(site.linkedin)}">LinkedIn</a>.</p>
+  <p>Cloudflare, a company in the United States, hosts this site and stores all of the above. Like any host, it sees each request your browser makes, with your network address. The requests that reach the site's script (views, likes, comments and the song on the front page) are logged for 3 days. What Cloudflare does on its side is in its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. No other company's tracker or cookie runs here.</p>
+
+  <h2>What you can ask</h2>
+  <p>Write to ${mail} and within a month I will tell you what the site keeps about you, correct it, or delete it, a comment or a like included. Say which post and comment it is about, so I can find it. You can take back your yes at any time with Decline above. If you live in the EU or the UK, you can also complain to your data protection authority.</p>
+
+  <h2>Children</h2>
+  <p>This site is not meant for children under 13. If you are under 13, do not leave a comment or an email address. If you think a child has, write to me and I will delete it.</p>
+
+  <h2>Changes</h2>
+  <p>When what the site keeps changes, this page changes with it and the date at the top moves.</p>
 </div>`,
 })
 
