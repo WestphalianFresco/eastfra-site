@@ -311,7 +311,10 @@ a.shot:hover img, .entry:hover .shot img, .posts > li:has(.title:hover) .shot im
 .proj h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole tile is the link */
 /* A post tile on the home page takes the same four shared rows: picture, title, what it is about, date. */
 .entry { display: grid; grid-template-rows: subgrid; row-gap: 0; padding: 1rem 1rem 1.2rem; }
-.entry .shot { aspect-ratio: 16 / 10; }
+/* The picture's shape is set on the image, not on its frame: Safari does not
+   count a frame that only has an aspect-ratio when it sizes a shared (subgrid)
+   row, so the row came out too short and the title was printed over the picture. */
+.entry .shot img { aspect-ratio: 16 / 10; height: auto; }
 .entry h3 { margin-top: 1rem; font-size: clamp(1.15rem, 1.45vw, 1.35rem); line-height: 1.2; text-wrap: balance; }
 .entry h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole tile is the link */
 .entry .sum { margin-top: 0.5rem; font-size: 0.95rem; color: var(--soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
