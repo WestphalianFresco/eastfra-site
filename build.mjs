@@ -326,7 +326,7 @@ function layout ({ path, title, description, section, body, head = '', tail = ''
   ].map((pane, index) => `<div class="pane pane-${index}">${pane}</div>`).join('\n        ')
   // The foot of every page: the whole site as lists of links, a column each.
   const map = [
-    ['Site', [['Home', '/'], ['Projects', '/projects/'], ['Blog', '/notes/'], ['RSS', '/feed.xml']]],
+    ['Site', [['Home', '/'], ['Projects', '/projects/'], ['Blog', '/notes/']]],
     ['Projects', projects.map(project => [project.name, '/projects/' + project.slug + '/'])],
     ['Blog topics', tagsOf(notes).map(tag => [tag.name, '/notes/tags/' + tag.slug + '/'])],
     ['Elsewhere', [['GitHub', site.github], ['LinkedIn', site.linkedin]]],
@@ -350,7 +350,6 @@ ${description ? `<meta name="description" content="${esc(description)}">\n` : ''
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="alternate" type="application/atom+xml" title="${esc(site.name)}: blog" href="/feed.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:url" content="${site.url}${path === '/404' ? '/' : path}">
@@ -709,37 +708,6 @@ ${newer || older
   }
 }
 
-// The blog as a feed (Atom), for feed readers: every post in full. Addresses
-// inside a post that start with "/" are made whole, since a reader shows the
-// post away from this site. The feed's date is the newest post's, so building
-// twice gives the same file.
-function feed (notes) {
-  const stamp = date => date + 'T00:00:00Z'
-  // ponytail: only the first address of a srcset is made whole; a post's <source> has one. Split on commas if that changes.
-  const whole = html => html.replace(/(\s(?:src|href|srcset)=")\//g, '$1' + site.url + '/')
-  const entries = notes.map(note => `  <entry>
-    <title>${esc(note.title)}</title>
-    <link href="${site.url}/notes/${note.slug}/"/>
-    <id>${site.url}/notes/${note.slug}/</id>
-    <published>${stamp(note.date)}</published>
-    <updated>${stamp(note.edited || note.date)}</updated>${note.summary ? '\n    <summary>' + esc(note.summary) + '</summary>' : ''}${note.tags.map(tag => '\n    <category term="' + esc(tag) + '"/>').join('')}
-    <content type="html">${esc(whole(note.body))}</content>
-  </entry>`)
-  const newest = notes.map(note => note.edited || note.date).sort().pop() || '2026-01-01'
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
-  <title>${esc(site.name)}</title>
-  <subtitle>Blog posts by ${esc(site.name)}</subtitle>
-  <link href="${site.url}/feed.xml" rel="self"/>
-  <link href="${site.url}/notes/"/>
-  <id>${site.url}/notes/</id>
-  <updated>${stamp(newest)}</updated>
-  <author><name>${esc(site.name)}</name></author>
-${entries.join('\n')}
-</feed>
-`
-}
-
 const notFoundPage = {
   path: '/404',
   title: 'Page not found | William Fan',
@@ -797,9 +765,11 @@ const privacyPage = () => ({
 
 // ---------- build ----------
 
-export function build ({ out = join(root, 'public'), notesDir = join(root, 'content', 'notes') } = {}) {
+// draftsDir is where unfinished posts wait (content/drafts/, kept out of git).
+// Only the editor's preview passes it; the live site is always built without.
+export function build ({ out = join(root, 'public'), notesDir = join(root, 'content', 'notes'), draftsDir } = {}) {
   ;({ site, groups, projects, smaller } = readSite())
-  const notes = readNotes(notesDir)
+  const notes = [...readNotes(notesDir), ...(draftsDir ? readNotes(draftsDir) : [])].sort((a, b) => b.date.localeCompare(a.date))
   const css = readFileSync(join(root, 'public', 'styles.css'), 'utf8')
   // The browser's toolbar colour follows the page's ground colour.
   const ground = css.match(/--paper:\s*(#[0-9a-f]{6})/i)[1]
@@ -816,7 +786,6 @@ export function build ({ out = join(root, 'public'), notesDir = join(root, 'cont
   const portrait = dotsSvg(dots, ground)
   write('portrait.svg', portrait)
   const files = { styles: stamped('styles.css'), first: stamped('first.js'), site: stamped('site.js'), blog: stamped('blog.js'), portrait: '/portrait.svg?v=' + fingerprint(portrait) }
-  write('feed.xml', feed(notes))
 
   const pages = [
     homePage(notes, github, dots, files),

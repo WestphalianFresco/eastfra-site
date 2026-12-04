@@ -10,18 +10,28 @@
 // the browser can save or publish through it.
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { dirname, extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { build, readNotes, refreshPoster, slugOf } from './build.mjs'
+import { build as buildSite, readNotes, refreshPoster, slugOf } from './build.mjs'
 import { checkSite, readSite, siteFile } from './content/site.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const pub = join(root, 'public')
 const notesDir = join(root, 'content', 'notes')
+// A draft is a post file in content/drafts/. Git ignores that folder and the
+// live build never reads it, so no deploy or push can publish a draft.
+const draftsDir = join(root, 'content', 'drafts')
+const previewDir = join(root, '.preview')
 const port = Number(process.env.PORT) || 4173
 const token = randomBytes(24).toString('hex')
+
+// Two copies of the site: public/ is what gets deployed, .preview/ is what
+// this editor shows, and only that one has the drafts in it.
+// ponytail: pages of drafts that are gone stay in .preview/ (this Mac only).
+// A draft's pictures go to public/img like any other and are deployed, unlinked.
+const build = () => { buildSite(); buildSite({ out: previewDir, draftsDir }) }
 
 // ---------- a post as a file ----------
 
@@ -40,7 +50,7 @@ const isPublished = file =>
 
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD, local time
 
-export function save ({ file = '', title = '', summary = '', tags = '', body = '' }, { dir = notesDir, published = isPublished, date = today() } = {}) {
+export function save ({ file = '', title = '', summary = '', tags = '', body = '', draft = false }, { dir = notesDir, drafts = draftsDir, published = isPublished, date = today() } = {}) {
   const oneLine = text => String(text).replace(/\s+/g, ' ').trim()
   title = oneLine(title)
   summary = oneLine(summary)
@@ -50,21 +60,33 @@ export function save ({ file = '', title = '', summary = '', tags = '', body = '
   if ((title + summary + tags.join()).includes('-->')) throw new Error('The title, summary and tags cannot contain "-->".')
   for (const tag of tags) if (!slugOf(tag)) throw new Error('The tag "' + tag + '" needs some English letters or digits; its page address is made from it.')
   if (!/<img[^>]*\ssrc="/.test(body)) throw new Error('Every post needs a screenshot. Paste or drop one into the text.')
+  const inside = folder => existsSync(join(folder, file))
   if (file) {
-    if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.html$/.test(file) || !existsSync(join(dir, file))) throw new Error('Unknown post: ' + file)
+    if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.html$/.test(file) || !(inside(dir) || inside(drafts))) throw new Error('Unknown post: ' + file)
+    if (draft && inside(dir)) throw new Error('This post is already out of drafts.')
+    if (!draft && inside(drafts)) {
+      // A draft that stops being one moves in with the posts, dated the day it does.
+      const fresh = date + file.slice(10)
+      if (existsSync(join(dir, fresh))) throw new Error('There is already a post from today with this address.')
+      mkdirSync(dir, { recursive: true })
+      renameSync(join(drafts, file), join(dir, fresh))
+      file = fresh
+    }
   } else {
     const slug = slugOf(title)
     if (!slug) throw new Error('The title needs some English letters or digits; the page address is made from it.')
     file = date + '-' + slug + '.html'
-    if (existsSync(join(dir, file))) throw new Error('There is already a post from today with this title.')
+    if (inside(dir) || inside(drafts)) throw new Error('There is already a post from today with this title.')
   }
-  mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, file), noteText({ title, summary, tags: tags.join(', '), body, edited: published(file) ? date : '' }))
+  const folder = draft ? drafts : dir
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(join(folder, file), noteText({ title, summary, tags: tags.join(', '), body, edited: !draft && published(file) ? date : '' }))
   return file
 }
 
-// What the writing page needs of every post.
-const forEditor = () => readNotes(notesDir).map(({ file, slug, title, summary, tags, body }) => ({ file, slug, title, summary, tags: tags.join(', '), body }))
+// What the writing page needs of every post, drafts first.
+const forEditor = () => [[draftsDir, true], [notesDir, false]].flatMap(([dir, draft]) =>
+  readNotes(dir).map(({ file, slug, title, summary, tags, body }) => ({ file, slug, title, summary, tags: tags.join(', '), body, draft })))
 
 // ---------- pictures ----------
 
@@ -140,6 +162,7 @@ const page = () => `<!doctype html>
     <button id="image">Screenshot</button>
     <input id="file" type="file" accept="image/*" hidden>
     <span class="space"></span>
+    <label><input type="checkbox" id="draft"> Draft</label>
     <button id="save" disabled>Save</button>
     <a id="view" target="_blank" hidden>Preview</a>
     <a href="/comments">Comments</a>
@@ -181,7 +204,7 @@ function clean () {
   }
   return copy.innerHTML.trim()
 }
-const state = () => JSON.stringify([$('title').value, $('summary').value, $('tags').value, clean()])
+const state = () => JSON.stringify([$('title').value, $('summary').value, $('tags').value, clean(), $('draft').checked])
 const dirty = () => state() !== loaded
 function refresh () {
   $('save').disabled = !dirty()
@@ -190,12 +213,15 @@ function refresh () {
   if (note) $('view').href = '/notes/' + note.slug + '/'
 }
 function list () {
-  $('pick').replaceChildren(new Option('New post', ''), ...notes.map(note => new Option(note.title, note.file)))
+  $('pick').replaceChildren(new Option('New post', ''), ...notes.map(note => new Option((note.draft ? 'Draft: ' : '') + note.title, note.file)))
   $('pick').value = file
 }
+// A draft can become a post, but a post does not go back to being a draft.
+const setDraft = note => { $('draft').checked = !!note.draft; $('draft').disabled = !!note.file && !note.draft }
 function show (name) {
   const note = notes.find(note => note.file === name) || { file: '', title: '', summary: '', tags: '', body: '' }
   file = note.file
+  setDraft(note)
   $('title').value = note.title
   $('summary').value = note.summary
   $('tags').value = note.tags
@@ -250,14 +276,18 @@ async function addImage (blob) {
 }
 
 async function save () {
-  const result = await post('/save', JSON.stringify({ file, title: $('title').value, summary: $('summary').value, tags: $('tags').value, body: clean() }))
+  const result = await post('/save', JSON.stringify({ file, title: $('title').value, summary: $('summary').value, tags: $('tags').value, body: clean(), draft: $('draft').checked }))
   notes = result.notes
   file = result.file
-  $('tags').value = notes.find(note => note.file === file).tags // as saved: tidied, repeats dropped
+  const note = notes.find(note => note.file === file)
+  $('tags').value = note.tags // as saved: tidied, repeats dropped
+  setDraft(note)
   loaded = state()
   list()
   refresh()
-  log('Saved. Preview shows it as it will look. It is not live until you press Publish.')
+  log(note.draft
+    ? 'Saved as a draft. Preview shows it on this Mac only. Publish leaves it out until you untick Draft.'
+    : 'Saved. Preview shows it as it will look. It is not live until you press Publish.')
 }
 
 // ponytail: formatting uses the browser's built-in execCommand. It is marked
@@ -300,6 +330,7 @@ $('pick').addEventListener('change', () => {
 })
 $('save').addEventListener('click', () => save().catch(error => log('Not saved: ' + error.message)))
 $('publish').addEventListener('click', async () => {
+  if ($('draft').checked) return log('This post is a draft. Untick Draft first, then press Publish.')
   try {
     if (dirty()) await save()
     log('Publishing. This takes about half a minute.')
@@ -982,14 +1013,18 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 const send = (res, status, type, data) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }); res.end(data) }
 const json = (res, status, data) => send(res, status, 'application/json', JSON.stringify(data))
 
-// The site itself, straight from public/, so Preview shows the real pages.
+// The site itself, so Preview shows the real pages: the pages come from
+// .preview/ (drafts included), everything else straight from public/.
 function sendFile (res, pathname) {
-  let path
-  try { path = normalize(join(pub, decodeURIComponent(pathname))) } catch { return send(res, 400, 'text/plain', 'Bad address') }
-  if (path !== pub && !path.startsWith(pub + sep)) return send(res, 404, 'text/plain', 'Not found')
-  if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html')
-  if (!existsSync(path)) return send(res, 404, 'text/plain', 'Not found')
-  send(res, 200, types[extname(path)] || 'application/octet-stream', readFileSync(path))
+  let asked
+  try { asked = decodeURIComponent(pathname) } catch { return send(res, 400, 'text/plain', 'Bad address') }
+  for (const base of [previewDir, pub]) {
+    let path = normalize(join(base, asked))
+    if (path !== base && !path.startsWith(base + sep)) break
+    if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html')
+    if (existsSync(path)) return send(res, 200, types[extname(path)] || 'application/octet-stream', readFileSync(path))
+  }
+  send(res, 404, 'text/plain', 'Not found')
 }
 
 function readBody (req, limit) {
