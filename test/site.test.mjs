@@ -288,6 +288,21 @@ const [, { comments: left }] = await admin({ do: 'delete', id: waiting.id })
 assert.deepEqual(left.map(comment => comment.body).sort(), ['From elsewhere', 'Third'])
 assert.deepEqual(await counts(), { 'real-post': { views: 1, likes: 0, comments: 0 } })
 
+// No web addresses and no names that pass for the owner; a dotted word that is not an address is fine.
+for (const body of ['See https://evil.example/login', 'go to www.example.org', 'free at bit.ly/x', 'ｗｗｗ．example．com']) {
+  assert.equal((await blog('comment', { ...words, body }, { ip: '203.0.113.3' }))[0], 400, body)
+}
+for (const name of ['William Fan', 'william_fan', 'ADMIN', 'Ｗｉｌｌｉａｍ Ｆａｎ']) {
+  assert.equal((await blog('comment', { ...words, name, body: 'Hi' }, { ip: '203.0.113.3' }))[0], 400, name)
+}
+assert.equal((await blog('comment', { ...words, body: 'Node.js, e.g. this' }, { ip: '203.0.113.3' }))[0], 200)
+// An IPv6 line is one visitor however many of its addresses it uses; the next line over is someone else.
+for (const ip of ['2001:db8:0:1::5', '2001:0DB8::1:9:9:9:9', '2001:db8:0:1:ffff::1']) {
+  assert.equal((await blog('comment', { ...words, body: 'From ' + ip }, { ip }))[0], 200, ip)
+}
+assert.equal((await blog('comment', { ...words, body: 'One more' }, { ip: '2001:db8:0:1:abcd::2' }))[0], 429)
+assert.equal((await blog('comment', { ...words, body: 'Next line over' }, { ip: '2001:db8:0:2::1' }))[0], 200)
+
 // Who commented. A visitor who accepted the cookie banner gets a number, and the owner's list
 // says where they wrote from, with what, and what else they did. One who did not is only a name.
 const guest = { ip: '203.0.113.9', more: { 'x-place': encodeURIComponent('Łódź, PL'), 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36' } }

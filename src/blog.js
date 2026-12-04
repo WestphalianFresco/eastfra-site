@@ -81,16 +81,36 @@ const clean = (value, max) => typeof value === 'string'
 const hex = bytes => [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('')
 const digest = async text => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
 
-// The visitor's network address, scrambled with a random value that never
-// leaves this store. It is only used to limit how much one visitor can send.
+// An IPv6 line (a home, a cheap server) comes with billions of addresses that
+// share their first half, so for IPv6 only that half counts as one visitor.
+// Otherwise one person could hop addresses past every limit below.
+const networkOf = ip => {
+  if (!ip.includes(':') || ip.includes('.')) return ip
+  const [head, tail] = ip.split('::').map(part => (part ? part.split(':') : []))
+  const groups = tail ? [...head, ...Array(8 - head.length - tail.length).fill('0'), ...tail] : head
+  return groups.slice(0, 4).map(group => parseInt(group, 16).toString(16)).join(':') + '::/64'
+}
+
+// The visitor's network, scrambled with a random value that never leaves this
+// store. It is only used to limit how much one visitor can send.
 async function whoIs (request, sql) {
   let [salt] = rows(sql, "SELECT value FROM meta WHERE key = 'salt'")
   if (!salt) {
     salt = { value: hex(crypto.getRandomValues(new Uint8Array(16))) }
     sql.exec("INSERT INTO meta (key, value) VALUES ('salt', ?)", salt.value)
   }
-  return hex(await digest(salt.value + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 16)
+  return hex(await digest(salt.value + networkOf(request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 16)
 }
+
+// Comments carry no web addresses: that is how spam and phishing get in.
+// ponytail: "evil dot com" or "evil[.]com" gets past this; the owner reads every comment before it shows.
+const link = /[a-z][a-z0-9+.-]*:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|ru|cn|xyz|top|info|biz|ly|me|app|dev|link|click|site|online|shop|live|gg)\b/i
+const hasLink = text => link.test(text.normalize('NFKC'))
+
+// Names that would pass for the owner. Only the owner's own answers carry them (and the Author badge).
+// ponytail: look-alike letters from other alphabets get past this; moderation catches those.
+const owner = new Set(['williamfan', 'fanwilliam', 'author', 'admin', 'administrator', 'moderator', 'owner', 'eastfra', 'eastfracom'])
+const posesAsOwner = name => owner.has(name.normalize('NFKC').toLowerCase().replace(/[^a-z]/g, ''))
 
 // How many times this visitor did this kind of thing since a moment, and a note that they did it again.
 const used = (sql, who, kind, since) => rows(sql, 'SELECT COUNT(*) AS n FROM hits WHERE who = ? AND kind = ? AND at > ?', who, kind, since)[0].n
@@ -242,6 +262,8 @@ export async function handle (request, sql, env, now = Date.now()) {
     const name = clean(data.name, 40).replace(/\s+/g, ' ')
     const body = clean(data.body, 2000)
     if (!name || !body) return json({ error: 'Write a name and a comment.' }, 400)
+    if (hasLink(name) || hasLink(body)) return json({ error: 'Comments cannot carry web addresses. Take the link out and send it again.' }, 400)
+    if (posesAsOwner(name)) return json({ error: 'That name is kept for the author. Pick another one.' }, 400)
     // The email is optional and only the owner ever sees it.
     const email = clean(data.email, 120)
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'That email address does not look right. Fix it or leave it empty.' }, 400)
