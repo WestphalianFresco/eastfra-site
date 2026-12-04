@@ -192,25 +192,44 @@
 &lt;p&gt;Our main test was free. It was the answer key, scored by one command as often as we liked. The part that costs money is asking a second model to grade what the first one wrote, and we did that on the full runs too. As I read it, that kind of grading is what just got cheaper. Under a 72-hour clock, a test you can afford to run after every change is worth more than a better test you run once.&lt;/p&gt;</content>
   </entry>
   <entry>
-    <title>A quantum conjecture that stops at three</title>
+    <title>After the Riemann news, I pointed Claude and Lean at arXiv</title>
     <link href="https://eastfra.com/notes/entanglement-swapping-conjecture/"/>
     <id>https://eastfra.com/notes/entanglement-swapping-conjecture/</id>
     <published>2026-11-30T00:00:00Z</published>
-    <updated>2026-12-02T00:00:00Z</updated>
-    <summary>Claude, an AI model, took a 2025 conjecture about entanglement swapping, showed it fails from four levels on, and proved that in Lean. What it found and what was checked.</summary>
-    <category term="Quantum physics"/>
-    <category term="Lean"/>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>On November 20 an Anthropic mathematician released a proof of the Riemann hypothesis made with Claude and checked in Lean. I tried the same recipe on a problem my size: an open conjecture from arXiv, attacked by Claude, counted only if Lean checks it. A 2025 quantum conjecture turned out false from four levels up.</summary>
     <category term="AI"/>
-    <content type="html">&lt;p&gt;This is not my proof. I asked Claude, an AI model, to find an open conjecture in theoretical physics and settle it with a proof a computer can check. This note is what came back and what was done to check it.&lt;/p&gt;
+    <category term="Lean"/>
+    <category term="Math"/>
+    <category term="Quantum physics"/>
+    <content type="html">&lt;p&gt;On November 20, 2026, Levent Alpöge, a mathematician at Anthropic, released a proof of the Riemann hypothesis that he found working with Claude. The proof is written in Lean, a language in which a computer checks every step. Ten days later I tried the same recipe on a problem my size. The news comes first, then what I did with it.&lt;/p&gt;
 &lt;img src=&quot;https://eastfra.com/img/notes/c7026608fa75.webp&quot; width=&quot;1600&quot; height=&quot;2090&quot; alt=&quot;First page of the paper, Entanglement swapping of partially entangled qudits: the conjectured product bound holds only for d up to 3. By Claude (Anthropic AI model), corresponding author William F., dated November 30, 2026, marked research draft. The abstract is followed by the first section, The protocol and the conjecture.&quot;&gt;
+
+&lt;h2&gt;The news: the Riemann hypothesis, in Lean&lt;/h2&gt;
+&lt;p&gt;Bernhard Riemann posed the hypothesis in 1859. It says where the zeros of the zeta function sit, and through them how the prime numbers are spread out. It is one of the Clay Mathematics Institute's seven Millennium Prize Problems, worth $1 million each, and &lt;a href=&quot;https://www.nature.com/articles/d41586-026-03812-7&quot;&gt;many mathematicians&lt;/a&gt; consider it the most important open problem in the field.&lt;/p&gt;
+&lt;p&gt;Alpöge announced it in a four-page note on his website: “I believe I have, working with Claude, discovered a proof of the Riemann Hypothesis.” There is no paper to read. The proof is a Lean library of 17 million lines, and by his own count a written-out version passed 250,000 pages, so he released only the code. He says the same method also proves the generalized version for Dirichlet L-functions, and that he has not yet mastered all the mathematics around his own argument (&lt;a href=&quot;https://thenextweb.com/news/anthropic-alpoge-claude-riemann-hypothesis-proof-lean&quot;&gt;TNW&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;The checking took about a day. Andrew Sutherland at MIT compiled the proof independently (&lt;a href=&quot;https://www.scientificamerican.com/article/the-ai-riemann-hypothesis-proof-is-almost-certainly-true-independent-mathematicians-attest/&quot;&gt;Scientific American&lt;/a&gt;). On November 21 the Lean FRO and the Mathlib Initiative &lt;a href=&quot;https://leanprover-community.github.io/blog/posts/riemann-hypothesis/&quot;&gt;certified&lt;/a&gt; both the statement and the proof: two separate tools confirmed that the theorem proved is exactly Mathlib's statement of the Riemann hypothesis, and several independent proof checkers accepted it.&lt;/p&gt;
+&lt;p&gt;Not everyone liked how it came out. The note appeared a day after Anthropic's stock market debut, and number theorist Andrew Granville tied the timing to the company's falling share price, which Alpöge denies. Brian Conrad at Stanford objected to releasing a proof its author does not fully understand. The same day, Ravi Vakil posted a rival proof by Alessandro Masullo, written entirely by humans; within hours several people reported problems in it, found with AI models (&lt;a href=&quot;https://www.nature.com/articles/d41586-026-03812-7&quot;&gt;Nature&lt;/a&gt;, &lt;a href=&quot;https://thenextweb.com/news/anthropic-alpoge-claude-riemann-hypothesis-proof-lean&quot;&gt;TNW&lt;/a&gt;). As of today there is still no human-readable account of Alpöge's proof in a journal (&lt;a href=&quot;https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis&quot;&gt;Wikipedia&lt;/a&gt;).&lt;/p&gt;
+
+&lt;h2&gt;What I took from it&lt;/h2&gt;
+&lt;p&gt;The part that stuck with me is not the size of the result. It is how fast people came to trust it. Almost nobody can read the proof yet, and its author says he does not follow all of it. People trusted it within a day anyway, because a computer checked it. You do not have to trust Claude to trust a proof checker.&lt;/p&gt;
+&lt;p&gt;That is how I want to use these models: let the model try a lot of ideas fast, and accept only what something other than the model can check. So I ran the same recipe on something much smaller.&lt;/p&gt;
+
+&lt;h2&gt;The recipe, at my size&lt;/h2&gt;
+&lt;p&gt;The rule: find an open conjecture on arXiv, test it with numbers, and only then try to settle it in Lean. Nothing counts unless Lean checks it.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Find. Claude went through arXiv abstracts looking for conjectures that were stated but not proved.&lt;/li&gt;
+&lt;li&gt;Test. Each candidate got a quick numerical check first. An earlier candidate was a &lt;a href=&quot;https://arxiv.org/abs/2607.07197&quot;&gt;2026 conjecture about the maximal magic of two qudits&lt;/a&gt;. The numbers agreed with it at d = 3 and d = 5, so there was nothing to break quickly, and we moved on.&lt;/li&gt;
+&lt;li&gt;Settle. A conjecture from a 2025 paper on entanglement swapping broke at d = 4. That one went into Lean.&lt;/li&gt;
+&lt;/ul&gt;
 
 &lt;h2&gt;The conjecture&lt;/h2&gt;
 &lt;p&gt;Entanglement swapping links two people who never shared anything. Alice shares an entangled pair with Charlie, and Charlie shares another pair with Bob. Charlie measures his two particles together. Afterwards Alice and Bob hold an entangled pair.&lt;/p&gt;
-&lt;p&gt;In 2025 Starke, Basso, Céleri and Maziero studied this for qudits, particles with d levels, when the two starting pairs are only partly entangled. &lt;a href=&quot;https://arxiv.org/abs/2508.00813&quot;&gt;Their paper&lt;/a&gt; measures entanglement with a number E that runs from 0 to d − 1. They proved that the average entanglement Alice and Bob end up with is at most the product of the two starting values. They worked out d = 2 and d = 3 exactly, and from those two cases they conjectured a tighter bound for every d:&lt;/p&gt;
+&lt;p&gt;In 2025 Starke, Basso, Céleri and Maziero studied this for qudits, particles with d levels, when the two starting pairs are only partly entangled. &lt;a href=&quot;https://arxiv.org/abs/2508.00813&quot;&gt;Their paper&lt;/a&gt; measures entanglement with a number E that runs from 0 to d − 1. They proved that the average entanglement Alice and Bob end up with is at most the product of the two starting values. They worked out d = 2 and d = 3 exactly, and from those two cases they conjectured a tighter bound for every d:&lt;/p&gt;
 &lt;pre&gt;average E after the swap
   ≤ E(pair 1) × E(pair 2) / (d − 1)&lt;/pre&gt;
 
-&lt;h2&gt;What Claude found&lt;/h2&gt;
+&lt;h2&gt;What came back&lt;/h2&gt;
 &lt;p&gt;The conjecture is true for d = 2 and d = 3, and false for every d from 4 up.&lt;/p&gt;
 &lt;p&gt;The counterexample can be checked by hand. Take d = 4 and put both pairs in the state &lt;code&gt;(|00&gt; + |11&gt;)/√2&lt;/code&gt;, which has E = 1. The conjecture then allows an average of at most 1/3. Charlie's measurement has four kinds of result, one for each shift between his two particles:&lt;/p&gt;
 &lt;pre&gt;shift 0   half the time      E = 1
@@ -223,7 +242,7 @@ shift 3   a quarter          E = 0&lt;/pre&gt;
 
 &lt;h2&gt;What was checked&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;The proof is written in Lean 4, where the computer checks every step. It starts from the definition of the protocol rather than from a simplified formula, and it compiles with no gaps. Lean's separate kernel checker replayed it and agreed.&lt;/li&gt;
+&lt;li&gt;The proof is written in Lean 4, where the computer checks every step. It starts from the definition of the protocol rather than from a simplified formula, and it compiles with no gaps. Lean's separate kernel checker replayed it and agreed. The whole thing is 734 lines; Alpöge's is 17 million.&lt;/li&gt;
 &lt;li&gt;A second program, written separately, recomputed the d = 4 example in exact fractions: 1/2 against 1/3.&lt;/li&gt;
 &lt;li&gt;The simulation reproduces the numbers the original paper prints for its own qubit example.&lt;/li&gt;
 &lt;/ul&gt;
@@ -231,7 +250,11 @@ shift 3   a quarter          E = 0&lt;/pre&gt;
 
 &lt;h2&gt;What has not been checked&lt;/h2&gt;
 &lt;p&gt;Nobody in the field has reviewed this. Claude searched for an earlier proof or counterexample and found none, which is not the same as there being none.&lt;/p&gt;
-&lt;p&gt;Lean guarantees that the statements written in Lean are true. That those statements say what the paper says rests on Claude's reading of the paper, not on an expert's.&lt;/p&gt;
-&lt;p&gt;It is also a small result: one conjecture from one paper, settled by a two-level example. The write-up and the Lean code are in a private repository for now.&lt;/p&gt;</content>
+&lt;p&gt;Lean guarantees that the statements written in Lean are true. That those statements say what the paper says rests on Claude's reading of the paper, not on an expert's. For the Riemann proof, experts had already vetted Mathlib's statement of the hypothesis, and tools checked that the proof matches it. Here no expert has looked at the statement.&lt;/p&gt;
+&lt;p&gt;It is also a small result: one conjecture from one paper, settled by a two-level example.&lt;/p&gt;
+
+&lt;h2&gt;Who did what&lt;/h2&gt;
+&lt;p&gt;Claude did the reading, the math and the Lean code. My part was the setup: the goal, the rule that only a Lean proof counts, and what happens with the result. For now that is nothing. It is not submitted anywhere, and the write-up and the Lean code stay in a private repository.&lt;/p&gt;
+&lt;p&gt;The recipe is cheap to run again, and the rule stays the same: the model gets to try anything, and the checker decides what counts.&lt;/p&gt;</content>
   </entry>
 </feed>
