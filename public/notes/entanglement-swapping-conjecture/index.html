@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A quantum conjecture that stops at three | William Fan</title>
-<meta name="description" content="Claude, an AI model, took a 2025 conjecture about entanglement swapping, showed it fails from four levels on, and proved that in Lean. What it found and what was checked.">
+<title>After the Riemann news, I pointed Claude and Lean at arXiv | William Fan</title>
+<meta name="description" content="On November 20 an Anthropic mathematician released a proof of the Riemann hypothesis made with Claude and checked in Lean. I tried the same recipe on a problem my size: an open conjecture from arXiv, attacked by Claude, counted only if Lean checks it. A 2025 quantum conjecture turned out false from four levels up.">
 <link rel="canonical" href="https://eastfra.com/notes/entanglement-swapping-conjecture/">
 <meta name="theme-color" content="#f5f0e3">
 <link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,8 +18,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="William Fan">
 <meta property="og:url" content="https://eastfra.com/notes/entanglement-swapping-conjecture/">
-<meta property="og:title" content="A quantum conjecture that stops at three | William Fan">
-<meta property="og:description" content="Claude, an AI model, took a 2025 conjecture about entanglement swapping, showed it fails from four levels on, and proved that in Lean. What it found and what was checked.">
+<meta property="og:title" content="After the Riemann news, I pointed Claude and Lean at arXiv | William Fan">
+<meta property="og:description" content="On November 20 an Anthropic mathematician released a proof of the Riemann hypothesis made with Claude and checked in Lean. I tried the same recipe on a problem my size: an open conjecture from arXiv, attacked by Claude, counted only if Lean checks it. A 2025 quantum conjecture turned out false from four levels up.">
 <meta property="og:image" content="https://eastfra.com/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -45,7 +45,7 @@
     <div class="panes" aria-hidden="true">
         <div class="pane pane-0"><img src="/img/notes/a39e0bd234d9.webp" alt="" loading="lazy" decoding="async"></div>
         <div class="pane pane-1"><div class="logos"><img src="/logos/gainz.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/bid-estimator.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/llm-speedometer.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/daru-forecast.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/seasonal-chinese-menu.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/fasal-pulse.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/long-way-home.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/success-metrics.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div></div>
-        <div class="pane pane-2"><div class="cal" role="img" aria-label="490 contributions in the last 16 weeks, drawn as a calendar with one square per day"><span></span><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Aug</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><span>Sep</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l2"></i><i class="l1"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span>Oct</span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span>Nov</span><i class="l0"></i><i class="l1"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l4"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i></i><i></i></div></div>
+        <div class="pane pane-2"><div class="cal" role="img" aria-label="491 contributions in the last 16 weeks, drawn as a calendar with one square per day"><span></span><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Aug</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><span>Sep</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l2"></i><i class="l1"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span>Oct</span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span>Nov</span><i class="l0"></i><i class="l1"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l4"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i></i><i></i></div></div>
         <div class="pane pane-3"><img class="dots" src="/portrait.svg?v=4449dc07" alt="" loading="lazy" decoding="async"></div>
     </div>
   </div>
@@ -55,22 +55,40 @@
 <article class="note">
   <header class="page-head">
     <p class="crumb" data-in><a href="/notes/">Blog</a></p>
-    <h1 data-in>A quantum conjecture that stops at three</h1>
-    <p class="quiet" data-in><time datetime="2026-11-30">November 30, 2026</time>. Edited <time datetime="2026-12-02">December 2, 2026</time></p>
-    <p class="quiet" data-in>3 min read<span data-views></span></p>
-    <div data-in><ul class="tags"><li><a href="/notes/tags/quantum-physics/">Quantum physics</a></li><li><a href="/notes/tags/lean/">Lean</a></li><li><a href="/notes/tags/ai/">AI</a></li></ul></div>
+    <h1 data-in>After the Riemann news, I pointed Claude and Lean at arXiv</h1>
+    <p class="quiet" data-in><time datetime="2026-11-30">November 30, 2026</time>. Edited <time datetime="2026-12-03">December 3, 2026</time></p>
+    <p class="quiet" data-in>6 min read<span data-views></span></p>
+    <div data-in><ul class="tags"><li><a href="/notes/tags/ai/">AI</a></li><li><a href="/notes/tags/lean/">Lean</a></li><li><a href="/notes/tags/math/">Math</a></li><li><a href="/notes/tags/quantum-physics/">Quantum physics</a></li></ul></div>
   </header>
   <div class="prose" data-in>
-<p>This is not my proof. I asked Claude, an AI model, to find an open conjecture in theoretical physics and settle it with a proof a computer can check. This note is what came back and what was done to check it.</p>
+<p>On November 20, 2026, Levent Alpöge, a mathematician at Anthropic, released a proof of the Riemann hypothesis that he found working with Claude. The proof is written in Lean, a language in which a computer checks every step. Ten days later I tried the same recipe on a problem my size. The news comes first, then what I did with it.</p>
 <img src="/img/notes/c7026608fa75.webp" width="1600" height="2090" alt="First page of the paper, Entanglement swapping of partially entangled qudits: the conjectured product bound holds only for d up to 3. By Claude (Anthropic AI model), corresponding author William Fan, dated November 30, 2026, marked research draft. The abstract is followed by the first section, The protocol and the conjecture.">
+
+<h2>The news: the Riemann hypothesis, in Lean</h2>
+<p>Bernhard Riemann posed the hypothesis in 1859. It says where the zeros of the zeta function sit, and through them how the prime numbers are spread out. It is one of the Clay Mathematics Institute's seven Millennium Prize Problems, worth $1 million each, and <a href="https://www.nature.com/articles/d41586-026-03812-7">many mathematicians</a> consider it the most important open problem in the field.</p>
+<p>Alpöge announced it in a four-page note on his website: “I believe I have, working with Claude, discovered a proof of the Riemann Hypothesis.” There is no paper to read. The proof is a Lean library of 17 million lines, and by his own count a written-out version passed 250,000 pages, so he released only the code. He says the same method also proves the generalized version for Dirichlet L-functions, and that he has not yet mastered all the mathematics around his own argument (<a href="https://thenextweb.com/news/anthropic-alpoge-claude-riemann-hypothesis-proof-lean">TNW</a>).</p>
+<p>The checking took about a day. Andrew Sutherland at MIT compiled the proof independently (<a href="https://www.scientificamerican.com/article/the-ai-riemann-hypothesis-proof-is-almost-certainly-true-independent-mathematicians-attest/">Scientific American</a>). On November 21 the Lean FRO and the Mathlib Initiative <a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">certified</a> both the statement and the proof: two separate tools confirmed that the theorem proved is exactly Mathlib's statement of the Riemann hypothesis, and several independent proof checkers accepted it.</p>
+<p>Not everyone liked how it came out. The note appeared a day after Anthropic's stock market debut, and number theorist Andrew Granville tied the timing to the company's falling share price, which Alpöge denies. Brian Conrad at Stanford objected to releasing a proof its author does not fully understand. The same day, Ravi Vakil posted a rival proof by Alessandro Masullo, written entirely by humans; within hours several people reported problems in it, found with AI models (<a href="https://www.nature.com/articles/d41586-026-03812-7">Nature</a>, <a href="https://thenextweb.com/news/anthropic-alpoge-claude-riemann-hypothesis-proof-lean">TNW</a>). As of today there is still no human-readable account of Alpöge's proof in a journal (<a href="https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis">Wikipedia</a>).</p>
+
+<h2>What I took from it</h2>
+<p>The part that stuck with me is not the size of the result. It is how fast people came to trust it. Almost nobody can read the proof yet, and its author says he does not follow all of it. People trusted it within a day anyway, because a computer checked it. You do not have to trust Claude to trust a proof checker.</p>
+<p>That is how I want to use these models: let the model try a lot of ideas fast, and accept only what something other than the model can check. So I ran the same recipe on something much smaller.</p>
+
+<h2>The recipe, at my size</h2>
+<p>The rule: find an open conjecture on arXiv, test it with numbers, and only then try to settle it in Lean. Nothing counts unless Lean checks it.</p>
+<ul>
+<li>Find. Claude went through arXiv abstracts looking for conjectures that were stated but not proved.</li>
+<li>Test. Each candidate got a quick numerical check first. An earlier candidate was a <a href="https://arxiv.org/abs/2607.07197">2026 conjecture about the maximal magic of two qudits</a>. The numbers agreed with it at d = 3 and d = 5, so there was nothing to break quickly, and we moved on.</li>
+<li>Settle. A conjecture from a 2025 paper on entanglement swapping broke at d = 4. That one went into Lean.</li>
+</ul>
 
 <h2>The conjecture</h2>
 <p>Entanglement swapping links two people who never shared anything. Alice shares an entangled pair with Charlie, and Charlie shares another pair with Bob. Charlie measures his two particles together. Afterwards Alice and Bob hold an entangled pair.</p>
-<p>In 2025 Starke, Basso, Céleri and Maziero studied this for qudits, particles with d levels, when the two starting pairs are only partly entangled. <a href="https://arxiv.org/abs/2508.00813">Their paper</a> measures entanglement with a number E that runs from 0 to d − 1. They proved that the average entanglement Alice and Bob end up with is at most the product of the two starting values. They worked out d = 2 and d = 3 exactly, and from those two cases they conjectured a tighter bound for every d:</p>
+<p>In 2025 Starke, Basso, Céleri and Maziero studied this for qudits, particles with d levels, when the two starting pairs are only partly entangled. <a href="https://arxiv.org/abs/2508.00813">Their paper</a> measures entanglement with a number E that runs from 0 to d − 1. They proved that the average entanglement Alice and Bob end up with is at most the product of the two starting values. They worked out d = 2 and d = 3 exactly, and from those two cases they conjectured a tighter bound for every d:</p>
 <pre>average E after the swap
   ≤ E(pair 1) × E(pair 2) / (d − 1)</pre>
 
-<h2>What Claude found</h2>
+<h2>What came back</h2>
 <p>The conjecture is true for d = 2 and d = 3, and false for every d from 4 up.</p>
 <p>The counterexample can be checked by hand. Take d = 4 and put both pairs in the state <code>(|00> + |11>)/√2</code>, which has E = 1. The conjecture then allows an average of at most 1/3. Charlie's measurement has four kinds of result, one for each shift between his two particles:</p>
 <pre>shift 0   half the time      E = 1
@@ -83,7 +101,7 @@ shift 3   a quarter          E = 0</pre>
 
 <h2>What was checked</h2>
 <ul>
-<li>The proof is written in Lean 4, where the computer checks every step. It starts from the definition of the protocol rather than from a simplified formula, and it compiles with no gaps. Lean's separate kernel checker replayed it and agreed.</li>
+<li>The proof is written in Lean 4, where the computer checks every step. It starts from the definition of the protocol rather than from a simplified formula, and it compiles with no gaps. Lean's separate kernel checker replayed it and agreed. The whole thing is 734 lines; Alpöge's is 17 million.</li>
 <li>A second program, written separately, recomputed the d = 4 example in exact fractions: 1/2 against 1/3.</li>
 <li>The simulation reproduces the numbers the original paper prints for its own qubit example.</li>
 </ul>
@@ -91,8 +109,12 @@ shift 3   a quarter          E = 0</pre>
 
 <h2>What has not been checked</h2>
 <p>Nobody in the field has reviewed this. Claude searched for an earlier proof or counterexample and found none, which is not the same as there being none.</p>
-<p>Lean guarantees that the statements written in Lean are true. That those statements say what the paper says rests on Claude's reading of the paper, not on an expert's.</p>
-<p>It is also a small result: one conjecture from one paper, settled by a two-level example. The write-up and the Lean code are in a private repository for now.</p>
+<p>Lean guarantees that the statements written in Lean are true. That those statements say what the paper says rests on Claude's reading of the paper, not on an expert's. For the Riemann proof, experts had already vetted Mathlib's statement of the hypothesis, and tools checked that the proof matches it. Here no expert has looked at the statement.</p>
+<p>It is also a small result: one conjecture from one paper, settled by a two-level example.</p>
+
+<h2>Who did what</h2>
+<p>Claude did the reading, the math and the Lean code. My part was the setup: the goal, the rule that only a Lean proof counts, and what happens with the result. For now that is nothing. It is not submitted anywhere, and the write-up and the Lean code stay in a private repository.</p>
+<p>The recipe is cheap to run again, and the rule stays the same: the model gets to try anything, and the checker decides what counts.</p>
   </div>
   <div class="acts" data-in>
     <button class="like" type="button" aria-pressed="false" aria-label="Like this post" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5 4.3 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.7.7.7-.7a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/></svg><span>0</span></button>
@@ -100,8 +122,8 @@ shift 3   a quarter          E = 0</pre>
       <li><button type="button" data-share="copy" hidden>Copy link</button></li>
       <li><button type="button" data-share="sheet" hidden>Share</button></li>
       <li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Feastfra.com%2Fnotes%2Fentanglement-swapping-conjecture%2F" target="_blank" rel="noopener">LinkedIn</a></li>
-      <li><a href="https://x.com/intent/post?text=A%20quantum%20conjecture%20that%20stops%20at%20three&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fentanglement-swapping-conjecture%2F" target="_blank" rel="noopener">X</a></li>
-      <li><a href="https://www.threads.com/intent/post?text=A%20quantum%20conjecture%20that%20stops%20at%20three&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fentanglement-swapping-conjecture%2F" target="_blank" rel="noopener">Threads</a></li>
+      <li><a href="https://x.com/intent/post?text=After%20the%20Riemann%20news%2C%20I%20pointed%20Claude%20and%20Lean%20at%20arXiv&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fentanglement-swapping-conjecture%2F" target="_blank" rel="noopener">X</a></li>
+      <li><a href="https://www.threads.com/intent/post?text=After%20the%20Riemann%20news%2C%20I%20pointed%20Claude%20and%20Lean%20at%20arXiv&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fentanglement-swapping-conjecture%2F" target="_blank" rel="noopener">Threads</a></li>
     </ul>
   </div>
   <nav class="pager" aria-label="More posts" data-in>
@@ -163,6 +185,7 @@ shift 3   a quarter          E = 0</pre>
             <li><a href="/notes/tags/design/">Design</a></li>
             <li><a href="/notes/tags/hackathon/">Hackathon</a></li>
             <li><a href="/notes/tags/lean/">Lean</a></li>
+            <li><a href="/notes/tags/math/">Math</a></li>
             <li><a href="/notes/tags/quantum-physics/">Quantum physics</a></li>
           </ul>
         </div>
