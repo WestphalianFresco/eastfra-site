@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The facts you need to know about the Cloudflare CEO's tweet | William Fan</title>
+<meta name="description" content="Matthew Prince told everyone to move to post-quantum encryption. Here are the terms in plain words (RSA-1024 and RSA-2048, Kyber, Dilithium), how much of the internet has already switched, and where to learn more.">
+<link rel="canonical" href="https://eastfra.com/notes/cloudflare-ceo-tweet-post-quantum-facts/">
+<meta name="theme-color" content="#f5f0e3">
+<link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=9cbf844e">
+<script src="/first.js?v=94844444"></script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="William Fan">
+<meta property="og:url" content="https://eastfra.com/notes/cloudflare-ceo-tweet-post-quantum-facts/">
+<meta property="og:title" content="The facts you need to know about the Cloudflare CEO's tweet | William Fan">
+<meta property="og:description" content="Matthew Prince told everyone to move to post-quantum encryption. Here are the terms in plain words (RSA-1024 and RSA-2048, Kyber, Dilithium), how much of the internet has already switched, and where to learn more.">
+<meta property="og:image" content="https://eastfra.com/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="William Fan, in wide dark blue capitals on rice white, beside a portrait drawn in dots.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="mast" data-in>
+  <div class="mast-row">
+    <a class="mast-name" href="/">William Fan</a>
+    <button class="mast-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu<i aria-hidden="true"></i></button>
+  </div>
+  <div class="menu" id="menu">
+    <nav aria-label="Primary">
+        <a href="/notes/" data-pane="0" aria-current="page">Blog</a>
+        <a href="/projects/" data-pane="1">Projects</a>
+        <a href="https://github.com/WestphalianFresco" data-pane="2">GitHub</a>
+        <a href="https://www.linkedin.com/in/willfanxl" data-pane="3">LinkedIn</a>
+    </nav>
+    <div class="panes" aria-hidden="true">
+        <div class="pane pane-0"><img src="/img/notes/2e1ed74a708f.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="pane pane-1"><div class="logos"><img src="/logos/gainz.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/bid-estimator.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/llm-speedometer.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/daru-forecast.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/seasonal-chinese-menu.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/fasal-pulse.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/long-way-home.svg" width="512" height="512" alt="" loading="lazy" decoding="async"><img src="/logos/success-metrics.svg" width="512" height="512" alt="" loading="lazy" decoding="async"></div></div>
+        <div class="pane pane-2"><div class="cal" role="img" aria-label="495 contributions in the last 16 weeks, drawn as a calendar with one square per day"><span></span><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Aug</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><span>Sep</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l2"></i><i class="l1"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span>Oct</span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><span>Nov</span><i class="l0"></i><i class="l1"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l3"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l0"></i><span></span><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><span></span><i class="l0"></i><i class="l4"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i></i><i></i></div></div>
+        <div class="pane pane-3"><img class="dots" src="/portrait.svg?v=4449dc07" alt="" loading="lazy" decoding="async"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+<article class="note">
+  <header class="page-head">
+    <p class="crumb" data-in><a href="/notes/">Blog</a></p>
+    <h1 data-in>The facts you need to know about the Cloudflare CEO's tweet</h1>
+    <p class="quiet" data-in><time datetime="2026-12-03">December 3, 2026</time></p>
+    <p class="quiet" data-in>6 min read<span data-views></span></p>
+    <div data-in><ul class="tags"><li><a href="/notes/tags/cryptography/">Cryptography</a></li><li><a href="/notes/tags/security/">Security</a></li><li><a href="/notes/tags/news/">News</a></li></ul></div>
+  </header>
+  <div class="prose" data-in>
+<p>On the night of December 2, Cloudflare's CEO, Matthew Prince, posted this on X:</p>
+<figure><a href="https://x.com/eastdakota/status/2128329678633287903"><img src="/img/notes/2e1ed74a708f.webp" width="380" height="549" alt="A post on X by Matthew Prince, December 2, 2026: Do not ignore this. Do not underestimate it. Yes, we were briefed on something. Yes, it's a big deal. No, we can't give you all the details yet. But it is urgent to move encrypted systems to post-quantum (maybe more appropriately called post-AI) standards. Under it is Cloudflare's post of the joint statement on the transition to post-quantum cryptography."></a><figcaption>Matthew Prince <a href="https://x.com/eastdakota/status/2128329678633287903">on X</a>, December 2, 2026.</figcaption></figure>
+<p>He was quoting a <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">joint statement</a> from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle and others. It backs the <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA's advice</a> to move to post-quantum cryptography now. The <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">government says</a> AI companies have disclosed discoveries that affect some of the cryptography in use today, and that there is no immediate and widespread threat. A day later Cloudflare <a href="https://blog.cloudflare.com/project-quantum-leap/">moved its own deadline</a> from 2029 to 2027.</p>
+<p>One reply under it got the most attention. Someone asked whether RSA-2048 had been cracked, and Prince answered:</p>
+<figure><img src="/img/notes/7c70e0c1ab4b.webp" width="380" height="161" loading="lazy" alt="A reply on X. Leo Mata asks: so y'all did crack RSA 2048? Matthew Prince answers: There are things worse than that."><figcaption>Prince's reply, about 17 minutes after his post, now deleted. Screenshot: <a href="https://officechai.com/ai/there-are-things-worse-than-cracking-rsa-2048-dont-underestimate-us-government-guidance-to-move-to-post-quantum-cryptography-cloudflare-ceo-matthew-prince/">OfficeChai</a>.</figcaption></figure>
+<p>Prince recently deleted that reply, so it can no longer be opened on X. He did not say that RSA-2048 is broken. His <a href="https://x.com/eastdakota/status/2128381823898337691">follow-up</a> was calmer: follow the NSA's guidance, "we're not doomed," but "this is no longer a drill."</p>
+<p>That is the news. The rest of this post is the vocabulary and the numbers you need to follow it.</p>
+
+<h2>The terms</h2>
+<ul>
+<li><strong>Encryption.</strong> Scrambling data so that only someone with the key can read it. On the web it is the S in HTTPS.</li>
+<li><strong>Key agreement.</strong> How your browser and a server agree on that key over an open network, so that nobody listening can work it out.</li>
+<li><strong>Signature.</strong> How a server proves it is who it says it is. A certificate is a signed statement that a site owns its name.</li>
+<li><strong>RSA.</strong> The classic public-key system, from 1977. It can do both jobs. It is safe because multiplying two large primes is easy and getting them back from the product is hard.</li>
+<li><strong>RSA-1024 and RSA-2048.</strong> RSA where that product is 1,024 or 2,048 bits long. The number is the size of the product, not of the primes. 2048 is the normal minimum today. Both get their own section below.</li>
+<li><strong>Elliptic curves.</strong> The other classic family. It gives the same strength with much smaller keys, so most of the web uses it. The names you will see are P-256 and X25519.</li>
+<li><strong>Quantum computer.</strong> A machine that, once it is large enough, could break both RSA and elliptic curves. That has been known since 1994. No machine that large exists yet.</li>
+<li><strong>Post-quantum cryptography.</strong> Replacement algorithms that run on ordinary computers but rest on math that a quantum computer is not known to break. NIST published the first standards in August 2024.</li>
+<li><strong>Lattice.</strong> The math most of those standards are built on: a regular grid of points in hundreds of dimensions. The hard problem is finding the grid point nearest to a point that was nudged slightly off the grid.</li>
+<li><strong>Kyber.</strong> The lattice standard for key agreement. Its official name is ML-KEM.</li>
+<li><strong>Dilithium.</strong> The lattice standard for signatures. Its official name is ML-DSA.</li>
+<li><strong>Hybrid.</strong> Running an old key agreement and a new one together, so that an attacker has to break both. Browsers do this today under the name <code>X25519MLKEM768</code>.</li>
+<li><strong>Harvest now, decrypt later.</strong> Recording encrypted traffic today in order to decrypt it once the old math falls. It is why key agreement is being replaced first.</li>
+</ul>
+<p>The new algorithms cost size. In bytes:</p>
+<pre>Key agreement (bytes each way)
+X25519        32 / 32
+ML-KEM-768    1,184 / 1,088
+
+Signatures (key / signature)
+ECDSA P-256   64 / 64
+RSA-2048      256 / 256
+ML-DSA-44     1,312 / 2,420</pre>
+<p>One thing is not being replaced: the ciphers and hashes that do most of the actual work, like AES-256 and SHA-384.</p>
+
+<h2>RSA-1024 and RSA-2048</h2>
+<p>An RSA key starts with two secret prime numbers. Multiply them and you get the public number, which anyone is allowed to see. The number after "RSA" is the length of that public number in bits. Each prime is half as long.</p>
+<pre>            Public number    Each prime
+RSA-1024    1,024 bits       512 bits
+            309 digits       about 155 digits
+RSA-2048    2,048 bits       1,024 bits
+            617 digits       about 309 digits</pre>
+<ul>
+<li><strong>The primes are large, not the largest.</strong> The <a href="https://en.wikipedia.org/wiki/Largest_known_prime_number">largest known prime</a> has 41,024,320 digits, and it is useless for RSA because everyone knows it. RSA needs primes that are secret and picked at random. There are about 10 to the power of 305 primes of the size RSA-2048 uses, so nobody finds yours by guessing.</li>
+<li><strong>Breaking RSA means factoring.</strong> That is getting the two primes back from the public number. The best known method on ordinary computers is called the general number field sieve.</li>
+<li><strong>They are also two specific numbers.</strong> RSA Laboratories published a list of <a href="https://en.wikipedia.org/wiki/RSA_numbers">challenge numbers</a> with cash prizes: $100,000 for the one named RSA-1024 and $200,000 for RSA-2048. The challenge closed in 2007. Neither number has been factored in public.</li>
+<li><strong>The public record is 896 bits.</strong> From February 2020 the <a href="https://en.wikipedia.org/wiki/Integer_factorization_records">record</a> stood at 829 bits. In September 2026 it fell twice, and RSA-896 was factored on September 19 in 10 days, on at most 2,048 GPUs, with software that Claude helped port. Its two primes have 135 digits each. The engineer who did it <a href="https://postquantum.com/security-pqc/rsa-896-factored-claude-gpus/">wrote</a> that 1024-bit keys are now within reach of anyone with a large GPU fleet.</li>
+<li><strong>2048 is not twice as hard as 1024.</strong> By <a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST's estimates</a>, RSA-1024 gives about 80 bits of security and RSA-2048 about 112. Those 32 extra bits mean about 4 billion times more work. NIST <a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">stopped allowing</a> 1024-bit keys for new signatures after 2013.</li>
+<li><strong>A quantum computer makes the size matter much less.</strong> It would factor with Shor's algorithm, where a longer key only asks for a somewhat larger machine. A <a href="https://arxiv.org/abs/2505.15917">2025 estimate</a> from Google puts RSA-2048 at under a week on fewer than a million noisy qubits, down from 20 million in the 2019 estimate. This is why the answer is new math and not RSA-4096.</li>
+</ul>
+
+<h2>How much has moved</h2>
+<p>For key agreement, more than most people think. For signatures, none of the public web.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/542c8b37e865.webp" width="360" height="772"><img src="/img/notes/86f24e5c8641.webp" width="480" height="496" loading="lazy" alt="Six pie charts of how much is post-quantum already. Key agreement: 73% of human connections to Cloudflare, 52% of the connections Firefox starts, 54% of the top 1 million websites, 22% of the top 1 million without sites hosted on Cloudflare, and 18% of origin servers behind Cloudflare. Signatures: 0% of publicly trusted certificates."></picture><figcaption>Sources: Cloudflare and Mozilla (December 2026), F5 Labs (2026), Cloudflare Radar for October 2026 as pulled by TechnologyChecker.</figcaption></figure>
+<ul>
+<li><strong>73%</strong> is <a href="https://blog.cloudflare.com/project-quantum-leap/">Cloudflare's own network</a>, not the whole internet, and only the leg from the visitor to Cloudflare.</li>
+<li><strong>52%</strong> is <a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Mozilla's count</a> for Firefox. What holds it back is servers that have not switched it on.</li>
+<li><strong>54% and 22%</strong> are from <a href="https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web">F5 Labs' scan</a> of the top million sites. The gap between them is the sites that got it from Cloudflare without doing anything.</li>
+<li><strong>18%</strong> is the servers that sit behind Cloudflare, from <a href="https://technologychecker.io/blog/post-quantum-encryption-statistics">Cloudflare Radar data</a>.</li>
+<li><strong>0%</strong> is certificates. In Mozilla's words, "there are no publicly trusted post-quantum certificate authorities."</li>
+</ul>
+
+<h2>What still has to move</h2>
+<ul>
+<li><strong>Certificates.</strong> Cloudflare plans to issue its first post-quantum ones in early 2027.</li>
+<li><strong>Servers with nobody in front of them.</strong> Large companies that run their own hardware have no switch to flip.</li>
+<li><strong>Everything that is not a browser.</strong> VPNs, internal networks, SSH keys, login tokens and software updates.</li>
+<li><strong>Devices.</strong> A router or a sensor that cannot take an update cannot be migrated. It gets replaced.</li>
+</ul>
+
+<h2>The dates</h2>
+<ul>
+<li><strong>2027.</strong> Cloudflare's new target for being fully post-quantum.</li>
+<li><strong>2030 and 2031.</strong> The most sensitive U.S. federal systems must use post-quantum key agreement by the end of 2030 and signatures by the end of 2031, under an <a href="https://blog.cloudflare.com/post-quantum-eo-2026">executive order from June 2026</a>.</li>
+<li><strong>2030 and 2035.</strong> In NIST's <a href="https://csrc.nist.gov/pubs/ir/8547/final">transition report</a>, RSA and elliptic curves are deprecated after 2030 and disallowed after 2035.</li>
+</ul>
+
+<h2>I checked my own site</h2>
+<p>This site sits behind Cloudflare, so I ran one command against it.</p>
+<figure><img src="/img/notes/9d3716d19d6d.webp" width="480" height="276" loading="lazy" alt="Terminal output of an OpenSSL check against eastfra.com. The line Signature type: ecdsa_secp256r1_sha256 is labelled classical. The line Negotiated TLS1.3 group: X25519MLKEM768 is labelled post-quantum."><figcaption>eastfra.com on December 3, 2026, checked with OpenSSL 4.1.</figcaption></figure>
+<p>The key agreement is <code>X25519MLKEM768</code>, and I did nothing to get it. The certificate is signed with a 256-bit elliptic curve, and no site can do better yet. Almost every site is in the same place today: the first job is done and the second one is waiting.</p>
+
+<h2>Where to learn more</h2>
+<p>The basics:</p>
+<ul>
+<li><a href="https://dnsimple.com/comics/how-https-works/">How HTTPS Works</a>. A comic that walks through what happens when you open a secure site.</li>
+<li><a href="https://www.khanacademy.org/computing/computer-science/cryptography">Khan Academy: Cryptography</a>. Short lessons from the oldest ciphers up to RSA.</li>
+<li><a href="https://www.crypto101.io/">Crypto 101</a>. An introductory book for programmers, free to read.</li>
+<li><a href="https://www.coursera.org/learn/crypto">Cryptography I</a>. Stanford's course on Coursera, for when you want the math.</li>
+<li><a href="https://cryptopals.com/">The Cryptopals Crypto Challenges</a>. Exercises where you break weak cryptography yourself.</li>
+</ul>
+<p>Post-quantum:</p>
+<ul>
+<li><a href="https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography">NIST: What Is Post-Quantum Cryptography?</a> The plain-language version from the people who wrote the standards.</li>
+<li><a href="https://blog.cloudflare.com/lattice-crypto-primer/">Cloudflare: a beginner's guide to lattice cryptography</a>. How Kyber and Dilithium work underneath.</li>
+<li><a href="https://pq.cloudflareresearch.com/">Cloudflare Research's test page</a>. It tells you whether your own browser is using post-quantum key agreement right now.</li>
+<li><a href="https://csrc.nist.gov/projects/post-quantum-cryptography">NIST's post-quantum project</a>. The standards themselves.</li>
+<li><a href="https://www.cisa.gov/topics/risk-management/quantum">CISA's post-quantum page</a>. What organizations are being told to do.</li>
+</ul>
+  </div>
+  <div class="acts" data-in>
+    <button class="like" type="button" aria-pressed="false" aria-label="Like this post" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5 4.3 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.7.7.7-.7a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/></svg><span>0</span></button>
+    <ul class="share" aria-label="Share this post">
+      <li><button type="button" data-share="copy" hidden>Copy link</button></li>
+      <li><button type="button" data-share="sheet" hidden>Share</button></li>
+      <li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Feastfra.com%2Fnotes%2Fcloudflare-ceo-tweet-post-quantum-facts%2F" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://x.com/intent/post?text=The%20facts%20you%20need%20to%20know%20about%20the%20Cloudflare%20CEO's%20tweet&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fcloudflare-ceo-tweet-post-quantum-facts%2F" target="_blank" rel="noopener">X</a></li>
+      <li><a href="https://www.threads.com/intent/post?text=The%20facts%20you%20need%20to%20know%20about%20the%20Cloudflare%20CEO's%20tweet&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fcloudflare-ceo-tweet-post-quantum-facts%2F" target="_blank" rel="noopener">Threads</a></li>
+    </ul>
+  </div>
+  <nav class="pager" aria-label="More posts" data-in>
+    <span></span>
+    <a rel="next" href="/notes/llm-speedometer-every-dial-and-why-it-is-there/"><span>Older</span>LLM Speedometer: every dial, and why it is there</a>
+  </nav>
+<section class="talk" id="comments" aria-labelledby="talk-heading" data-post="cloudflare-ceo-tweet-post-quantum-facts">
+  <h2 id="talk-heading">Comments</h2>
+  <p class="quiet" data-none>No comments yet.</p>
+  <ol class="said"></ol>
+  <form class="say" hidden>
+    <p class="quiet" data-replying hidden>Replying to <b></b>. <button type="button" data-cancel>Cancel</button></p>
+    <label>Name<input name="name" maxlength="40" required autocomplete="name"></label>
+    <label>Email (optional, never shown)<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    <label class="trap" aria-hidden="true">Topic<input name="topic" tabindex="-1" autocomplete="off"></label>
+    <label>Comment<textarea name="body" maxlength="2000" rows="4" required data-lenis-prevent></textarea></label>
+    <div class="send"><button type="submit">Send</button><p class="quiet" role="status"></p></div>
+    <p class="quiet">Comments are read by me first and show up here once approved. Plain text only. <a href="/privacy/">What is kept and for how long</a></p>
+  </form>
+  <noscript><p class="quiet">Comments, likes and view counts need JavaScript.</p></noscript>
+</section>
+</article>
+</main>
+
+<footer class="wrap">
+  <div class="foot" data-in>
+    <div class="foot-top">
+      <a class="foot-name" href="/">William Fan</a>
+      <nav aria-label="Footer">
+        <div>
+          <h2>Site</h2>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/notes/">Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Projects</h2>
+          <ul>
+            <li><a href="/projects/gainz/">Gainz</a></li>
+            <li><a href="/projects/bid-estimator/">bid-estimator</a></li>
+            <li><a href="/projects/llm-speedometer/">llm-speedometer</a></li>
+            <li><a href="/projects/daru-forecast/">Daru Forecast</a></li>
+            <li><a href="/projects/seasonal-chinese-menu/">Seasonal Chinese Menu</a></li>
+            <li><a href="/projects/fasal-pulse/">Fasal Pulse</a></li>
+            <li><a href="/projects/long-way-home/">Long Way Home</a></li>
+            <li><a href="/projects/success-metrics/">Success Metrics</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Blog topics</h2>
+          <ul>
+            <li><a href="/notes/tags/ai/">AI</a></li>
+            <li><a href="/notes/tags/ai-agents/">AI agents</a></li>
+            <li><a href="/notes/tags/aws/">AWS</a></li>
+            <li><a href="/notes/tags/claude-code/">Claude Code</a></li>
+            <li><a href="/notes/tags/cryptography/">Cryptography</a></li>
+            <li><a href="/notes/tags/design/">Design</a></li>
+            <li><a href="/notes/tags/hackathon/">Hackathon</a></li>
+            <li><a href="/notes/tags/lean/">Lean</a></li>
+            <li><a href="/notes/tags/math/">Math</a></li>
+            <li><a href="/notes/tags/news/">News</a></li>
+            <li><a href="/notes/tags/quantum-physics/">Quantum physics</a></li>
+            <li><a href="/notes/tags/security/">Security</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Elsewhere</h2>
+          <ul>
+            <li><a href="https://github.com/WestphalianFresco">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/willfanxl">LinkedIn</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <img class="plate" src="/img/alpine-valley-1600.webp" srcset="/img/alpine-valley-1000.webp 1000w, /img/alpine-valley-1600.webp 1600w, /img/alpine-valley-2400.webp 2400w" sizes="(min-width: 84rem) 80rem, 96vw" width="2400" height="1677" loading="lazy" decoding="async" alt="An engraved alpine valley: a river between steep rocks, a walled town on a ridge, and travellers with pack mules on the road.">
+    <div class="foot-end">
+      <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
+      <p class="legal"><a href="/privacy/">Privacy</a><a href="/privacy/" data-ask>Cookie preferences</a></p>
+    </div>
+  </div>
+</footer>
+
+<aside class="ask" aria-label="Being remembered by this site" hidden>
+  <p><b>May this site remember you?</b>If you accept, it keeps your city, your device and the posts you open and like, so I can see who is behind a comment. If you decline, none of that is kept. <a href="/privacy/">What this site keeps</a></p>
+  <div class="choose"><button type="button" data-consent="no">Decline</button><button type="button" data-consent="yes">Accept</button></div>
+</aside>
+
+<script src="/vendor/gsap-3.15.1.min.js" defer></script>
+<script src="/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+<script src="/vendor/SplitText-3.15.1.min.js" defer></script>
+<script src="/vendor/lenis-1.3.30.min.js" defer></script>
+<script src="/site.js?v=38afe8ae" type="module"></script>
+<script src="/blog.js?v=1dfcd90d" type="module"></script>
+</body>
+</html>
