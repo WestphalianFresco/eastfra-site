@@ -323,6 +323,19 @@ setup(sql) // a store that already has the new columns starts again without comp
 await blog('forget', { visitor: her }, guest)
 const [, after] = await admin({ do: 'list' })
 assert.deepEqual([after.visitors.length, after.comments.find(comment => comment.body === 'With a yes').visitor, db.prepare('SELECT COUNT(*) AS n FROM opens').get().n], [0, null, 0])
+// What /privacy/ promises: an approved comment keeps no scrambled address, and a
+// remembered visitor who opens no post for a year is forgotten on their own.
+const approved = db.prepare("SELECT SUM(who = '') AS clean, COUNT(*) AS n FROM comments WHERE ok = 1").get()
+assert.ok(approved.n > 0 && approved.clean === approved.n, 'approved comments carry no scrambled address')
+const visitors = () => db.prepare('SELECT COUNT(*) AS n FROM visitors').get().n
+await blog('open', { post: 'real-post', visitor: '99999999-2222-3333-4444-555555555555', consent: true, fresh: true }, guest)
+assert.equal(visitors(), 1)
+clock += 364 * 86400000
+await blog('open', { post: 'real-post', fresh: false })
+assert.equal(visitors(), 1, 'kept within the year')
+clock += 2 * 86400000
+await blog('open', { post: 'real-post', fresh: false })
+assert.equal(visitors(), 0, 'forgotten after a year without a post')
 // The place cannot be sent from outside: the Worker writes its own over it.
 const passed = await trap.fetch(new Request('https://eastfra.com/api/open', { method: 'POST', headers: { 'x-place': 'Mars' }, body: '{}' }),
   { BLOG: { idFromName: () => 'blog', get: () => ({ fetch: async request => new Response(request.headers.get('x-place')) }) } }, {})

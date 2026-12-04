@@ -34,6 +34,7 @@ addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('consent', answer)
         // A yes taken back: the site drops what it kept under this browser's id (src/blog.js).
         const id = localStorage.getItem('visitor')
+        if (answer === 'no') localStorage.removeItem('name') // the commenter's name, kept only after a yes
         if (answer === 'no' && id) fetch('/api/forget', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ visitor: id }) }).catch(() => {})
       } catch { /* storage is off */ }
       showChoice()

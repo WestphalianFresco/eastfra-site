@@ -150,7 +150,8 @@ if (talk) {
     try {
       const fields = form.elements
       await send('comment', { post, parent, name: fields.name.value, email: fields.email.value, body: fields.body.value, topic: fields.topic.value, took: Date.now() - shownAt, visitor: visitor(agreed()), consent: agreed() })
-      try { localStorage.setItem('name', fields.name.value) } catch { /* storage is off */ }
+      // The name is kept for next time only for a visitor who accepted (see /privacy/).
+      if (agreed()) try { localStorage.setItem('name', fields.name.value) } catch { /* storage is off */ }
       fields.body.value = ''
       replyTo(null)
       status.textContent = 'Thank you. Your comment shows up here once it is approved.'

@@ -65,6 +65,15 @@ export function setup (sql) {
   for (const column of added) {
     try { sql.exec(column) } catch (error) { if (!/duplicate column/i.test(error.message)) throw error }
   }
+  // Comments approved before December 2026 still carried the scrambled address (see admin).
+  sql.exec("UPDATE comments SET who = '' WHERE ok = 1 AND who != ''")
+}
+
+// What was kept under a remembered visitor's id goes. Their comments and likes stay, tied to nobody.
+function forget (sql, id) {
+  sql.exec('DELETE FROM visitors WHERE id = ?', id)
+  sql.exec('DELETE FROM opens WHERE visitor = ?', id)
+  sql.exec("UPDATE comments SET visitor = '' WHERE visitor = ?", id)
 }
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -212,18 +221,17 @@ export async function handle (request, sql, env, now = Date.now()) {
   try { data = JSON.parse(await read(request)) } catch { return json({ error: 'That could not be read.' }, 400) }
   if (!data || typeof data !== 'object') return json({ error: 'That could not be read.' }, 400)
 
+  // A remembered visitor who opened no post for a year is forgotten, as /privacy/ promises.
+  for (const { id } of rows(sql, 'SELECT id FROM visitors WHERE last < ?', now - 365 * DAY)) forget(sql, id)
+
   if (url.pathname === '/api/admin') return admin(request, data, sql, env, now)
 
   // A page of some other site cannot send things here from a visitor's browser.
   if (request.headers.get('origin') !== url.origin) return json({ error: 'Forbidden' }, 403)
 
-  // A visitor who takes their yes back (Decline, after Accept): what was kept
-  // under their id goes. Their comments and likes stay, tied to nobody.
+  // A visitor who takes their yes back (Decline, after Accept).
   if (url.pathname === '/api/forget') {
-    const gone = visitorOf(data.visitor)
-    sql.exec('DELETE FROM visitors WHERE id = ?', gone)
-    sql.exec('DELETE FROM opens WHERE visitor = ?', gone)
-    sql.exec("UPDATE comments SET visitor = '' WHERE visitor = ?", gone)
+    forget(sql, visitorOf(data.visitor))
     return json({ forgotten: true })
   }
 
@@ -293,14 +301,15 @@ async function admin (request, data, sql, env, now) {
   const key = env.BLOG_ADMIN_KEY
   if (!key || !await same(request.headers.get('authorization') || '', 'Bearer ' + key)) return json({ error: 'Forbidden' }, 403)
   const id = Number(data.id) || 0
-  if (data.do === 'approve') sql.exec('UPDATE comments SET ok = 1 WHERE id = ?', id)
+  // Once a comment is approved, its scrambled address has done its job (spotting the same comment sent twice) and is dropped.
+  if (data.do === 'approve') sql.exec("UPDATE comments SET ok = 1, who = '' WHERE id = ?", id)
   else if (data.do === 'delete') sql.exec('DELETE FROM comments WHERE id = ? OR parent = ?', id, id) // its answers go with it
   else if (data.do === 'reply') {
     const [to] = rows(sql, 'SELECT id, post, parent FROM comments WHERE id = ?', id)
     const body = clean(data.body, 2000)
     if (!to || !body) return json({ error: 'Nothing to answer, or nothing written.' }, 400)
     // Answering an answer lands beside it, under the same comment. Answering a comment still waiting also approves it.
-    sql.exec('UPDATE comments SET ok = 1 WHERE id = ?', to.id)
+    sql.exec("UPDATE comments SET ok = 1, who = '' WHERE id = ?", to.id)
     sql.exec('INSERT INTO comments (post, parent, name, body, at, ok, mine) VALUES (?, ?, ?, ?, ?, 1, 1)', to.post, to.parent || to.id, clean(data.name, 40) || 'William F.', body, now)
   } else if (data.do !== 'list') return json({ error: 'Not found' }, 404)
   // Every answer carries the whole list: waiting ones first, newest on top. A
