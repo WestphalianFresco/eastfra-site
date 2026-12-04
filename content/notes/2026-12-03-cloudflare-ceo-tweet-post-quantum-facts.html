@@ -4,39 +4,69 @@ summary: Matthew Prince told everyone to move to post-quantum encryption. Here a
 tags: Cryptography, Security, News
 edited: 2026-12-03
 -->
+<p>Matthew Prince's post on December 2 sent a lot of people looking up words like RSA-2048 and post-quantum. These are all the words this post uses, in the order it explains them. Tap one to jump to it.</p>
+<p><strong>The basics:</strong> <a href="#encryption">Encryption</a> <a href="#key-agreement">Key agreement</a> <a href="#signature">Signature</a> <a href="#aes">AES</a></p>
+<p><strong>What we use today:</strong> <a href="#pre-quantum">Pre-quantum</a> <a href="#rsa">RSA</a> <a href="#rsa-2048">RSA-2048</a> <a href="#elliptic-curve">Elliptic curve</a></p>
+<p><strong>The threat:</strong> <a href="#quantum-computer">Quantum computer</a> <a href="#harvest-now">Harvest now, decrypt later</a></p>
+<p><strong>The fix:</strong> <a href="#post-quantum">Post-quantum</a> <a href="#lattice">Lattice</a> <a href="#kyber">Kyber</a> <a href="#dilithium">Dilithium</a> <a href="#hybrid">Hybrid</a></p>
+
+<h2>What happened</h2>
 <p>On the night of December 2, Cloudflare's CEO, Matthew Prince, posted this on X:</p>
-<figure><a href="https://x.com/eastdakota/status/2128329678633287903"><img src="/img/notes/2e1ed74a708f.webp" width="380" height="549" alt="A post on X by Matthew Prince, December 2, 2026: Do not ignore this. Do not underestimate it. Yes, we were briefed on something. Yes, it's a big deal. No, we can't give you all the details yet. But it is urgent to move encrypted systems to post-quantum (maybe more appropriately called post-AI) standards. Under it is Cloudflare's post of the joint statement on the transition to post-quantum cryptography."></a><figcaption>Matthew Prince <a href="https://x.com/eastdakota/status/2128329678633287903">on X</a>, December 2, 2026.</figcaption></figure>
-<p>He was quoting a <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">joint statement</a> from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle and others. It backs the <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA's advice</a> to move to post-quantum cryptography now. The <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">government says</a> AI companies have disclosed discoveries that affect some of the cryptography in use today, and that there is no immediate and widespread threat. A day later Cloudflare <a href="https://blog.cloudflare.com/project-quantum-leap/">moved its own deadline</a> from 2029 to 2027.</p>
-<p>One reply under it got the most attention. Someone asked whether RSA-2048 had been cracked, and Prince answered:</p>
-<figure><img src="/img/notes/7c70e0c1ab4b.webp" width="380" height="161" loading="lazy" alt="A reply on X. Leo Mata asks: so y'all did crack RSA 2048? Matthew Prince answers: There are things worse than that."><figcaption>Prince's reply, about 17 minutes after his post, now deleted. Screenshot: <a href="https://officechai.com/ai/there-are-things-worse-than-cracking-rsa-2048-dont-underestimate-us-government-guidance-to-move-to-post-quantum-cryptography-cloudflare-ceo-matthew-prince/">OfficeChai</a>.</figcaption></figure>
-<p>Prince recently deleted that reply, so it can no longer be opened on X. He did not say that RSA-2048 is broken. His <a href="https://x.com/eastdakota/status/2128381823898337691">follow-up</a> was calmer. He said to follow the NSA's guidance, that we are not doomed, and that this is no longer a drill.</p>
-<p>That is the news. The rest of this post is the vocabulary and the numbers you need to follow it.</p>
+<figure><a href="https://x.com/eastdakota/status/2128329678633287903"><img src="/img/notes/2e1ed74a708f.webp" width="380" height="549" alt="A post on X by Matthew Prince, December 2, 2026: Do not ignore this. Do not underestimate it. Yes, we were briefed on something. Yes, it's a big deal. No, we can't give you all the details yet. But it is urgent to move encrypted systems to post-quantum (maybe more appropriately called post-AI) standards. Under it is Cloudflare's post of the joint statement on the transition to post-quantum cryptography."></a><figcaption>Matthew Prince on X, December 2, 2026.</figcaption></figure>
+<p>He was quoting a <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">joint statement</a> from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle and others. It backs the NSA's advice to move to post-quantum cryptography now. The U.S. government says AI companies have disclosed discoveries that affect some of the cryptography in use today, and that there is no immediate and widespread threat. A day later Cloudflare <a href="https://blog.cloudflare.com/project-quantum-leap/">moved its own deadline</a> from 2029 to 2027.</p>
+<p>One reply got the most attention. Someone asked whether RSA-2048 had been cracked, and Prince answered:</p>
+<figure><img src="/img/notes/7c70e0c1ab4b.webp" width="380" height="161" loading="lazy" alt="A reply on X. Leo Mata asks: so y'all did crack RSA 2048? Matthew Prince answers: There are things worse than that."><figcaption>Prince's reply, about 17 minutes after his post, now deleted. Screenshot: OfficeChai.</figcaption></figure>
+<p>Prince recently deleted that reply. He did not say that RSA-2048 is broken. His follow-up was calmer. He said to follow the NSA's guidance, that we are not doomed, and that this is no longer a drill.</p>
 
-<h2>The terms</h2>
-<p>Everything in this story fits on one map: two jobs, old math and new math, and the family of math under each.</p>
-<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/245994d1640a.webp" width="360" height="623"><img src="/img/notes/d0454d4d99f5.webp" width="480" height="451" loading="lazy" alt="A map of pre-quantum and post-quantum algorithms by job. Key agreement: pre-quantum X25519 and P-256 (elliptic curve) and RSA (factoring); post-quantum ML-KEM, also called Kyber (lattice). Signatures: pre-quantum ECDSA P-256 and Ed25519 (elliptic curve) and RSA-2048 (factoring); post-quantum ML-DSA or Dilithium (lattice), FN-DSA or Falcon (lattice) and SLH-DSA or SPHINCS+ (hash). The data itself: AES-256, ChaCha20, SHA-256 and SHA-384 are not being replaced, because a quantum computer only dents them."></picture><figcaption>Pre-quantum means a large quantum computer could break it. The family is the kind of math underneath.</figcaption></figure>
+<h2>In short</h2>
 <ul>
-<li><strong>Encryption.</strong> Scrambling data so that only someone with the key can read it. On the web it is the S in HTTPS.</li>
-<li><strong>Key agreement.</strong> How your browser and a server agree on that key over an open network, so that nobody listening can work it out.</li>
-<li><strong>Signature.</strong> How a server proves it is who it says it is. A certificate is a signed statement that a site owns its name.</li>
-<li><strong>RSA.</strong> The classic public-key system, from 1977. It can do both jobs. It is safe because multiplying two large primes is easy and getting them back from the product is hard.</li>
-<li><strong>RSA-1024 and RSA-2048.</strong> RSA where that product is 1,024 or 2,048 bits long. The number is the size of the product, not of the primes. 2048 is the normal minimum today. Both get their own section below.</li>
-<li><strong>Elliptic curves.</strong> The other classic family. It gives the same strength with much smaller keys, so most of the web uses it. The names you will see are P-256 and X25519. There is a drawing of one below.</li>
-<li><strong>Quantum computer.</strong> A machine that, once it is large enough, could break both RSA and elliptic curves. That has been known since 1994. No machine that large exists yet.</li>
-<li><strong>Post-quantum cryptography.</strong> Replacement algorithms that run on ordinary computers but rest on math that a quantum computer is not known to break. NIST published the first standards in August 2024.</li>
-<li><strong>Lattice.</strong> The math most of those standards are built on: a regular grid of points in hundreds of dimensions. The hard problem is finding the grid point nearest to a point that was nudged slightly off the grid.</li>
-<li><strong>Kyber.</strong> The lattice standard for key agreement. Its official name is ML-KEM.</li>
-<li><strong>Dilithium.</strong> The lattice standard for signatures. Its official name is ML-DSA.</li>
-<li><strong>Hybrid.</strong> Running an old key agreement and a new one together, so that an attacker has to break both. Browsers do this today under the name <code>X25519MLKEM768</code>.</li>
-<li><strong>Harvest now, decrypt later.</strong> Recording encrypted traffic today in order to decrypt it once the old math falls. It is why key agreement is being replaced first.</li>
+<li>Every secure connection does two jobs before anything loads: it agrees on a secret key, and it proves who is on the other end.</li>
+<li>The math used for both jobs today is called pre-quantum. A big enough quantum computer would break it. None exists yet.</li>
+<li>The replacement is called post-quantum. About half of the web has switched the first job. No public website has switched the second.</li>
 </ul>
-<h2>The math underneath</h2>
-<p>Each family rests on a puzzle that is easy to do and hard to undo. A quantum computer can undo the first two. That is the whole problem.</p>
-<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/5563de14f50b.webp" width="360" height="713"><img src="/img/notes/1bee5892f7bf.webp" width="480" height="621" loading="lazy" alt="Four puzzles. Factoring, used by RSA: 61 times 53 is 3,233, easy one way and hard the other; a real RSA-2048 number has 617 digits; a quantum computer breaks it. Elliptic curve, used by X25519 and ECDSA: a curve with points P and Q on a line, the third point where the line meets the curve flipped over to give P plus Q; adding a point to itself n times is easy, finding n from the result is hard, and in a real key n has about 77 digits; a quantum computer breaks it. Lattice, used by ML-KEM and ML-DSA: a grid of points and a point nudged off it, find the grid point it came from; easy in 2 dimensions, Kyber uses 768; no known quantum attack. Hash, used by SLH-DSA: hello goes through SHA-256 to 2cf24dba5fb0a3 and so on, one way only; a quantum computer only dents it."></picture><figcaption>The real curves are drawn over whole numbers, not a smooth line, so the points jump around and give nothing away.</figcaption></figure>
-<p>The new puzzles hold up, but they are bigger. A post-quantum handshake sends about a kilobyte more each way.</p>
-<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/608644b4c0ac.webp" width="360" height="359"><img src="/img/notes/520c54c7e4dc.webp" width="480" height="359" loading="lazy" alt="Bar chart of bytes sent, to scale. Key agreement, what each side sends: X25519 32 and 32; ML-KEM-768 1,184 from the browser and 1,088 from the server. Signatures, key then signature: ECDSA P-256 64 and 64; RSA-2048 256 and 256; ML-DSA-44 1,312 and 2,420."></picture><figcaption>Sizes from the standards: FIPS 203 for ML-KEM, FIPS 204 for ML-DSA.</figcaption></figure>
 
-<h2>RSA-1024 and RSA-2048</h2>
+<h2>The basics</h2>
+<p>When you open a site over HTTPS, your browser and the server do two jobs before the page loads. After that, a third piece of math carries the page.</p>
+<ul>
+<li id="encryption"><strong>Encryption.</strong> Scrambling data so that only someone with the key can read it. On the web it is the S in HTTPS.</li>
+<li id="key-agreement"><strong>Key agreement.</strong> Job one. Your browser and the server agree on a secret key over an open network, so that nobody listening can work it out.</li>
+<li id="signature"><strong>Signature.</strong> Job two. The server proves it is who it says it is. A certificate is a signed statement that a site owns its name.</li>
+<li id="aes"><strong>AES.</strong> The cipher that scrambles the page itself, with the key from job one. It and hashes like SHA-256 are not being replaced. A quantum computer only dents them, and longer keys cover that.</li>
+</ul>
+
+<h2>What we use today: pre-quantum</h2>
+<ul>
+<li id="pre-quantum"><strong>Pre-quantum.</strong> The math almost everything uses for the two jobs today. It was designed before quantum computers were a worry, and a big enough one could break it. It comes in two families.</li>
+<li id="rsa"><strong>RSA.</strong> The first family, from 1977. It does both jobs. It is safe because multiplying two large primes is easy and getting them back from the product is hard.</li>
+<li id="rsa-2048"><strong>RSA-2048.</strong> RSA where that product is 2,048 bits long, about 617 digits. It is the normal minimum today. RSA-1024 is the older, smaller size. Both get their own section further down.</li>
+<li id="elliptic-curve"><strong>Elliptic curve.</strong> The second family, from 1985. It does the same jobs with much smaller keys, so most of the web uses it. The names you will see are X25519 for key agreement and ECDSA for signatures. The drawing further down shows how it works.</li>
+</ul>
+
+<h2>The threat: quantum computers</h2>
+<ul>
+<li id="quantum-computer"><strong>Quantum computer.</strong> A different kind of computer, built on quantum physics. For most tasks it is no faster. For a few math problems it is enormously faster, and the problems under RSA and elliptic curves are among them. A method from 1994, Shor's algorithm, shows how. No machine big enough exists yet.</li>
+<li id="harvest-now"><strong>Harvest now, decrypt later.</strong> Recording encrypted traffic today in order to read it once such a machine exists. This is why key agreement is being replaced first. A conversation recorded today can be read later if its key agreement falls, while a signature only has to hold at the moment someone checks it.</li>
+</ul>
+
+<h2>The fix: post-quantum</h2>
+<ul>
+<li id="post-quantum"><strong>Post-quantum.</strong> New math for the same two jobs. It runs on ordinary computers today and does not need a quantum computer. It rests on problems that no known quantum method solves fast. NIST published the first standards in August 2024.</li>
+<li id="lattice"><strong>Lattice.</strong> The math most of the new standards use: a regular grid of points in hundreds of dimensions. The hard problem is finding the grid point nearest to a point that was nudged slightly off the grid.</li>
+<li id="kyber"><strong>Kyber.</strong> The lattice standard for key agreement. Its official name is ML-KEM.</li>
+<li id="dilithium"><strong>Dilithium.</strong> The lattice standard for signatures. Its official name is ML-DSA. A backup called SLH-DSA is built only from hashes.</li>
+<li id="hybrid"><strong>Hybrid.</strong> Running a pre-quantum key agreement and a post-quantum one together, so that an attacker has to break both. Browsers do this today under the name <code>X25519MLKEM768</code>, which is X25519 plus Kyber.</li>
+</ul>
+
+<h2>Pre-quantum and post-quantum side by side</h2>
+<p>Each family rests on a puzzle that is easy to do and hard to undo. A quantum computer can undo the two pre-quantum ones.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/d6c9d67560ff.webp" width="360" height="708"><img src="/img/notes/d554f163578b.webp" width="480" height="642" loading="lazy" alt="Four kinds of math, each easy to do and hard to undo. Pre-quantum, which a big quantum computer breaks: factoring, used by RSA for both jobs, where multiplying two primes such as 61 times 53 equals 3,233 is easy and getting them back is hard; elliptic curve, used by X25519 and ECDSA, where hopping along the curve n times is easy and finding n from where you land is hard, drawn as one hop: a line through points P and Q meets the curve again, and that point flipped over is P plus Q. Post-quantum, with no known quantum attack: lattice, used by Kyber and Dilithium, where nudging a grid point off the grid is easy and finding which point it was, in hundreds of dimensions, is hard; hash, used by SLH-DSA as a backup for signatures, where turning data into a fingerprint is easy and getting the data back is hard."></picture><figcaption>Real elliptic curves are drawn over whole numbers, not a smooth line, so the points jump around and give nothing away.</figcaption></figure>
+<p>This is which name does which job.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/14c8a63574ca.webp" width="360" height="611"><img src="/img/notes/25a3b6dc0984.webp" width="480" height="450" loading="lazy" alt="Which algorithm does which job. Key agreement: pre-quantum X25519 and P-256 (elliptic curve) and RSA (factoring); post-quantum Kyber, officially ML-KEM (lattice). Signature: pre-quantum ECDSA with P-256 (elliptic curve) and RSA-2048 (factoring); post-quantum Dilithium, officially ML-DSA (lattice), and SLH-DSA (hash). The data: AES and SHA-256 are not being replaced, because a quantum computer only dents them."></picture></figure>
+<p>Post-quantum costs size. A post-quantum handshake sends about a kilobyte more each way.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/756504991d14.webp" width="360" height="405"><img src="/img/notes/6e6b44168b3e.webp" width="480" height="405" loading="lazy" alt="Bar chart of bytes sent, drawn to scale. Key agreement, what each side sends: X25519, 32 from the browser and 32 from the server; Kyber, 1,184 and 1,088. Signature, the key then the signature: ECDSA 64 and 64; RSA-2048 256 and 256; Dilithium 1,312 and 2,420."></picture><figcaption>Kyber at its usual size, ML-KEM-768, and Dilithium at its smallest, ML-DSA-44. Sizes from the standards, FIPS 203 and FIPS 204.</figcaption></figure>
+
+<h2>Is RSA-2048 broken?</h2>
+<p>Not in public. Here is what the number means and where the record stands.</p>
 <p>An RSA key starts with two secret prime numbers. Multiply them and you get the public number, which anyone is allowed to see. The number after RSA is the length of that public number in bits. Each prime is half as long.</p>
 <pre>            Public number    Each prime
 RSA-1024    1,024 bits       512 bits
@@ -44,24 +74,24 @@ RSA-1024    1,024 bits       512 bits
 RSA-2048    2,048 bits       1,024 bits
             617 digits       about 309 digits</pre>
 <ul>
-<li><strong>The primes are large, not the largest.</strong> The <a href="https://en.wikipedia.org/wiki/Largest_known_prime_number">largest known prime</a> has 41,024,320 digits, and it is useless for RSA because everyone knows it. RSA needs primes that are secret and picked at random. There are about 10 to the power of 305 primes of the size RSA-2048 uses, so nobody finds yours by guessing.</li>
+<li><strong>The primes are large, not the largest.</strong> The largest known prime has 41,024,320 digits, and it is useless for RSA because everyone knows it. RSA needs primes that are secret and picked at random. There are about 10 to the power of 305 primes of the size RSA-2048 uses, so nobody finds yours by guessing.</li>
 <li><strong>Breaking RSA means factoring.</strong> That is getting the two primes back from the public number. The best known method on ordinary computers is called the general number field sieve.</li>
-<li><strong>They are also two specific numbers.</strong> RSA Laboratories published a list of <a href="https://en.wikipedia.org/wiki/RSA_numbers">challenge numbers</a> with cash prizes: $100,000 for the one named RSA-1024 and $200,000 for RSA-2048. The challenge closed in 2007. Neither number has been factored in public.</li>
-<li><strong>The public record is 896 bits.</strong> From February 2020 the <a href="https://en.wikipedia.org/wiki/Integer_factorization_records">record</a> stood at 829 bits. In September 2026 it fell twice, and RSA-896 was factored on September 19 in 10 days, on at most 2,048 GPUs, with software that Claude helped port. Its two primes have 135 digits each. The engineer who did it <a href="https://postquantum.com/security-pqc/rsa-896-factored-claude-gpus/">wrote</a> that 1024-bit keys are now within reach of anyone with a large GPU fleet.</li>
-<li><strong>2048 is not twice as hard as 1024.</strong> By <a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST's estimates</a>, RSA-1024 gives about 80 bits of security and RSA-2048 about 112. Those 32 extra bits mean about 4 billion times more work. NIST <a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">stopped allowing</a> 1024-bit keys for new signatures after 2013.</li>
-<li><strong>A quantum computer makes the size matter much less.</strong> It would factor with Shor's algorithm, where a longer key only asks for a somewhat larger machine. A <a href="https://arxiv.org/abs/2505.15917">2025 estimate</a> from Google puts RSA-2048 at under a week on fewer than a million noisy qubits, down from 20 million in the 2019 estimate. This is why the answer is new math and not RSA-4096.</li>
+<li><strong>They are also two specific numbers.</strong> RSA Laboratories published a list of challenge numbers with cash prizes: $100,000 for the one named RSA-1024 and $200,000 for RSA-2048. The challenge closed in 2007. Neither number has been factored in public.</li>
+<li><strong>The public record is 896 bits.</strong> From February 2020 the record stood at 829 bits. In September 2026 it fell twice, and RSA-896 was factored on September 19 in 10 days, on at most 2,048 GPUs, with software that Claude helped port. Its two primes have 135 digits each. The engineer who did it wrote that 1024-bit keys are now within reach of anyone with a large GPU fleet.</li>
+<li><strong>2048 is not twice as hard as 1024.</strong> By NIST's estimates, RSA-1024 gives about 80 bits of security and RSA-2048 about 112. Those 32 extra bits mean about 4 billion times more work. NIST stopped allowing 1024-bit keys for new signatures after 2013.</li>
+<li><strong>A quantum computer makes the size matter much less.</strong> It would factor with Shor's algorithm, where a longer key only asks for a somewhat larger machine. A 2025 estimate from Google puts RSA-2048 at under a week on fewer than a million noisy qubits, down from 20 million in the 2019 estimate. This is why the fix is post-quantum and not RSA-4096.</li>
 </ul>
 
-<h2>How much has moved</h2>
-<p>For key agreement, more than most people think. For signatures, none of the public web.</p>
-<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/c6ce411128f6.webp" width="360" height="517"><img src="/img/notes/f81e0a58b3c2.webp" width="480" height="501" loading="lazy" alt="A board of who has switched. Post-quantum key agreement on by default: Cloudflare network 2022, OpenSSH 2022, Signal 2023, Chrome desktop 2024, iMessage 2024, Firefox desktop 2024, iPhone and Mac apps 2025. Signatures are not yet post-quantum for any of them. Not started, still pre-quantum: website certificates, bank card chips, passports and Bitcoin."></picture><figcaption>Sources: <a href="https://blog.cloudflare.com/post-quantum-for-all/">Cloudflare</a>, <a href="https://www.openssh.com/pq.html">OpenSSH</a>, <a href="https://signal.org/blog/pqxdh/">Signal</a>, <a href="https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html">Google</a>, <a href="https://security.apple.com/blog/imessage-pq3/">Apple on iMessage</a>, <a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Mozilla</a>, <a href="https://support.apple.com/en-us/122756">Apple on iOS 26</a>.</figcaption></figure>
+<h2>Who has switched</h2>
+<p>For key agreement, more than most people think. For signatures, no public website yet.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/064c042002e2.webp" width="360" height="545"><img src="/img/notes/1a52c765d388.webp" width="480" height="510" loading="lazy" alt="Who has switched, by the year each turned post-quantum on by default. Key agreement switched: Cloudflare network 2022, OpenSSH 2022, Signal 2023, Chrome on desktop 2024, iMessage 2024, Firefox on desktop 2024, iPhone and Mac apps 2025. Signature: not yet for any of them. Not started, still pre-quantum: website certificates, bank card chips, passports and Bitcoin."></picture><figcaption>Sources: Cloudflare, OpenSSH, Signal, Google, Apple and Mozilla.</figcaption></figure>
 <p>The same split shows up in the traffic numbers.</p>
-<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/542c8b37e865.webp" width="360" height="772"><img src="/img/notes/86f24e5c8641.webp" width="480" height="496" loading="lazy" alt="Six pie charts of how much is post-quantum already. Key agreement: 73% of human connections to Cloudflare, 52% of the connections Firefox starts, 54% of the top 1 million websites, 22% of the top 1 million without sites hosted on Cloudflare, and 18% of origin servers behind Cloudflare. Signatures: 0% of publicly trusted certificates."></picture><figcaption>Sources: Cloudflare and Mozilla (December 2026), F5 Labs (2026), Cloudflare Radar for October 2026 as pulled by TechnologyChecker.</figcaption></figure>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/97b800404138.webp" width="360" height="645"><img src="/img/notes/4f1d619dd560.webp" width="480" height="463" loading="lazy" alt="Six pie charts of how much is post-quantum already. Key agreement: 73% of human connections to Cloudflare, 52% of the connections Firefox starts, 54% of the top 1 million websites, 22% of the top 1 million without sites hosted on Cloudflare, and 18% of origin servers behind Cloudflare. Signature: 0% of publicly trusted certificates."></picture><figcaption>Sources: Cloudflare and Mozilla (December 2026), F5 Labs (2026), Cloudflare Radar for October 2026 as pulled by TechnologyChecker.</figcaption></figure>
 <ul>
-<li><strong>73%</strong> is <a href="https://blog.cloudflare.com/project-quantum-leap/">Cloudflare's own network</a>, not the whole internet, and only the leg from the visitor to Cloudflare.</li>
-<li><strong>52%</strong> is <a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Mozilla's count</a> for Firefox. What holds it back is servers that have not switched it on.</li>
-<li><strong>54% and 22%</strong> are from <a href="https://www.f5.com/labs/articles/2026-state-of-pqc-on-the-web">F5 Labs' scan</a> of the top million sites. The gap between them is the sites that got it from Cloudflare without doing anything.</li>
-<li><strong>18%</strong> is the servers that sit behind Cloudflare, from <a href="https://technologychecker.io/blog/post-quantum-encryption-statistics">Cloudflare Radar data</a>.</li>
+<li><strong>73%</strong> is Cloudflare's own network, not the whole internet, and only the leg from the visitor to Cloudflare.</li>
+<li><strong>52%</strong> is Mozilla's count for Firefox. What holds it back is servers that have not switched it on.</li>
+<li><strong>54% and 22%</strong> are from F5 Labs' scan of the top million sites. The gap between them is the sites that got it from Cloudflare without doing anything.</li>
+<li><strong>18%</strong> is the servers that sit behind Cloudflare, from Cloudflare Radar data.</li>
 <li><strong>0%</strong> is certificates. Mozilla says no publicly trusted certificate authority issues post-quantum certificates yet.</li>
 </ul>
 
@@ -76,14 +106,14 @@ RSA-2048    2,048 bits       1,024 bits
 <h2>The dates</h2>
 <ul>
 <li><strong>2027.</strong> Cloudflare's new target for being fully post-quantum.</li>
-<li><strong>2030 and 2031.</strong> The most sensitive U.S. federal systems must use post-quantum key agreement by the end of 2030 and signatures by the end of 2031, under an <a href="https://blog.cloudflare.com/post-quantum-eo-2026">executive order from June 2026</a>.</li>
-<li><strong>2030 and 2035.</strong> In NIST's <a href="https://csrc.nist.gov/pubs/ir/8547/final">transition report</a>, RSA and elliptic curves are deprecated after 2030 and disallowed after 2035.</li>
+<li><strong>2030 and 2031.</strong> The most sensitive U.S. federal systems must use post-quantum key agreement by the end of 2030 and signatures by the end of 2031, under an executive order from June 2026.</li>
+<li><strong>2030 and 2035.</strong> In NIST's transition report, RSA and elliptic curves are deprecated after 2030 and disallowed after 2035.</li>
 </ul>
 
 <h2>I checked my own site</h2>
 <p>This site sits behind Cloudflare, so I ran one command against it.</p>
-<figure><img src="/img/notes/9d3716d19d6d.webp" width="480" height="276" loading="lazy" alt="Terminal output of an OpenSSL check against eastfra.com. The line Signature type: ecdsa_secp256r1_sha256 is labelled classical. The line Negotiated TLS1.3 group: X25519MLKEM768 is labelled post-quantum."><figcaption>eastfra.com on December 3, 2026, checked with OpenSSL 4.1.</figcaption></figure>
-<p>The key agreement is <code>X25519MLKEM768</code>, and I did nothing to get it. The certificate is signed with a 256-bit elliptic curve, and no site can do better yet. Almost every site is in the same place today: the first job is done and the second one is waiting.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/599407cf776b.webp" width="360" height="325"><img src="/img/notes/28da4edfaa41.webp" width="480" height="283" loading="lazy" alt="Terminal output of an OpenSSL check against eastfra.com. The line Signature type: ecdsa_secp256r1_sha256 is labelled pre-quantum. The line Negotiated TLS1.3 group: X25519MLKEM768 is labelled post-quantum."></picture><figcaption>eastfra.com on December 3, 2026, checked with OpenSSL 4.1.</figcaption></figure>
+<p>The key agreement is <code>X25519MLKEM768</code>, the hybrid, and I did nothing to get it. The certificate is still pre-quantum, signed with an elliptic curve, and no site can do better yet. Almost every site is in the same place today: the first job is done and the second one is waiting.</p>
 
 <h2>Where to learn more</h2>
 <p>The basics:</p>
