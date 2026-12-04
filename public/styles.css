@@ -377,6 +377,13 @@ figcaption { margin-top: 0.6rem; padding-inline: 0.4rem; font-size: 0.875rem; li
 .prose pre { overflow: auto; padding: 1rem; border-radius: 0.8rem; background: var(--tile); font: 0.95rem/1.5 var(--mono); }
 .prose img { border-radius: 0.8rem; border: 1px solid var(--rule); }
 .prose blockquote { margin-inline: 0; padding-left: 1rem; border-left: 3px solid var(--mark); }
+/* A link to a spot on the same page (a post's list of terms) is a chip, not an
+   underline, and the spot it opens is marked. Chosen by the address, not a
+   class, because the blog editor drops classes when it saves. */
+.prose a[href^="#"] { display: inline-block; margin: 0.12rem 0.05rem; padding: 0.08rem 0.7rem 0.14rem; border-radius: 999px; background: color-mix(in oklab, var(--ink) 9%, transparent); font: 600 0.9rem/1.5 var(--text); transition: background-color 0.4s var(--ease), color 0.4s var(--ease); }
+.prose a[href^="#"]:hover { background: var(--ink); color: var(--paper); }
+.prose [id] { scroll-margin-top: 5rem; }
+.prose li:target { border-radius: 0.3rem; background: color-mix(in oklab, var(--mark) 40%, transparent); box-shadow: 0 0 0 0.4rem color-mix(in oklab, var(--mark) 40%, transparent); }
 
 /* Tags: on a post, beside each post in a list, and as the row that filters a list. */
 .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.8rem; }
