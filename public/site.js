@@ -224,7 +224,7 @@ if (!/Mac|iPhone|iPad/.test(navigator.platform)) keys.textContent = 'Ctrl K'
 const go = href => { location.href = href }
 const COMMANDS = {
   whoami: () => 'william\n\n' + data.intro,
-  help: () => 'whoami     who I am\nls         what is here\nmail       write to me\ngithub     my code\nlinkedin   my profile\nplay       the song on repeat\nhelp       this list\n\nor type part of a page, a project or a post.',
+  help: () => 'whoami     who I am\nls         what is here\ngithub     my code\nplay       the song on repeat\nhelp       this list\n\nor type part of a page, a project or a post.',
   ls: () => 'blog/  projects/  hackathons/  now  music',
   'ls -a': () => '.  ..  .flag.txt  blog/  projects/  hackathons/  now  music', // the dotfile plain ls leaves out
   'ls -la': () => COMMANDS['ls -a'](),
@@ -232,9 +232,7 @@ const COMMANDS = {
   cat: () => 'cat: missing file operand',
   'cat flag.txt': () => 'cat: flag.txt: No such file or directory',
   'cat .flag.txt': () => atob('ZmxhZ3tkMHRmMWwzNV80cjNfbjB0X3MzY3IzdDV9'),
-  mail: () => go(data.mail),
   github: () => go(data.github),
-  linkedin: () => go(data.linkedin),
   play: () => go(data.song),
 }
 let shown = []

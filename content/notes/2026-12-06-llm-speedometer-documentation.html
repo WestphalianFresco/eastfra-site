@@ -2,6 +2,7 @@
 title: LLM Speedometer: the documentation
 summary: The manual for version 0.5.1: how to install the Claude Code plugin, the desktop app and the Stream Deck keys, what every reading and setting means, which files it touches, and what to check when a number looks wrong.
 tags: Claude Code, Documentation, AI
+edited: 2026-12-07
 -->
 <p>This is the documentation for <a href="/projects/llm-speedometer/">LLM Speedometer</a>, version 0.5.1. It shows how much Claude Code quota is left and how fast the model is writing, and it comes in three pieces: a plugin that prints the reading inside Claude Code's terminal, a desktop app that draws it as a car dashboard, and three keys on a Stream Deck. The <a href="/notes/llm-speedometer-every-dial-and-why-it-is-there/">tour</a> explains why each part looks the way it does. This page is the manual: how to install each piece, what every number and setting means, which files it touches, and what to check when something looks wrong.</p>
 <p><strong>Set up:</strong> <a href="#pieces">Three pieces</a> <a href="#install">Install</a> <a href="#updating">Updating</a> <a href="#uninstall">Uninstall</a> <a href="#source">From source</a></p>
@@ -31,7 +32,7 @@ tags: Claude Code, Documentation, AI
 <h3>The Stream Deck keys</h3>
 <ul>
 <li>With the app: open Settings, go to Stream Deck and press Install plugin. The app hands the plugin to Stream Deck's own installer.</li>
-<li>Without the app: download <code>com.eastfra.llmmeter.streamDeckPlugin</code> from the same release and open it.</li>
+<li>Without the app: download the <code>.streamDeckPlugin</code> file from the same release and open it.</li>
 <li>Then drag Weekly Tank, 5-Hour Tank and Output Rate from the LLM Speedometer group onto three keys.</li>
 </ul>
 
@@ -55,7 +56,7 @@ tags: Claude Code, Documentation, AI
 <p>With several sessions open, every one of them writes the same file. Each tank figure carries the time it was measured and the newest one wins, so all the terminals agree on the quota.</p>
 
 <h2 id="dashboard">The dashboard</h2>
-<figure><img src="/img/notes/f4beb8633fb2.webp" width="1600" height="1200" alt="The LLM Speedometer window with eleven numbered markers. 1 sits beside the account line and the chips for provider, plan and model. 2 beside the row of buttons at the top right. 3 beside the mascot's face. 4 on the left dial, Tank 5H, reading 60%. 5 on the centre dial, Output rate, reading 5.1k tokens per minute. 6 on the right dial, Tank Week, reading 93%. 7 beside the label of its inner arc, Fable 62%. 8 on the box with the Trip and Odo counters. 9 beside the Week line, 4.8M used and about 32M left. 10 beside the Sessions list of three projects. 11 beside the two reset countdowns at the bottom."><figcaption>The Classic face, with every part numbered. The values are examples, not my account.</figcaption></figure>
+<figure><img src="/img/notes/f99c0609b5a8.webp" width="1600" height="1200" alt="The LLM Speedometer window with eleven numbered markers. 1 sits beside the account line and the chips for provider, plan and model. 2 beside the row of buttons at the top right. 3 beside the mascot's face. 4 on the left dial, Tank 5H, reading 60%. 5 on the centre dial, Output rate, reading 5.1k tokens per minute. 6 on the right dial, Tank Week, reading 93%. 7 beside the label of its inner arc, Fable 62%. 8 on the box with the Trip and Odo counters. 9 beside the Week line, 4.8M used and about 32M left. 10 beside the Sessions list of three projects. 11 beside the two reset countdowns at the bottom."><figcaption>The Classic face, with every part numbered. The values are examples, not my account.</figcaption></figure>
 <ul>
 <li><strong>1. Account.</strong> The signed-in account, then chips for the provider, the plan and the model, then the folder of the session being measured. With Claude Code, the model chip opens a plain menu of models.</li>
 <li><strong>2. Buttons.</strong> From left to right: Rev, Gearbox, Refresh and Settings, then Collapse, Minimise and Close.</li>

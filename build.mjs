@@ -338,12 +338,10 @@ function layout ({ path, title, description, body, head = '', tail = '', ground,
         ? { label: 'hackathons/' + project.slug, note: 'hackathon', words: project.name, href: '/projects/' + project.slug + '/', later: true }
         : { label: 'projects/' + project.slug, note: 'project', words: project.name, href: '/projects/' + project.slug + '/', later: true }),
       ...notes.map(note => ({ label: 'blog/' + note.slug, note: 'post', words: note.title, href: '/notes/' + note.slug + '/', later: true })),
-      ...['whoami', 'mail', 'github', 'linkedin', 'play', 'help'].map(run => ({ label: run, note: 'command', run })),
+      ...['whoami', 'github', 'play', 'help'].map(run => ({ label: run, note: 'command', run })),
     ],
     intro: site.intro || '',
-    mail: 'mailto:' + site.email,
     github: site.github,
-    linkedin: site.linkedin,
     song: songLink(site.listening),
   }
   const canonical = path === '/404' ? '' : `<link rel="canonical" href="${site.url}${path}">\n`
@@ -352,7 +350,7 @@ function layout ({ path, title, description, body, head = '', tail = '', ground,
     ['Site', [['Home', '/'], ['Projects', '/projects/'], ['Blog', '/notes/']]],
     ['Projects', projects.map(project => [project.name, '/projects/' + project.slug + '/'])],
     ['Blog topics', tagsOf(notes).map(tag => [tag.name, '/notes/tags/' + tag.slug + '/'])],
-    ['Elsewhere', [['GitHub', site.github], ['LinkedIn', site.linkedin]]],
+    ['Elsewhere', [['GitHub', site.github]]],
   ].filter(([, list]) => list.length).map(([heading, list]) => `<div>
           <h2>${heading}</h2>
           <ul>
@@ -377,7 +375,7 @@ ${description ? `<meta name="description" content="${esc(description)}">\n` : ''
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:url" content="${site.url}${path === '/404' ? '/' : path}">
 <meta property="og:title" content="${esc(title)}">
-${description ? `<meta property="og:description" content="${esc(description)}">\n` : ''}<meta property="og:image" content="${site.url}/og-card.png">
+${description ? `<meta property="og:description" content="${esc(description)}">\n` : ''}<meta property="og:image" content="${site.url}/og-card-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="William F., in wide dark blue capitals on rice white, beside a portrait drawn in dots.">
@@ -401,9 +399,7 @@ ${head}</head>
     <div class="end">
       <button class="keys" type="button" aria-haspopup="dialog" aria-label="Search the site and run commands">⌘K</button>
       <nav class="reach" aria-label="Elsewhere">
-        <a href="${esc(site.linkedin)}" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V17"/><path d="M8 7.4v.01"/><path d="M12 17v-6.5M12 13.6c0-1.8 1.2-3.1 2.6-3.1 1.5 0 2.4 1.1 2.4 2.9V17"/></svg></a>
         <a href="${esc(site.github)}" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 19.6c-3 .9-3.4-1.5-5-1.9"/><path d="M14.8 21v-3.1c0-.9-.1-1.5-.6-2 2.6-.3 5.1-1.3 5.1-5.6 0-1.2-.4-2.2-1.1-3 .3-.9.3-2-.1-3.1 0 0-.9-.3-3 1.1a10.3 10.3 0 0 0-5.4 0C7.6 3.9 6.7 4.2 6.7 4.2c-.4 1.1-.4 2.2-.1 3.1-.7.8-1.1 1.8-1.1 3 0 4.3 2.5 5.3 5.1 5.6-.4.4-.6 1-.6 1.7V21"/></svg></a>
-        <a href="mailto:${esc(site.email)}" aria-label="Email" title="${esc(site.email)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7.2 8.4 6 8.4-6"/></svg></a>
       </nav>
     </div>
   </div>
@@ -461,12 +457,12 @@ function homePage (notes, github, dots, files) {
   const person = {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
-    mainEntity: { '@type': 'Person', name: site.name, url: site.url + '/', image: site.url + '/og-card.png', sameAs: [site.github, site.linkedin] },
+    mainEntity: { '@type': 'Person', name: site.name, url: site.url + '/', image: site.url + '/og-card-2.png', sameAs: [site.github] },
   }
   return {
     path: '/',
     title: site.name,
-    description: '', // none on the home page, by choice: link previews show the name and the card picture only
+    description: site.intro || '', // the sentence under the greeting
     // "<" is escaped so nothing in the data can close the script element early.
     head: '<script type="application/ld+json">\n' + JSON.stringify(person, null, 2).replace(/</g, '\\u003c') + '\n</script>\n',
     body: `<div class="bento">
