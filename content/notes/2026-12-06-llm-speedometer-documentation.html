@@ -1,0 +1,305 @@
+<!--
+title: LLM Speedometer: the documentation
+summary: The manual for version 0.5.1: how to install the Claude Code plugin, the desktop app and the Stream Deck keys, what every reading and setting means, which files it touches, and what to check when a number looks wrong.
+tags: Claude Code, Documentation, AI
+-->
+<p>This is the documentation for <a href="/projects/llm-speedometer/">LLM Speedometer</a>, version 0.5.1. It shows how much Claude Code quota is left and how fast the model is writing, and it comes in three pieces: a plugin that prints the reading inside Claude Code's terminal, a desktop app that draws it as a car dashboard, and three keys on a Stream Deck. The <a href="/notes/llm-speedometer-every-dial-and-why-it-is-there/">tour</a> explains why each part looks the way it does. This page is the manual: how to install each piece, what every number and setting means, which files it touches, and what to check when something looks wrong.</p>
+<p><strong>Set up:</strong> <a href="#pieces">Three pieces</a> <a href="#install">Install</a> <a href="#updating">Updating</a> <a href="#uninstall">Uninstall</a> <a href="#source">From source</a></p>
+<p><strong>Use:</strong> <a href="#terminal">In the terminal</a> <a href="#dashboard">The dashboard</a> <a href="#controls">Controls</a> <a href="#gearbox">Gearbox</a> <a href="#settings">Settings</a> <a href="#stream-deck">Stream Deck</a></p>
+<p><strong>Reference:</strong> <a href="#providers">Providers</a> <a href="#bridge">Local bridge</a> <a href="#files">Files</a> <a href="#network">Network</a> <a href="#prices">Prices</a> <a href="#fixes">Fixes</a> <a href="#limits">Known limits</a></p>
+
+<h2 id="pieces">Three pieces</h2>
+<ul>
+<li><strong>The Claude Code plugin.</strong> Quota left, the next reset and the output rate on the grey hint line under the prompt, plus a <code>/speedometer</code> pane. It needs only Claude Code. There is no window and no network call.</li>
+<li><strong>The desktop app.</strong> The dashboard window, for macOS on Apple silicon or Intel and for Windows on x64. It reads Claude Code, Codex and Ollama.</li>
+<li><strong>The Stream Deck keys.</strong> Three keys: the week, the 5-hour tank and the output rate. They need Stream Deck 7.1 or newer, on macOS 13 or Windows 10 and up.</li>
+</ul>
+<p>Each piece works without the others. The plugin does not need the app, the app does not need the plugin, and the keys take their reading from whichever of the two is running.</p>
+
+<h2 id="install">Install</h2>
+<h3>The plugin</h3>
+<p>Inside Claude Code, at the prompt:</p>
+<pre>/plugin install llm-speedometer --marketplace WestphalianFresco/llm-speedometer</pre>
+<p>Answer <code>y</code> to add the marketplace, then pick a scope. The tail appears on the hint line after the model's next reply. From a shell, the same install is <code>claude plugin install llm-speedometer --marketplace WestphalianFresco/llm-speedometer</code>. A session that was already open picks it up after <code>/reload-plugins</code>.</p>
+<h3>The app</h3>
+<ul>
+<li>Open the <a href="https://github.com/WestphalianFresco/llm-speedometer/releases/latest">latest release</a> and download one file: <code>LLM-Speedometer_0.5.1_aarch64.dmg</code> for a Mac with Apple silicon, <code>LLM-Speedometer_0.5.1_x64.dmg</code> for an Intel Mac, or <code>LLM-Speedometer_0.5.1_x64-setup.exe</code> for Windows. Each is under 8 MB.</li>
+<li>The builds are not signed by Apple or Microsoft. On Windows, SmartScreen warns once: choose More info, then Run anyway. On a Mac the first launch is blocked: right-click the app and choose Open, or on newer versions of macOS open System Settings, Privacy &amp; Security, and press Open Anyway.</li>
+<li>Sign in to Claude Code or Codex on the same machine the way you always do. There is nothing to sign in to in the app, and it never asks for a password or a key.</li>
+<li>On a Mac, the first quota lookup raises one Keychain prompt, because that is where Claude Code keeps its sign-in. If you decline, the app still runs and estimates the tanks from local counts.</li>
+</ul>
+<h3>The Stream Deck keys</h3>
+<ul>
+<li>With the app: open Settings, go to Stream Deck and press Install plugin. The app hands the plugin to Stream Deck's own installer.</li>
+<li>Without the app: download <code>com.eastfra.llmmeter.streamDeckPlugin</code> from the same release and open it.</li>
+<li>Then drag Weekly Tank, 5-Hour Tank and Output Rate from the LLM Speedometer group onto three keys.</li>
+</ul>
+
+<h2 id="terminal">In the terminal</h2>
+<p>The plugin adds a tail to the hint line that Claude Code already prints under the prompt:</p>
+<pre>5H 60% left · WK 93% left · 5H resets in 1h 41m · 5k tok/min</pre>
+<ul>
+<li>It shows each quota window as percent left, then when the tightest one resets, then the output rate while the model is writing.</li>
+<li>The most important figure comes first, because a narrow terminal cuts the line where the row ends.</li>
+<li>Nothing is added when there is nothing to say: a session on an API key, or a session before its first reply.</li>
+<li>The tail is drawn in the terminal only. The pane works on every surface Claude Code runs on.</li>
+</ul>
+<p>Typing <code>/speedometer</code> prints the same line plus the trip, and opens a pane above the prompt:</p>
+<ul>
+<li>A bar for each quota window, with the percent left and the countdown to its reset.</li>
+<li><strong>RATE.</strong> Output tokens per minute over the last ten minutes.</li>
+<li><strong>TRIP.</strong> The tokens this session has used and in how many turns. It counts input, cache writes and output, and leaves cache reads out. <code>/clear</code> starts it over.</li>
+</ul>
+<p>The pane closes when you send your next message. Type <code>/speedometer</code> to open it again.</p>
+<p>The plugin only observes. It uses the quota figures Claude Code already receives with every reply, makes no network call and runs no command. It cannot block a tool call or a prompt, and if one of its hooks fails, the session carries on. It writes one file, <code>~/.llm-speedometer/reading.json</code>: on every reply, on every quota change, every 30 seconds while a session is open, and once more on exit. The app and the Stream Deck keys read that file.</p>
+<p>With several sessions open, every one of them writes the same file. Each tank figure carries the time it was measured and the newest one wins, so all the terminals agree on the quota.</p>
+
+<h2 id="dashboard">The dashboard</h2>
+<figure><img src="/img/notes/f4beb8633fb2.webp" width="1600" height="1200" alt="The LLM Speedometer window with eleven numbered markers. 1 sits beside the account line and the chips for provider, plan and model. 2 beside the row of buttons at the top right. 3 beside the mascot's face. 4 on the left dial, Tank 5H, reading 60%. 5 on the centre dial, Output rate, reading 5.1k tokens per minute. 6 on the right dial, Tank Week, reading 93%. 7 beside the label of its inner arc, Fable 62%. 8 on the box with the Trip and Odo counters. 9 beside the Week line, 4.8M used and about 32M left. 10 beside the Sessions list of three projects. 11 beside the two reset countdowns at the bottom."><figcaption>The Classic face, with every part numbered. The values are examples, not my account.</figcaption></figure>
+<ul>
+<li><strong>1. Account.</strong> The signed-in account, then chips for the provider, the plan and the model, then the folder of the session being measured. With Claude Code, the model chip opens a plain menu of models.</li>
+<li><strong>2. Buttons.</strong> From left to right: Rev, Gearbox, Refresh and Settings, then Collapse, Minimise and Close.</li>
+<li><strong>3. Mascot.</strong> Its mood comes from the numbers: asleep when nothing is running, working, plenty in the tank, getting tight, almost out. Hover over it to read the mood in words. Click it to wake it.</li>
+<li><strong>4. TANK / 5H.</strong> The quota left in the 5-hour window. It shows what is left, not what is used, so it empties like a fuel gauge. The arc changes colour under 30% and again under 15%.</li>
+<li><strong>5. OUTPUT RATE.</strong> Output tokens per minute over the last ten minutes, on a dial that runs to 20,000. Cache traffic is left out.</li>
+<li><strong>6. TANK / WEEK.</strong> The quota left in the weekly window.</li>
+<li><strong>7. Inner arc.</strong> A separate weekly cap for one model, named under the dial. It appears only when the provider reports one.</li>
+<li><strong>8. TRIP and ODO.</strong> Tokens in the current session, and every token this machine has recorded. Both count input, cache writes and output. Each provider has its own, and nothing is added across providers.</li>
+<li><strong>9. WEEK.</strong> Tokens used in the current weekly window, counted from this machine's transcripts, next to an estimate of what is left. The estimate is marked with a tilde. It stays hidden until at least 8% of the week is used and the local history covers the whole window.</li>
+<li><strong>10. SESSIONS.</strong> The Claude Code windows that are open: a dot for busy, shell or idle, the project name, and how long ago it last moved. The count in the header covers only the windows on the model the gauges are measuring.</li>
+<li><strong>11. Countdowns.</strong> The time until the 5-hour reset and until the weekly reset.</li>
+</ul>
+<p>The needles sit on springs and wander a little. The printed numbers are exact. A cost line appears only where dollars are real: extra usage that was billed past the plan, or the list price on an account with no subscription. For Ollama it shows tokens per second and what the same tokens would list for at a hosted model.</p>
+
+<h2 id="controls">Controls</h2>
+<h3>The start screen</h3>
+<p>Every launch opens on a locked key fob. The arrows choose a provider. Only providers found on the machine are listed, with the one used most recently first. Press the fob to unlock. If the provider is not signed in, a button opens its own sign-in page in the browser.</p>
+<h3>The window</h3>
+<ul>
+<li><strong>Move.</strong> Drag the card. The position is remembered.</li>
+<li><strong>Collapse.</strong> Shrinks the window to a pill that keeps the mascot, the 5-hour tank and the rate. The pill has its own expand and close buttons.</li>
+<li><strong>Minimise and Close.</strong> Both send the app to the tray while Minimise to tray is on. Quit from the tray menu.</li>
+<li><strong>Refresh.</strong> Asks the provider for a fresh reading. Anthropic is asked no more often than once every 5 minutes, however often the button is pressed.</li>
+<li><strong>Rev.</strong> Blips the tachometer against its limiter. It changes nothing.</li>
+</ul>
+<h3>The tray</h3>
+<ul>
+<li><strong>Hover.</strong> The week's quota left, the estimated tokens left this week and the live rate.</li>
+<li><strong>Click.</strong> Brings the dashboard back.</li>
+<li><strong>Right-click.</strong> Show dashboard, Collapse to pill, Refresh now, Always on top, Minimise to tray, Check for updates, Quit.</li>
+</ul>
+<h3>The keyboard</h3>
+<ul>
+<li><strong>Escape.</strong> Closes the model menu, the gearbox or Settings.</li>
+<li><strong>Space.</strong> The clutch pedal, while the gearbox is open.</li>
+</ul>
+
+<h2 id="gearbox">Gearbox</h2>
+<p>The gearbox is the model picker. Each model is a gear in an H-pattern gate, and Reverse goes back to the last model. To shift:</p>
+<ul>
+<li>Click the clutch pedal, which latches down, or hold Space.</li>
+<li>Drag the lever up its slot, across the middle and down into the gear you want.</li>
+<li>Let go. The pedal comes back up and the gear takes at the bite point.</li>
+</ul>
+<p>With the pedal up, the lever will not leave its gear, and forcing it grinds. The arrows at the top change the provider. The question mark shows the three steps again.</p>
+<p>What a gear does depends on the provider:</p>
+<ul>
+<li><strong>Claude Code.</strong> The app writes one line, <code>model</code>, in <code>~/.claude/settings.json</code>. Claude Code reads that file when a session starts, so a window that is already running keeps its model. Before the first change, the app saves a copy of the file next to it as <code>settings.json.speedometer.bak</code>.</li>
+<li><strong>Ollama.</strong> One gear for each installed model, up to seven. Ollama runs whichever model a request names, so the lever follows the model in use and does not set it.</li>
+<li><strong>Everything else.</strong> Display only. Codex keeps its model in <code>config.toml</code>, which the app does not edit, and the plate says so.</li>
+</ul>
+
+<h2 id="settings">Settings</h2>
+<figure><img src="/img/notes/5921da1b6eb7.webp" width="1600" height="1200" loading="lazy" alt="The settings panel, scrolled to the middle. Sound: Engine sounds on, Volume 80%. Window: Always on top on, Minimise to tray on, Start with Windows off. Stream Deck: Allow Stream Deck on, Status connected with 3 keys, a Reinstall plugin button. Data: Reading official, Next official poll in 1 min, Local records 1800."><figcaption>The middle of the settings panel, at its defaults.</figcaption></figure>
+<p>The sliders button opens Settings, and Escape closes it. Every setting, with its default:</p>
+<ul>
+<li><strong>Account.</strong> Shows the account, organization, plan and provider. Model is what <code>settings.json</code> asks for, and Running is what the live session is using. The two differ after a gear change until a new session starts. Switch provider goes back to the start screen. Open account page opens the provider's site.</li>
+<li><strong>Theme.</strong> Auto, Light or Dark. Auto follows the system. Default: Auto.</li>
+<li><strong>Dashboard.</strong> The face of the cluster: Classic, Four dials, Supercar, Glass cockpit, Grand tourer, Flight deck or Locomotive. Every face shows the same numbers. Default: Classic.</li>
+<li><strong>Opacity.</strong> From 55% to 100%, in steps of 5. Default: 100%.</li>
+<li><strong>Session list.</strong> Shows or hides the strip beside the odometer. Default: on.</li>
+<li><strong>Engine sounds.</strong> The ignition on Refresh and the blip on Rev. Default: on.</li>
+<li><strong>Volume.</strong> Default: 80%.</li>
+<li><strong>Always on top.</strong> Keeps the window above other windows. Default: on.</li>
+<li><strong>Minimise to tray.</strong> Minimise and Close hide the app in the tray. Default: on.</li>
+<li><strong>Start with Windows.</strong> Starts the app when you sign in to the computer. It is available in the installed app, and the row has this name on a Mac too. Default: off.</li>
+<li><strong>Allow Stream Deck.</strong> Turns the <a href="#bridge">local bridge</a> on or off. Default: on. Status says where the chain from app to key is broken, and Install plugin installs the keys.</li>
+<li><strong>Data.</strong> Reading says where the tank figure comes from right now: <code>official</code> is the provider's own figure, <code>hybrid</code> is that figure moved forward with local counts, <code>local</code> is an estimate from local counts alone, and <code>uncalibrated</code> means there is no figure to estimate from yet. Next official poll counts down to the next lookup. Local records is the number of usage records read from disk.</li>
+<li><strong>Reset settings.</strong> Puts every setting on this list back to its default. The window's position and the gear stay.</li>
+</ul>
+
+<h2 id="providers">Providers</h2>
+<h3>Claude Code</h3>
+<ul>
+<li>Read from the transcripts under <code>~/.claude/projects</code>. It gets the output rate, the odometer, both tanks and the one-model cap, and the gearbox can set its model.</li>
+<li>The quota comes from Anthropic's usage lookup, made with Claude Code's own sign-in. The app asks at most once every 15 minutes. When it is refused it waits 15 minutes, then 30, then 60, then 120.</li>
+<li>Between answers, the needle moves forward from the last official figure using what the app has counted locally. Settings, Data, Reading says which of the two is on the dial.</li>
+<li>While a session is running the plugin, the app takes the week from <code>reading.json</code> and skips the lookup for it, as long as that file is under 15 minutes old.</li>
+</ul>
+<h3>Codex CLI</h3>
+<ul>
+<li>Read from the rollouts under <code>~/.codex/sessions</code>. It gets the output rate, the odometer and the weekly tank.</li>
+<li>There is no network call. Codex writes its own rate limits into those files.</li>
+<li>The 5-hour dial reads N/A, because ChatGPT plans report one weekly window.</li>
+<li>Codex has to run once on the machine before its figures appear. Its model is read, not set.</li>
+</ul>
+<h3>Ollama</h3>
+<p>Ollama keeps no record of token counts. They exist only inside each reply. So the app runs a relay on the same machine that passes every byte to Ollama untouched and reads the counts off the end of each reply. Send your traffic through the relay's port:</p>
+<pre>OLLAMA_HOST=127.0.0.1:11435 ollama run &lt;model&gt;</pre>
+<ul>
+<li>Only traffic through port 11435 is counted, and only while the app is running.</li>
+<li>Both tanks read N/A. A local model has no quota.</li>
+<li>Ollama is listed when the <code>~/.ollama</code> folder exists.</li>
+</ul>
+<h3>Folders in other places</h3>
+<p>If <code>CLAUDE_CONFIG_DIR</code> or <code>CODEX_HOME</code> is set, the app uses it. Otherwise it looks in the usual dot-folder in your home folder, then under <code>$XDG_CONFIG_HOME</code>.</p>
+
+<h2 id="stream-deck">Stream Deck</h2>
+<ul>
+<li><strong>WEEK and 5H.</strong> The percent left, with the time until the reset under it. The ring is green, amber from 40% and red from 15%. Pressing the key asks for a fresh reading.</li>
+<li><strong>TOK/MIN.</strong> The output rate against a full scale of 20,000 tokens a minute, the same as the app's dial. Pressing the key brings the dashboard to the front.</li>
+<li><strong>App closed.</strong> Pressing any key starts the app.</li>
+</ul>
+<p>The keys redraw every 5 seconds. They take their reading from the app while it is open, and from the plugin's <code>reading.json</code> while it is closed. On the file alone, the rate drops to 0 once the file is more than 90 seconds old, and a tank whose reset time has passed goes blank until a new reading arrives.</p>
+<figure><img src="/img/notes/4c89e7865508.webp" width="480" height="478" loading="lazy" alt="A diagram titled How the pieces connect. A Claude Code session, where the quota figures arrive with every reply, feeds the Claude Code plugin in the terminal. Files and lookups, meaning the Claude Code and Codex transcripts, the usage lookup and the Ollama relay, feed the desktop app for macOS and Windows. An arrow labelled reading.json runs from the plugin to the app. The plugin shows on the terminal as the hint line and pane. The app shows on the screen as the window, pill and tray. The Stream Deck's three keys are fed by the app through the bridge, and by a dashed line from the plugin labelled app closed. A note reads: dashed line, the keys read reading.json while the app is closed."><figcaption>Where each piece gets its reading and where it shows it.</figcaption></figure>
+<p>In the app, Settings, Stream Deck, Status names the first link that is broken:</p>
+<ul>
+<li><strong>off.</strong> Allow Stream Deck is switched off.</li>
+<li><strong>bridge not running.</strong> The app could not open its local port. Restart the app.</li>
+<li><strong>Stream Deck not found.</strong> Install Elgato's Stream Deck software first.</li>
+<li><strong>plugin not installed.</strong> Press Install plugin.</li>
+<li><strong>no keys on the deck.</strong> Drag one of the three actions onto a key.</li>
+<li><strong>connected · 3 keys.</strong> Working.</li>
+</ul>
+
+<h2 id="bridge">Local bridge</h2>
+<p>The running app serves its reading on a port that only this machine can reach, so other tools can show the gauges without asking Anthropic a second time. At every launch it picks a free port and a new random token and writes both to <code>~/.llm-speedometer/bridge.json</code>. A request has to carry the token in an <code>X-Bridge-Token</code> header and address <code>127.0.0.1</code> or <code>localhost</code>.</p>
+<pre>curl -H "X-Bridge-Token: TOKEN" \
+  http://127.0.0.1:PORT/v1/reading</pre>
+<ul>
+<li><code>GET /v1/reading</code> returns the tanks as percent left, the reset times, the tokens per minute and the week's cost.</li>
+<li><code>POST /v1/refresh</code> does what Refresh now does in the tray.</li>
+<li><code>POST /v1/show</code> brings the dashboard to the front.</li>
+</ul>
+<pre>{
+  "v": 1,
+  "at": 1796601600000,
+  "tokensPerMinute": 5100,
+  "fiveHour": {
+    "percentLeft": 60,
+    "resetsAt": 1796607684000,
+    "source": "official",
+    "tokensLeft": 3100000,
+    "tokensUsed": 2100000
+  },
+  "sevenDay": { ... },
+  "costWeek": null,
+  "lifetimeTokens": 245531620,
+  "vendor": "anthropic",
+  "unlocked": true
+}</pre>
+<ul>
+<li>Times are in milliseconds since 1970.</li>
+<li><code>costWeek</code> is the week at list price, and it is <code>null</code> on a subscription, where list price is not a bill.</li>
+<li>A wrong token gets 401, a wrong host gets 421, and a request before the first reading gets 503.</li>
+<li>The port and the token change at every launch, so read the file each time.</li>
+<li>Switching Allow Stream Deck off closes the port.</li>
+</ul>
+
+<h2 id="files">Files</h2>
+<p>What the app reads:</p>
+<ul>
+<li><code>~/.claude/projects</code>: Claude Code's transcripts, for every token count.</li>
+<li><code>~/.claude/sessions</code>: which Claude Code windows are open.</li>
+<li><code>~/.claude/settings.json</code>: the configured model.</li>
+<li><code>~/.claude/.credentials.json</code>, or the login Keychain on a Mac: Claude Code's sign-in, for the usage lookup only.</li>
+<li><code>~/.claude.json</code>: the account name, organization and plan shown on the dashboard.</li>
+<li><code>~/.codex/sessions</code>: Codex's rollouts, for token counts and rate limits.</li>
+<li><code>~/.codex/auth.json</code>: only whether it exists, to tell if Codex is signed in.</li>
+<li><code>history.jsonl</code> in both folders: only the time it last changed, to put the provider used most recently first.</li>
+<li><code>~/.llm-speedometer/reading.json</code>: the plugin's reading.</li>
+</ul>
+<p>What the app writes:</p>
+<ul>
+<li><code>~/.llm-speedometer/bridge.json</code>: the bridge's port and token, readable by your user only.</li>
+<li><code>~/.llm-speedometer/ollama.jsonl</code>: one line of counts for each reply the relay saw.</li>
+<li><code>ui.json</code> and <code>state.json</code> in its own data folder: the window's place, the settings, the gear, and what it has learned about the size of your quota. The folder is <code>~/Library/Application Support/LLM Speedometer</code> on a Mac and <code>%APPDATA%\LLM Speedometer</code> on Windows.</li>
+<li>The <code>model</code> line in <code>~/.claude/settings.json</code>, only when a gear is engaged, with the one backup described under <a href="#gearbox">Gearbox</a>. This is the only file of another program that it changes.</li>
+</ul>
+<p>The plugin writes <code>~/.llm-speedometer/reading.json</code> and nothing else. <code>~/.llm-speedometer/pricing.json</code> is yours to write, see <a href="#prices">Prices</a>.</p>
+
+<h2 id="network">Network</h2>
+<ul>
+<li><strong>The usage lookup.</strong> To <code>api.anthropic.com</code>, with Claude Code's own sign-in, on the schedule under <a href="#providers">Providers</a>. Claude Code keeps the tokens of connected tools next to its own, and the app takes only Claude's.</li>
+<li><strong>The update check.</strong> To this project's GitHub releases, 15 seconds after the app starts and every 4 hours after that.</li>
+<li><strong>The Ollama relay.</strong> To Ollama on the same machine.</li>
+</ul>
+<p>That is all of it. There is no telemetry, and the plugin makes no network call at all.</p>
+
+<h2 id="prices">Prices</h2>
+<p>List prices are built in, in dollars per million tokens. To correct one without waiting for a release, write <code>~/.llm-speedometer/pricing.json</code>:</p>
+<pre>{
+  "anthropic": {
+    "^claude-sonnet-5": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}</pre>
+<p>The first key is the provider. The second is a pattern matched against the model's id. <code>cacheRead</code> can be set the same way.</p>
+
+<h2 id="updating">Updating</h2>
+<ul>
+<li><strong>The app.</strong> It downloads a newer build in the background and then shows Restart to update in the tray menu. Nothing installs until you click it. Check for updates in the same menu checks at once. A copy older than 0.5.1 cannot update itself, because the key that signs updates changed: install 0.5.1 by hand once.</li>
+<li><strong>The plugin.</strong> Run the two lines below, then restart the sessions that are open.</li>
+<li><strong>The keys.</strong> After updating the app, press Reinstall plugin in Settings, Stream Deck.</li>
+</ul>
+<pre>claude plugin marketplace update llm-speedometer
+claude plugin update llm-speedometer@llm-speedometer</pre>
+
+<h2 id="fixes">Fixes</h2>
+<ul>
+<li><strong>Nothing on the hint line.</strong> The session has no quota reading yet. That is normal before the first reply and on an API key. A narrow terminal also cuts the tail short.</li>
+<li><strong>The pane disappeared.</strong> It closes when you send a message. Type <code>/speedometer</code> again.</li>
+<li><strong>Two terminals show different percentages.</strong> The plugin is older than 0.1.1. Update it.</li>
+<li><strong>A tank says N/A.</strong> The provider has no such window: Codex has no 5-hour one, and Ollama has none.</li>
+<li><strong>Reading says local estimate (API throttled).</strong> Anthropic refused the lookup and the app is waiting before it asks again. It recovers by itself. Pressing Refresh more often does not help.</li>
+<li><strong>The Mac asks for Keychain access.</strong> That is the usage lookup reading Claude Code's sign-in. Allow it for official figures, or decline and get estimates.</li>
+<li><strong>Codex is not on the start screen.</strong> Run <code>codex</code> once and sign in.</li>
+<li><strong>The Ollama odometer does not move.</strong> The traffic is going straight to Ollama. Send it through port 11435, with the app running.</li>
+<li><strong>Claude Code still uses the old model after a gear change.</strong> A running session keeps its model. Start a new one.</li>
+<li><strong>The model chip says write failed.</strong> The app could not change <code>settings.json</code>. Hover over the chip for the reason.</li>
+<li><strong>The keys are blank.</strong> Read the Status line in Settings, Stream Deck. With the app closed, the keys need a Claude Code session with the plugin.</li>
+<li><strong>The window is gone.</strong> It is in the tray. Click the tray icon.</li>
+</ul>
+
+<h2 id="limits">Known limits</h2>
+<ul>
+<li>The builds are not signed by Apple or Microsoft, so each system warns once.</li>
+<li>On a Mac, dragging an edge does not resize the window in 0.5.1. The window has no frame, so there is nothing to grab. Until that is fixed: quit the app, set <code>width</code> in <code>ui.json</code> to a number from 282 to 1175, where 470 is normal size, and start it again.</li>
+<li>There is no reader for Gemini CLI yet.</li>
+<li>Codex's model is read, not set.</li>
+<li>Ollama is counted only through the relay, and only while the app runs.</li>
+<li>Tokens left is an estimate. The provider publishes a percentage and nothing else.</li>
+<li>There is no Linux download. Linux builds from source.</li>
+</ul>
+
+<h2 id="uninstall">Uninstall</h2>
+<ul>
+<li><strong>The app.</strong> Switch Start with Windows off, quit from the tray menu, and remove the app the usual way for your system.</li>
+<li><strong>Its files.</strong> Delete <code>~/.llm-speedometer</code> and the data folder named under <a href="#files">Files</a>. The backup <code>~/.claude/settings.json.speedometer.bak</code> can go too. The <code>model</code> line the gearbox wrote stays in <code>settings.json</code> until you change it.</li>
+<li><strong>The plugin.</strong> <code>claude plugin uninstall llm-speedometer@llm-speedometer</code></li>
+<li><strong>The keys.</strong> Remove LLM Speedometer from the plugin list in the Stream Deck software.</li>
+</ul>
+
+<h2 id="source">From source</h2>
+<p>You need Rust (stable), Node.js 22 or newer and git. Linux also needs <code>webkit2gtk</code>.</p>
+<pre>git clone https://github.com/WestphalianFresco/llm-speedometer.git
+cd llm-speedometer
+npm install
+npm run dev</pre>
+<ul>
+<li><code>npm test</code> runs the Rust tests and the Stream Deck plugin's tests.</li>
+<li><code>npm run build</code> makes the installers, in <code>src-tauri/target/release/bundle/</code>.</li>
+</ul>
+<p>LLM Speedometer is free and open source under the MIT licence. The code and the issue tracker are <a href="https://github.com/WestphalianFresco/llm-speedometer">on GitHub</a>. This page describes version 0.5.1, released on December 1, 2026.</p>
