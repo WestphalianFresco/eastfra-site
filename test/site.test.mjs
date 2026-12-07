@@ -220,7 +220,7 @@ assert.deepEqual(
 assert.deepEqual(
   [undefined, '', 'https://music.youtube.com/search?q=vocalise', 'https://www.youtube.com/watch?v=../../etc', 'https://notyoutube.com/watch?v=rEGOihjqO9w', 'https://example.com/?v=rEGOihjqO9w'].map(videoId),
   Array(6).fill(''))
-assert.ok(readFileSync(join(pub, 'index.html'), 'utf8').includes('<div class="disc"><img src="/img/tune-rEGOihjqO9w.jpg"'), 'the record wears the picture of its video')
+assert.ok(readFileSync(join(pub, 'index.html'), 'utf8').includes('<div class="disc"><img src="/img/tune-' + videoId(now.site.listening.url) + '.jpg"'), 'the record wears the picture of its video')
 
 // The blog's store (src/blog.js), run on a real SQLite in memory. Only /notes/real-post/ exists.
 const db = new DatabaseSync(':memory:')
