@@ -41,7 +41,7 @@ export function checkSite (data) {
   const { site, groups, projects, smaller } = data || {}
   if (!site || typeof site !== 'object') fail('the "site" part is missing')
   for (const key of ['name', 'hello', 'now']) text(site[key], 'site.' + key)
-  for (const key of ['url', 'github']) web(site[key], 'site.' + key)
+  for (const key of ['url', 'github', 'linkedin']) web(site[key], 'site.' + key)
   if (!site.listening) fail('site.listening is missing')
   text(site.listening.title, 'the piece on the song tile')
   text(site.listening.artist, 'who the piece is by')
