@@ -24,7 +24,8 @@ const walk = dir => {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) walk(path)
-    else if (name.endsWith('.html')) pages.push(path)
+    // Google's ownership file (Search Console) is one line of text with an .html name, not a page.
+    else if (name.endsWith('.html') && !/^google[0-9a-f]+\.html$/.test(name)) pages.push(path)
   }
 }
 walk(pub)
