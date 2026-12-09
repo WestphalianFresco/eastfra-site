@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A machine learning roadmap, ranked by every metric I could think of | William F.</title>
+<meta name="description" content="For anyone who just finished basic Python. Thirteen algorithms ranked by job posts, usage, downloads, age, difficulty, usefulness and more, the usual order to learn them in, and a small code example of every one.">
+<link rel="canonical" href="https://eastfra.com/notes/machine-learning-roadmap-ranked-by-every-metric/">
+<meta name="theme-color" content="#f5f0e3">
+<link rel="preload" href="/fonts/archivo-expanded-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=bcfcb65e">
+<script src="/first.js?v=94844444"></script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="William F.">
+<meta property="og:url" content="https://eastfra.com/notes/machine-learning-roadmap-ranked-by-every-metric/">
+<meta property="og:title" content="A machine learning roadmap, ranked by every metric I could think of | William F.">
+<meta property="og:description" content="For anyone who just finished basic Python. Thirteen algorithms ranked by job posts, usage, downloads, age, difficulty, usefulness and more, the usual order to learn them in, and a small code example of every one.">
+<meta property="og:image" content="https://eastfra.com/og-card-2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="William F., in wide dark blue capitals on rice white, beside a portrait drawn in dots.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="term">
+  <div class="wrap term-row">
+    <div class="ps1">
+      <a class="prompt" href="/" aria-label="William F., home"><span class="user">william@eastfra</span><span class="dim">:</span><span class="path">~/blog/machine-learning-roadmap-ranked-by-every-metric</span><span class="dim">$</span></a>
+      <span class="cmd" aria-hidden="true"><i>l</i><i>s</i></span>
+      <button class="ls-toggle" type="button" aria-expanded="false" aria-controls="ls" aria-label="Sections"><span><i>l</i><i>s</i></span><b aria-hidden="true">▾</b></button>
+      <span class="caret" aria-hidden="true"></span>
+    </div>
+    <nav class="ls" id="ls" aria-label="Primary">
+      <a href="/notes/" aria-current="page">blog/</a>
+      <a href="/projects/#personal-heading">projects/</a>
+      <a href="/projects/#hackathon-heading">hackathons/</a>
+      <a href="/#doing-heading">now</a>
+      <a href="/#tune-heading">music</a>
+      <button class="run" type="button">search or run a command</button>
+    </nav>
+    <div class="end">
+      <button class="keys" type="button" aria-haspopup="dialog" aria-label="Search the site and run commands">⌘K</button>
+      <nav class="reach" aria-label="Elsewhere">
+        <a href="https://www.linkedin.com/in/willfanxl" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V17"/><path d="M8 7.4v.01"/><path d="M12 17v-6.5M12 13.6c0-1.8 1.2-3.1 2.6-3.1 1.5 0 2.4 1.1 2.4 2.9V17"/></svg></a>
+        <a href="https://github.com/WestphalianFresco" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 19.6c-3 .9-3.4-1.5-5-1.9"/><path d="M14.8 21v-3.1c0-.9-.1-1.5-.6-2 2.6-.3 5.1-1.3 5.1-5.6 0-1.2-.4-2.2-1.1-3 .3-.9.3-2-.1-3.1 0 0-.9-.3-3 1.1a10.3 10.3 0 0 0-5.4 0C7.6 3.9 6.7 4.2 6.7 4.2c-.4 1.1-.4 2.2-.1 3.1-.7.8-1.1 1.8-1.1 3 0 4.3 2.5 5.3 5.1 5.6-.4.4-.6 1-.6 1.7V21"/></svg></a>
+        <a href="mailto:wfanbusiness86@gmail.com" aria-label="Email" title="wfanbusiness86@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7.2 8.4 6 8.4-6"/></svg></a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+<article class="note">
+  <header class="page-head">
+    <p class="crumb" data-in><a href="/notes/">Blog</a></p>
+    <h1 data-in>A machine learning roadmap, ranked by every metric I could think of</h1>
+    <p class="quiet" data-in><time datetime="2026-12-08">December 8, 2026</time></p>
+    <p class="quiet" data-in>7 min read<span data-views></span></p>
+    <div data-in><ul class="tags"><li><a href="/notes/tags/machine-learning/">Machine learning</a></li><li><a href="/notes/tags/ai/">AI</a></li><li><a href="/notes/tags/guide/">Guide</a></li></ul></div>
+  </header>
+  <div class="prose" data-in>
+<p>You finished basic Python and want to start machine learning. This is a roadmap of thirteen algorithms, ranked by every metric I could think of, with a small example of each one at the end. I am on the same road right now, starting with k-nearest neighbors.</p>
+<p><strong>Keywords:</strong> <a href="#ai">AI</a> <a href="#machine-learning">Machine learning</a> <a href="#deep-learning">Deep learning</a> <a href="#llm">LLM</a> <a href="#model">Model</a> <a href="#feature">Feature</a> <a href="#label">Label</a> <a href="#training">Training</a> <a href="#supervised">Supervised</a> <a href="#unsupervised">Unsupervised</a> <a href="#test-set">Test set</a> <a href="#overfitting">Overfitting</a> <a href="#baseline">Baseline</a> <a href="#linear-regression">Linear regression</a> <a href="#logistic-regression">Logistic regression</a> <a href="#knn">k-nearest neighbors</a> <a href="#naive-bayes">Naive Bayes</a> <a href="#decision-tree">Decision tree</a> <a href="#random-forest">Random forest</a> <a href="#gradient-boosting">Gradient boosting</a> <a href="#svm">Support vector machine</a> <a href="#k-means">k-means</a> <a href="#pca">PCA</a> <a href="#neural-network">Neural network</a> <a href="#cnn">CNN</a> <a href="#transformer">Transformer</a></p>
+
+<h2>The map</h2>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/d9e5ef96eb01.webp" width="360" height="933"><img src="/img/notes/54eb5b0ccd1c.webp" width="720" height="472" alt="Two charts. Left, where LLMs sit: four boxes, each inside the one before. Artificial intelligence, any program that does a task we would call smart. Inside it, machine learning, programs that learn the rule from examples, such as linear regression, random forest, gradient boosting and k-means. Inside that, deep learning, machine learning with many-layer neural networks, such as image and speech models. Inside that, LLMs, deep learning on text, such as Claude, ChatGPT and Gemini. Right, the classic ideas inside an LLM: features become embeddings, logistic regression becomes the last layer, loss becomes the training loss, gradient descent becomes training, the train and test split becomes evals, and k-nearest neighbors becomes retrieval, or RAG."></picture></figure>
+<p>An LLM is one part of deep learning, and deep learning is one part of machine learning. Learn the small models first. Their ideas come back inside the big one, and that is the edge.</p>
+
+<h2>By job posts and by usage</h2>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/bbf904bf5d7a.webp" width="360" height="733"><img src="/img/notes/32fb999c0e37.webp" width="720" height="375" loading="lazy" alt="Two bar charts. Left, by job posts: Python 81%, machine learning 72%, PyTorch 40%, TensorFlow 35%, deep learning 23%, SQL 23%, Docker 17%, MLOps 17%, Kubernetes 16%, scikit-learn 16%, natural language processing 12%, computer vision 10%, generative AI 9%. Right, by usage: linear or logistic regression 73%, decision trees or random forests 61%, gradient boosting 41%, convolutional neural networks 37%, Bayesian approaches 23%, dense neural networks 22%, recurrent neural networks 21%, Transformer networks 16%."></picture><figcaption>Left: share of 10,704 machine learning job posts that name each skill, <a href="https://huntr.co/resume-skills/machine-learning">Huntr</a>, July 2026. Right: share who use it regularly, of the 8,275 respondents who were not students, counted from the raw answers of the <a href="https://www.kaggle.com/competitions/kaggle-survey-2022">2022 Kaggle survey</a>.</figcaption></figure>
+<p>I could not find a count of companies for each algorithm. Job posts and a survey of people are the closest real numbers. Machine learning itself is asked for more than any library, and the simplest models are the most used. The survey ran weeks before ChatGPT came out, so Transformers are higher now.</p>
+
+<h2>By downloads and by age</h2>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/272a7c3bed16.webp" width="360" height="677"><img src="/img/notes/127ef747b3d7.webp" width="720" height="428" loading="lazy" alt="Two charts. Left, by downloads in the last month: scikit-learn 235 million, transformers 119 million, PyTorch 55 million, XGBoost 32 million, LightGBM 25 million, Keras 11 million, TensorFlow 10 million, CatBoost 8 million. Right, by age, oldest first: linear regression 1805, PCA 1901, k-nearest neighbors 1951, k-means 1957, logistic regression 1958, neural network 1958, naive Bayes 1961, decision tree 1984, CNN 1989, support vector machine 1995, random forest 2001, gradient boosting 2001, Transformer 2017."></picture><figcaption>Left: downloads from PyPI in the last month, <a href="https://pypistats.org/packages/scikit-learn">pypistats.org</a>, December 8, 2026. They count machines, not people. Right: the year of the work usually credited for each one.</figcaption></figure>
+<p>The most downloaded library is the classic one. The most used one goes back more than 200 years.</p>
+
+<h2>By difficulty and by usefulness</h2>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/10240e7fce3d.webp" width="360" height="856"><img src="/img/notes/296ccbc011f9.webp" width="720" height="428" loading="lazy" alt="Two rankings of thirteen algorithms. Left, by difficulty, easiest first: k-nearest neighbors, linear regression, decision tree, logistic regression, k-means, naive Bayes, random forest, PCA, gradient boosting, support vector machine, neural network, CNN, Transformer. Right, by usefulness, most useful first: logistic regression, linear regression, gradient boosting, random forest, Transformer, neural network, decision tree, k-means, PCA, CNN, k-nearest neighbors, naive Bayes, support vector machine."></picture><figcaption>Both are my judgment, not a measurement.</figcaption></figure>
+<p>Linear and logistic regression are in the top four of both. Start there.</p>
+
+<h2>By how easy to explain and by data needed</h2>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/bb94cdf7e057.webp" width="360" height="856"><img src="/img/notes/c580921de0ce.webp" width="720" height="428" loading="lazy" alt="Two rankings of thirteen algorithms. Left, by how easy to explain, easiest first: decision tree, linear regression, logistic regression, k-nearest neighbors, naive Bayes, k-means, PCA, random forest, gradient boosting, support vector machine, neural network, CNN, Transformer. Right, by data needed, least first: naive Bayes, linear regression, logistic regression, k-nearest neighbors, k-means, PCA, decision tree, support vector machine, random forest, gradient boosting, neural network, CNN, Transformer."></picture><figcaption>Also a judgment.</figcaption></figure>
+<p>The ones that are easy to explain also need the least data. Deep learning is last in both.</p>
+
+<h2>By score and by speed</h2>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/110ed48e5dbd.webp" width="360" height="664"><img src="/img/notes/8b23ddc6f9b6.webp" width="720" height="345" loading="lazy" alt="Two rankings measured with the examples at the end. Left, by score: logistic regression 0.981, support vector machine 0.975, neural network 0.974, gradient boosting 0.968, k-nearest neighbors 0.967, random forest 0.965, PCA then logistic regression 0.954, naive Bayes 0.932, decision tree 0.917, baseline 0.627. Right, by speed, fastest first: naive Bayes 10 milliseconds, PCA then logistic regression 16, logistic regression 19, support vector machine 22, decision tree 37, k-nearest neighbors 68, random forest 549, neural network 1,169, gradient boosting 3,666."></picture><figcaption>Measured with the examples at the end: nine of the thirteen answer the same question on one table. One run on my laptop.</figcaption></figure>
+<p>The baseline scores 0.627 by always giving the most common answer. One of the simplest models came first, and the top six are within 9 tumours of each other, out of 569.</p>
+
+<h2>By what they do and by the usual order</h2>
+<figure><picture><source media="(max-width: 40rem)" srcset="/img/notes/d5bd51a9d4c6.webp" width="360" height="1096"><img src="/img/notes/2b69f124a637.webp" width="720" height="578" loading="lazy" alt="Two charts. Left, by what they do, each with one use. A number: linear regression, house price. A label: logistic regression, will a customer leave; naive Bayes, spam or not; support vector machine, which topic. A number or a label: k-nearest neighbors, what similar users liked; decision tree, approve a loan or not; random forest, is this payment fraud; gradient boosting, sales next week; neural network, handwritten digits; CNN, what is in a photo. Groups: k-means, types of customers. Fewer columns: PCA, 30 columns down to 2. New text: Transformer, the next word. Right, by the usual order: 1 NumPy, pandas and Matplotlib; 2 split, baseline, fit, score; 3 linear regression; 4 logistic regression; 5 decision tree, forest and boosting; 6 k-means and PCA; 7 a small neural network; 8 Transformers and LLMs."></picture><figcaption>The order is close to how <a href="https://developers.google.com/machine-learning/crash-course">Google's crash course</a>, <a href="https://www.coursera.org/specializations/machine-learning-introduction">Andrew Ng's course</a> and <a href="https://www.statlearning.com/">the ISLP textbook</a> teach them.</figcaption></figure>
+<p>One thing to build at each step:</p>
+<ul>
+<li><strong>1.</strong> Load a CSV file, group it by a column and draw one chart.</li>
+<li><strong>2.</strong> Run the setup block at the end and read every line.</li>
+<li><strong>3.</strong> Predict a number with <code>load_diabetes</code>, then write the same model yourself in NumPy.</li>
+<li><strong>4.</strong> Build a yes or no classifier and count its false alarms and its misses.</li>
+<li><strong>5.</strong> Make one deep tree overfit on purpose, then fix it with a forest.</li>
+<li><strong>6.</strong> Group a table with k-means and draw it in two dimensions with PCA.</li>
+<li><strong>7.</strong> Train a network that reads handwritten digits, in PyTorch.</li>
+<li><strong>8.</strong> Follow a course that builds a tiny language model from nothing.</li>
+</ul>
+
+<h2>Keywords</h2>
+<ul>
+<li id="ai"><strong>AI.</strong> Artificial intelligence. Any program that does a task we would call smart.</li>
+<li id="machine-learning"><strong>Machine learning.</strong> The part of AI where the program learns the rule from examples.</li>
+<li id="deep-learning"><strong>Deep learning.</strong> Machine learning with neural networks of many layers.</li>
+<li id="llm"><strong>LLM.</strong> Large language model. Deep learning trained on text to predict the next piece of text.</li>
+<li id="model"><strong>Model.</strong> What you have after training. Inputs go in, a prediction comes out.</li>
+<li id="feature"><strong>Feature.</strong> One input column, such as the size of a house.</li>
+<li id="label"><strong>Label.</strong> The answer column, such as the price of the house.</li>
+<li id="training"><strong>Training.</strong> Showing the model rows with their labels so that it can adjust itself.</li>
+<li id="supervised"><strong>Supervised.</strong> Learning from rows that have labels.</li>
+<li id="unsupervised"><strong>Unsupervised.</strong> Learning from rows with no labels.</li>
+<li id="test-set"><strong>Test set.</strong> Rows hidden during training and used only to score the model.</li>
+<li id="overfitting"><strong>Overfitting.</strong> Learning the training rows by heart and failing on new ones.</li>
+<li id="baseline"><strong>Baseline.</strong> The answer that takes no learning, such as always guessing the most common label.</li>
+</ul>
+
+<h2>An example of each one</h2>
+<p>Run them in order, in one file or one notebook. The first eleven need <code>pip install scikit-learn</code>. The last two need <code>pip install torch transformers</code>. The line after each <code>#</code> at the bottom is what it printed for me, with scikit-learn 1.9.1, PyTorch 2.15 and transformers 5.27 on Python 3.15.</p>
+<p>Nine of them answer the same question on the same table, so this comes first.</p>
+<pre>import time
+from sklearn.datasets import load_breast_cancer
+from sklearn.dummy import DummyClassifier
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+# 569 tumours, 30 measurements each.
+# y is the answer: malignant or benign.
+X, y = load_breast_cancer(return_X_y=True)
+
+def score(model):
+    # Put every column on the same scale first.
+    model = make_pipeline(StandardScaler(), model)
+    start = time.perf_counter()
+    # Hide a tenth of the rows, train on the rest, score.
+    # Do that ten times and average.
+    result = cross_val_score(model, X, y, cv=10).mean()
+    ms = (time.perf_counter() - start) * 1000
+    return f"{result:.3f} in {ms:.0f} ms"
+
+# The baseline always answers "benign".
+print(score(DummyClassifier()))
+# 0.627 in 9 ms</pre>
+<h3 id="linear-regression">Linear regression</h3>
+<p>Fits a straight line to predict a number.</p>
+<pre>from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+
+# 442 patients, 10 measurements each. The answer is
+# a number: how far the disease went in a year.
+X2, y2 = load_diabetes(return_X_y=True)
+model = LinearRegression().fit(X2[:400], y2[:400])
+
+# Three patients it has not seen: its guess, then the truth.
+print(model.predict(X2[400:403]).round())
+print(y2[400:403])
+# [185.  90. 152.]
+# [175.  93. 168.]</pre>
+<h3 id="logistic-regression">Logistic regression</h3>
+<p>Predicts a label as a probability between 0 and 1.</p>
+<pre>from sklearn.linear_model import LogisticRegression
+
+print(score(LogisticRegression()))
+# 0.981 in 19 ms</pre>
+<h3 id="knn">k-nearest neighbors</h3>
+<p>Finds the k most similar rows and copies their answer.</p>
+<pre>from sklearn.neighbors import KNeighborsClassifier
+
+# Looks at the 5 most similar tumours.
+print(score(KNeighborsClassifier(n_neighbors=5)))
+# 0.967 in 68 ms</pre>
+<h3 id="naive-bayes">Naive Bayes</h3>
+<p>Counts how often each feature shows up with each label.</p>
+<pre>from sklearn.naive_bayes import GaussianNB
+
+print(score(GaussianNB()))
+# 0.932 in 10 ms</pre>
+<h3 id="decision-tree">Decision tree</h3>
+<p>A chain of yes or no questions learned from the data.</p>
+<pre>from sklearn.tree import DecisionTreeClassifier
+
+print(score(DecisionTreeClassifier(random_state=0)))
+# 0.917 in 37 ms</pre>
+<h3 id="random-forest">Random forest</h3>
+<p>Many decision trees that vote.</p>
+<pre>from sklearn.ensemble import RandomForestClassifier
+
+# 100 trees vote.
+print(score(RandomForestClassifier(n_estimators=100, random_state=0)))
+# 0.965 in 549 ms</pre>
+<h3 id="gradient-boosting">Gradient boosting</h3>
+<p>Trees built one after another, each fixing the errors of the last. XGBoost and LightGBM are the known libraries. This is the one inside scikit-learn.</p>
+<pre>from sklearn.ensemble import HistGradientBoostingClassifier
+
+print(score(HistGradientBoostingClassifier(random_state=0)))
+# 0.968 in 3666 ms</pre>
+<h3 id="svm">Support vector machine</h3>
+<p>Finds the boundary with the widest gap between two classes.</p>
+<pre>from sklearn.svm import SVC
+
+print(score(SVC()))
+# 0.975 in 22 ms</pre>
+<h3 id="k-means">k-means</h3>
+<p>Splits rows into k groups around k centres.</p>
+<pre>from sklearn.cluster import KMeans
+
+# No labels here. k-means only sees the measurements.
+scaled = StandardScaler().fit_transform(X)
+groups = KMeans(n_clusters=2, random_state=0).fit_predict(scaled)
+
+# How often do its two groups match the real answer?
+match = (groups == y).mean()
+print(round(max(match, 1 - match), 3))
+# 0.912</pre>
+<h3 id="pca">PCA</h3>
+<p>Principal component analysis. Squeezes many columns into a few.</p>
+<pre>from sklearn.decomposition import PCA
+
+# 30 columns squeezed into 2, then logistic regression.
+print(score(make_pipeline(PCA(n_components=2), LogisticRegression())))
+# 0.954 in 16 ms</pre>
+<h3 id="neural-network">Neural network</h3>
+<p>Layers of weighted sums, each followed by a bend.</p>
+<pre>from sklearn.neural_network import MLPClassifier
+
+print(score(MLPClassifier(max_iter=1000, random_state=0)))
+# 0.974 in 1169 ms</pre>
+<h3 id="cnn">CNN</h3>
+<p>Convolutional neural network. A neural network that slides small filters over a picture.</p>
+<pre>import torch
+from torch import nn
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+
+# 1,797 pictures of handwritten digits, 8 by 8 pixels.
+digits = load_digits()
+pictures = torch.tensor(digits.images / 16, dtype=torch.float32).unsqueeze(1)
+answers = torch.tensor(digits.target)
+train, test = train_test_split(range(len(answers)), random_state=0)
+
+torch.manual_seed(0)
+cnn = nn.Sequential(
+    nn.Conv2d(1, 16, kernel_size=3),  # 16 small filters slide over the picture
+    nn.ReLU(),
+    nn.Flatten(),
+    nn.Linear(16 * 6 * 6, 10),  # one score for each digit, 0 to 9
+)
+optimizer = torch.optim.Adam(cnn.parameters(), lr=0.01)
+for step in range(200):
+    loss = nn.functional.cross_entropy(cnn(pictures[train]), answers[train])
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+
+# Score on the pictures it has not seen.
+right = cnn(pictures[test]).argmax(dim=1) == answers[test]
+print(round(right.float().mean().item(), 3))
+# 0.973</pre>
+<h3 id="transformer">Transformer</h3>
+<p>A neural network in which every word can look at every other word. LLMs are Transformers, from <a href="https://arxiv.org/abs/1706.03762">a 2017 paper</a>. The first run downloads the model, about 550 MB.</p>
+<pre>from transformers import pipeline
+
+# GPT-2, a small LLM from 2019, writes the next words.
+write = pipeline("text-generation", model="gpt2")
+text = write("Machine learning is", max_new_tokens=12, do_sample=False)
+print(text[0]["generated_text"])
+# Machine learning is a very powerful tool for learning about the world around us.</pre>
+
+<h2>Where to learn more</h2>
+<ul>
+<li><a href="https://developers.google.com/machine-learning/crash-course">Google's Machine Learning Crash Course</a>. Free and short.</li>
+<li><a href="https://scikit-learn.org/stable/getting_started.html">scikit-learn: Getting Started</a>. The pattern used in the examples.</li>
+<li><a href="https://scikit-learn.org/stable/machine_learning_map.html">scikit-learn: Choosing the right estimator</a>. A flowchart from your data to an algorithm.</li>
+<li><a href="https://www.youtube.com/@statquest">StatQuest</a>. One algorithm per video.</li>
+<li><a href="https://www.coursera.org/specializations/machine-learning-introduction">Machine Learning Specialization</a>. Andrew Ng's course.</li>
+<li><a href="https://www.statlearning.com/">An Introduction to Statistical Learning</a>. The textbook, free to download.</li>
+<li><a href="https://www.3blue1brown.com/topics/neural-networks">3Blue1Brown: Neural networks</a>. What a network is doing, animated.</li>
+<li><a href="https://karpathy.ai/zero-to-hero.html">Neural Networks: Zero to Hero</a>. A small GPT built in code, from nothing.</li>
+<li><a href="https://huggingface.co/learn/llm-course/chapter1/1">Hugging Face: LLM Course</a>. How Transformers work and how to use them.</li>
+</ul>
+  </div>
+  <div class="acts" data-in>
+    <button class="like" type="button" aria-pressed="false" aria-label="Like this post" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5 4.3 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.7.7.7-.7a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/></svg><span>0</span></button>
+    <ul class="share" aria-label="Share this post">
+      <li><button type="button" data-share="copy" hidden>Copy link</button></li>
+      <li><button type="button" data-share="sheet" hidden>Share</button></li>
+      <li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Feastfra.com%2Fnotes%2Fmachine-learning-roadmap-ranked-by-every-metric%2F" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://x.com/intent/post?text=A%20machine%20learning%20roadmap%2C%20ranked%20by%20every%20metric%20I%20could%20think%20of&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fmachine-learning-roadmap-ranked-by-every-metric%2F" target="_blank" rel="noopener">X</a></li>
+      <li><a href="https://www.threads.com/intent/post?text=A%20machine%20learning%20roadmap%2C%20ranked%20by%20every%20metric%20I%20could%20think%20of&amp;url=https%3A%2F%2Feastfra.com%2Fnotes%2Fmachine-learning-roadmap-ranked-by-every-metric%2F" target="_blank" rel="noopener">Threads</a></li>
+    </ul>
+  </div>
+  <nav class="pager" aria-label="More posts" data-in>
+    <span></span>
+    <a rel="next" href="/notes/llm-speedometer-documentation/"><span>Older</span>LLM Speedometer: the documentation</a>
+  </nav>
+<section class="talk" id="comments" aria-labelledby="talk-heading" data-post="machine-learning-roadmap-ranked-by-every-metric">
+  <h2 id="talk-heading">Comments</h2>
+  <p class="quiet" data-none>No comments yet.</p>
+  <ol class="said"></ol>
+  <form class="say" hidden>
+    <p class="quiet" data-replying hidden>Replying to <b></b>. <button type="button" data-cancel>Cancel</button></p>
+    <label>Name<input name="name" maxlength="40" required autocomplete="name"></label>
+    <label>Email (optional, never shown)<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    <label class="trap" aria-hidden="true">Topic<input name="topic" tabindex="-1" autocomplete="off"></label>
+    <label>Comment<textarea name="body" maxlength="2000" rows="4" required data-lenis-prevent></textarea></label>
+    <div class="send"><button type="submit">Send</button><p class="quiet" role="status"></p></div>
+    <p class="quiet">Comments are read by me first and show up here once approved. Plain text only. <a href="/privacy/">What is kept and for how long</a></p>
+  </form>
+  <noscript><p class="quiet">Comments, likes and view counts need JavaScript.</p></noscript>
+</section>
+</article>
+</main>
+
+<footer class="wrap">
+  <div class="foot" data-in>
+    <div class="foot-top">
+      <a class="foot-name" href="/">William F.</a>
+      <nav aria-label="Footer">
+        <div>
+          <h2>Site</h2>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/notes/">Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Projects</h2>
+          <ul>
+            <li><a href="/projects/gainz/">Gainz</a></li>
+            <li><a href="/projects/bid-estimator/">bid-estimator</a></li>
+            <li><a href="/projects/llm-speedometer/">llm-speedometer</a></li>
+            <li><a href="/projects/daru-forecast/">Daru Forecast</a></li>
+            <li><a href="/projects/seasonal-chinese-menu/">Seasonal Chinese Menu</a></li>
+            <li><a href="/projects/fasal-pulse/">Fasal Pulse</a></li>
+            <li><a href="/projects/long-way-home/">Long Way Home</a></li>
+            <li><a href="/projects/success-metrics/">Success Metrics</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Blog topics</h2>
+          <ul>
+            <li><a href="/notes/tags/ai/">AI</a></li>
+            <li><a href="/notes/tags/claude-code/">Claude Code</a></li>
+            <li><a href="/notes/tags/ai-agents/">AI agents</a></li>
+            <li><a href="/notes/tags/aws/">AWS</a></li>
+            <li><a href="/notes/tags/cryptography/">Cryptography</a></li>
+            <li><a href="/notes/tags/design/">Design</a></li>
+            <li><a href="/notes/tags/documentation/">Documentation</a></li>
+            <li><a href="/notes/tags/guide/">Guide</a></li>
+            <li><a href="/notes/tags/hackathon/">Hackathon</a></li>
+            <li><a href="/notes/tags/lean/">Lean</a></li>
+            <li><a href="/notes/tags/machine-learning/">Machine learning</a></li>
+            <li><a href="/notes/tags/math/">Math</a></li>
+            <li><a href="/notes/tags/news/">News</a></li>
+            <li><a href="/notes/tags/quantum-physics/">Quantum physics</a></li>
+            <li><a href="/notes/tags/security/">Security</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Elsewhere</h2>
+          <ul>
+            <li><a href="https://github.com/WestphalianFresco">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/willfanxl">LinkedIn</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <img class="plate" src="/img/alpine-valley-1600.webp" srcset="/img/alpine-valley-1000.webp 1000w, /img/alpine-valley-1600.webp 1600w, /img/alpine-valley-2400.webp 2400w" sizes="(min-width: 84rem) 80rem, 96vw" width="2400" height="1677" loading="lazy" decoding="async" alt="An engraved alpine valley: a river between steep rocks, a walled town on a ridge, and travellers with pack mules on the road.">
+    <div class="foot-end">
+      <p class="credit">Engraving after Pieter Bruegel the Elder, Alpine Landscape with a Deep Valley, about 1555. The Metropolitan Museum of Art, public domain.</p>
+      <p class="legal"><a href="/privacy/">Privacy</a><a href="/privacy/" data-ask>Cookie preferences</a></p>
+    </div>
+  </div>
+</footer>
+
+<aside class="ask" aria-label="Being remembered by this site" hidden>
+  <p><b>May this site remember you?</b>If you accept, it keeps your city, your device and the posts you open and like, so I can see who is behind a comment. If you decline, none of that is kept. <a href="/privacy/">What this site keeps</a></p>
+  <div class="choose"><button type="button" data-consent="no">Decline</button><button type="button" data-consent="yes">Accept</button></div>
+</aside>
+
+<dialog class="palette" aria-label="Search and commands">
+  <div class="wrap"><div class="row12"><div class="box">
+    <label class="q"><span aria-hidden="true">&gt;</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a page, a project, a post, or help" role="combobox" aria-controls="hits" aria-expanded="true" aria-label="Search or command"></label>
+    <ul class="hits" id="hits" role="listbox" aria-label="Matches" data-lenis-prevent></ul>
+    <pre class="out" hidden></pre>
+    <p class="hint">↑↓ move · ↵ open · esc close · help lists the commands</p>
+  </div></div></div>
+</dialog>
+<!-- not everything shows up in a plain ls -->
+<script type="application/json" id="ls-data">{"entries":[{"label":"blog/","href":"/notes/","note":"6 posts"},{"label":"projects/","href":"/projects/#personal-heading","note":"5 projects"},{"label":"hackathons/","href":"/projects/#hackathon-heading","note":"3 builds"},{"label":"now","href":"/#doing-heading","note":"working on"},{"label":"music","href":"/#tune-heading","note":"on repeat"},{"label":"projects/gainz","note":"project","words":"Gainz","href":"/projects/gainz/","later":true},{"label":"projects/bid-estimator","note":"project","words":"bid-estimator","href":"/projects/bid-estimator/","later":true},{"label":"projects/llm-speedometer","note":"project","words":"llm-speedometer","href":"/projects/llm-speedometer/","later":true},{"label":"projects/daru-forecast","note":"project","words":"Daru Forecast","href":"/projects/daru-forecast/","later":true},{"label":"projects/seasonal-chinese-menu","note":"project","words":"Seasonal Chinese Menu","href":"/projects/seasonal-chinese-menu/","later":true},{"label":"hackathons/fasal-pulse","note":"hackathon","words":"Fasal Pulse","href":"/projects/fasal-pulse/","later":true},{"label":"hackathons/long-way-home","note":"hackathon","words":"Long Way Home","href":"/projects/long-way-home/","later":true},{"label":"hackathons/success-metrics","note":"hackathon","words":"Success Metrics","href":"/projects/success-metrics/","later":true},{"label":"blog/machine-learning-roadmap-ranked-by-every-metric","note":"post","words":"A machine learning roadmap, ranked by every metric I could think of","href":"/notes/machine-learning-roadmap-ranked-by-every-metric/","later":true},{"label":"blog/llm-speedometer-documentation","note":"post","words":"LLM Speedometer: the documentation","href":"/notes/llm-speedometer-documentation/","later":true},{"label":"blog/cloudflare-ceo-tweet-post-quantum-facts","note":"post","words":"The facts you need to know about the Cloudflare CEO's tweet","href":"/notes/cloudflare-ceo-tweet-post-quantum-facts/","later":true},{"label":"blog/llm-speedometer-every-dial-and-why-it-is-there","note":"post","words":"LLM Speedometer: every dial, and why it is there","href":"/notes/llm-speedometer-every-dial-and-why-it-is-there/","later":true},{"label":"blog/three-re-invent-announcements-i-needed-a-month-ago","note":"post","words":"Three re:Invent announcements I needed a month ago","href":"/notes/three-re-invent-announcements-i-needed-a-month-ago/","later":true},{"label":"blog/entanglement-swapping-conjecture","note":"post","words":"After the Riemann news, I pointed Claude and Lean at arXiv","href":"/notes/entanglement-swapping-conjecture/","later":true},{"label":"whoami","note":"command","run":"whoami"},{"label":"mail","note":"command","run":"mail"},{"label":"github","note":"command","run":"github"},{"label":"linkedin","note":"command","run":"linkedin"},{"label":"play","note":"command","run":"play"},{"label":"help","note":"command","run":"help"}],"intro":"Information science student and cybersecurity learner who competes in hackathons and CTFs, vibe codes side projects, and genuinely enjoys LeetCode.","mail":"mailto:wfanbusiness86@gmail.com","github":"https://github.com/WestphalianFresco","linkedin":"https://www.linkedin.com/in/willfanxl","song":"https://www.youtube.com/watch?v=mNcQGsF2uIw"}</script>
+
+<script src="/vendor/gsap-3.15.1.min.js" defer></script>
+<script src="/vendor/ScrollTrigger-3.15.1.min.js" defer></script>
+<script src="/vendor/SplitText-3.15.1.min.js" defer></script>
+<script src="/vendor/lenis-1.3.30.min.js" defer></script>
+<script src="/site.js?v=dbdfe7f9" type="module"></script>
+<script src="/blog.js?v=1dfcd90d" type="module"></script>
+</body>
+</html>
